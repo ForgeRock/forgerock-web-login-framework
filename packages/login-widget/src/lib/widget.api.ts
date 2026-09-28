@@ -18,7 +18,11 @@ import { initialize as initializeOauth } from '$internal/oauth/oauth.store';
 import { createOidcClientStore } from '$internal/oidc/oidc.store';
 import { initialize as initializeUser } from '$internal/user/user.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
-import { getJourneyClient, initialize as initializeJourney } from '$journey/journey.store';
+import {
+  fallbackJourneyStore,
+  getJourneyClient,
+  initialize as initializeJourney,
+} from '$journey/journey.store';
 import { setCustomBundleUrl } from '$public/custom-bundle-url.store';
 import { initialize as initializeLinks } from '$public/links.store';
 import { protectStore } from '$public/protect/protect.store';
@@ -114,6 +118,8 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
       middleware,
       logger,
     );
+    const fallbackJourney = options.journeys?.fallbackJourney;
+    fallbackJourneyStore.set(fallbackJourney);
     await getJourneyClient();
 
     // initialize oidc client, if present
