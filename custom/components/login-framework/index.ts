@@ -183,10 +183,22 @@ export type { Maybe } from '$core/interfaces';
  */
 export type { StyleObject } from '$core/style.store';
 
-/** Base type for any AM callback. Use as the prop type when authoring a custom callback. */
+/**
+ * Base type for any AM callback. Use as the prop type when authoring a custom
+ * callback.
+ *
+ * Supported for `@forgerock/journey-client` `^2.3.1` (the range pinned in
+ * `core/package.json`; see the Custom Components public API contract).
+ */
 export type { BaseCallback } from '@forgerock/journey-client/types';
 
-/** A full journey step — the shape passed to a custom stage component as `step`. */
+/**
+ * A full journey step — the shape passed to a custom stage component as
+ * `step`.
+ *
+ * Supported for `@forgerock/journey-client` `^2.3.1` (the range pinned in
+ * `core/package.json`; see the Custom Components public API contract).
+ */
 export type { JourneyStep } from '@forgerock/journey-client/types';
 
 /**
