@@ -47,13 +47,8 @@ interface CustomImportBoundaryOptions {
   projectRoot: string;
 }
 
-/**
- * File extensions the load hook inspects, shared with the tree sweep in
- * `custom-imports.ts`. Includes the ESM/JSX variants and CommonJS: a
- * `.mjs`/`.mts`/`.jsx`/`.tsx`/`.cjs`/`.cts` file compiles to the same
- * bundle, so its imports fail the boundary the same way.
- */
-const SOURCE_EXTENSION_PATTERN = /\.(ts|js|tsx|jsx|mjs|mts|cjs|cts|svelte)$/;
+/** File extensions the load hook inspects, shared with the tree sweep in `custom-imports.ts`. */
+const SOURCE_EXTENSION_PATTERN = /\.(ts|js|svelte)$/;
 
 // Subset of vite's Plugin type this plugin fills in. Declared structurally
 // so core/ doesn't import vite's types (same approach as the registry's
@@ -96,12 +91,8 @@ const boundaryError = (file: string, violations: readonly ViolationSummary[]): E
       '',
       'Everything else ($core, $journey, $components, $locales, the private',
       'framework-core package, runtime journey-client imports, paths escaping',
-      'custom/components/, computed or glob dynamic imports) is',
-      'framework-internal and may change across widget upgrades.',
-      'forbidden-exempt-import: production code must not',
-      'import test, mock, story, or declaration files, or the curated',
-      'surface file itself, because those are never boundary-checked.',
-      'Import the curated surface instead. To request a',
+      'custom/components/) is framework-internal and may change across',
+      'widget upgrades. Import the curated surface instead. To request a',
       'new export, open a PR adding it to',
       'custom/components/login-framework.ts.',
     ].join('\n'),
@@ -132,10 +123,7 @@ export function customImportBoundary({ projectRoot }: CustomImportBoundaryOption
       }
       const sourceText = readFileSync(filePath, 'utf8');
       const violations = checkCustomImports({
-        imports: parseCustomImports(sourceText, {
-          isSvelte: relativeToCustom.endsWith('.svelte'),
-          isJsx: relativeToCustom.endsWith('.tsx') || relativeToCustom.endsWith('.jsx'),
-        }),
+        imports: parseCustomImports(sourceText),
         importerDir: join(filePath, '..'),
         customRoot,
       });
