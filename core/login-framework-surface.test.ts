@@ -19,7 +19,11 @@ import {
 } from './login-framework-surface';
 
 const packageRoot = resolve(import.meta.dirname);
-const surfaceFile = resolve(packageRoot, '../custom/components/login-framework.ts');
+// The curated surface is a directory with two entry points: the runtime/
+// type surface customers import (`index.ts`) and the Storybook-only helpers
+// (`storybook.ts`, exempt files only, enforced by the import boundary).
+const surfaceFile = resolve(packageRoot, '../custom/components/login-framework/index.ts');
+const storybookFile = resolve(packageRoot, '../custom/components/login-framework/storybook.ts');
 
 describe('parseSurface', () => {
   it('parses every named export with its source', () => {
@@ -326,19 +330,47 @@ export type { Maybe } from '$core/interfaces';
 });
 
 describe('surfaceViolations (real surface file)', () => {
-  it('finds zero violations in custom/components/login-framework.ts', () => {
+  it('finds zero violations in custom/components/login-framework/index.ts', () => {
     expect(surfaceViolations(surfaceFile, packageRoot)).toEqual([]);
+  });
+
+  it('finds zero violations in the storybook entry (same parity contract)', () => {
+    expect(surfaceViolations(storybookFile, packageRoot)).toEqual([]);
   });
 
   it('parses the reviewed export baseline (drift guard against parser misses)', () => {
     const surfaceText = readFileSync(surfaceFile, 'utf8');
-    // 59 reviewed export statements in login-framework.ts (2026-11-16):
-    // compositions, primitives, icons, T, CallbackMapper, runtime
-    // utilities, type re-exports, CustomWrapperProps, storybook helpers.
-    // Multi-name `from` statements collapse to one entry each, so the parsed
-    // entry count equals the statement count. Exact, so a statement the
-    // parser misses (or an unreviewed addition) fails here.
-    expect(parseSurface(surfaceText)).toHaveLength(59);
+    // 54 reviewed export statements in login-framework/index.ts (2026-11-30):
+    // compositions, primitives, icons, T, CallbackMapper, runtime utilities,
+    // type re-exports, CustomWrapperProps. The five Storybook helpers moved
+    // to login-framework/storybook.ts. Multi-name `from` statements collapse
+    // to one entry each, so the parsed entry count equals the statement
+    // count. Exact, so a statement the parser misses (or an unreviewed
+    // addition) fails here.
+    expect(parseSurface(surfaceText)).toHaveLength(54);
+  });
+
+  it('parses the storybook entry baseline (5 reviewed helper re-exports)', () => {
+    const storybookText = readFileSync(storybookFile, 'utf8');
+    expect(parseSurface(storybookText)).toHaveLength(5);
+  });
+
+  it('keeps the storybook helpers out of the customer-facing entry', () => {
+    // CCAPI-1 name-level enforcement pairs with the split: the five
+    // Storybook-only helpers must not be reachable from the entry point a
+    // production file imports.
+    const surfaceText = readFileSync(surfaceFile, 'utf8');
+    const storybookNames = [
+      'createJourneyStep',
+      'buildCallbackMetadata',
+      'buildStepMetadata',
+      'initCheckValidation',
+      'initializeLinks',
+      'initializeStyles',
+    ];
+    for (const name of storybookNames) {
+      expect(surfaceText.includes(name), name).toBe(false);
+    }
   });
 
   it('flags an export pointing outside the package surface in a drifted file', () => {

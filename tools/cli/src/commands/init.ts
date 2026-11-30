@@ -116,7 +116,7 @@ export const initProject = ({ directory, local, version }: InitProjectOptions) =
     // The framework copy excludes tsconfig.json (the framework repo's own
     // config must not leak into the customer project), so init writes the
     // customer one explicitly from the CLI's template: it resolves the
-    // authoring aliases ($login-framework, $custom) for editors. noEmit is
+    // authoring aliases (login-framework, $custom) for editors. noEmit is
     // set — the build resolves aliases from the app/widget Vite configs.
     yield* Console.log('Writing tsconfig.json...');
     const tsconfigTemplate = path.join(getTemplatesDir(), 'tsconfig.json');
@@ -136,9 +136,9 @@ export const initProject = ({ directory, local, version }: InitProjectOptions) =
 
     // ── 4. Scaffold custom/components/ ────────────────────────────────────
     // copyWithExclusions ({ includeSandbox: true }) already copies
-    // custom/components/demo/, login-framework.ts, and README.md from the
-    // source. Create the customer component dirs as empty dirs with .gitkeep
-    // — components come via `ping-lf generate`.
+    // custom/components/demo/, the login-framework/ surface directory, and
+    // README.md from the source. Create the customer component dirs as empty
+    // dirs with .gitkeep — components come via `ping-lf generate`.
     yield* Console.log('Scaffolding custom component directories...');
     yield* Effect.forEach(
       CUSTOM_COMPONENT_DIRS,

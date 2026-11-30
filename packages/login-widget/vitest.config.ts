@@ -11,7 +11,11 @@ export default defineConfig({
       $components: resolve('../../core/components'),
       $journey: resolve('../../core/journey'),
       $locales: resolve('../../core/locales'),
-      '$login-framework': resolve('../../custom/components/login-framework.ts'),
+      // Order matters: Vite object aliases match exactly or by /-boundary
+      // prefix in key order, so the storybook key must precede the bare key
+      // or the bare key's prefix match swallows the subpath.
+      'login-framework/storybook': resolve('../../custom/components/login-framework/storybook.ts'),
+      'login-framework': resolve('../../custom/components/login-framework/index.ts'),
       // Unit tests importing customer components resolve the sandbox from the
       // source tree, the same directory the frameworkCoreDist plugin maps
       // $custom onto in the consumer builds.

@@ -4,11 +4,14 @@
  * Import everything your custom stage or callback component needs from here
  * instead of reaching into internal framework aliases directly:
  *
- *   import { Stacked, interpolate, type CallbackMetadata } from '$login-framework';
+ *   import { Stacked, interpolate, type CallbackMetadata } from 'login-framework';
  *
- * This file is the intentionally-curated public surface for custom components.
- * It will not expose internal implementation details that may change across
- * widget upgrades — only curated, documented exports live here.
+ * This directory is the intentionally-curated public surface for custom
+ * components. It will not expose internal implementation details that may
+ * change across widget upgrades — only curated, documented exports live
+ * here. The Storybook helpers live behind a second entry point
+ * (`login-framework/storybook`) that production code may not import; the
+ * import boundary fails a production file importing that subpath.
  *
  * To request a new export, open a PR adding it to this file.
  */
@@ -195,32 +198,3 @@ export interface CustomWrapperProps {
   /** Name of the journey currently driving the page. `''` = AM default journey. */
   journeyName: string;
 }
-
-// ─── Storybook helpers ───────────────────────────────────────────────────────
-// These are convenience wrappers for use inside `*.story.svelte` and `*.mock.ts`
-// files. They are not part of the runtime API surface — production code should
-// not depend on them.
-
-/**
- * Builds a `JourneyStep` from a raw AM `Step` payload. Use inside `.mock.ts`
- * files to produce the `step` value passed to a custom callback or stage story.
- */
-export { createJourneyStep } from '$journey/_utilities/step.utilities';
-
-/**
- * Builds the per-callback metadata array a stage component expects. Pair with
- * `initCheckValidation()` when constructing the metadata for a story.
- */
-export { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/metadata.utilities';
-
-/**
- * Returns a no-op `checkValidation` function suitable for `buildCallbackMetadata`
- * inside Storybook (where there is no real journey to validate against).
- */
-export { initCheckValidation } from '$journey/_utilities/step.utilities';
-
-/** Initialise the in-page links store. Call inside a story before rendering a stage. */
-export { initialize as initializeLinks } from '$core/links.store';
-
-/** Initialise the widget style store. Call inside a story before rendering a stage. */
-export { initialize as initializeStyles } from '$core/style.store';

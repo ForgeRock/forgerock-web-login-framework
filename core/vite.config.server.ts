@@ -17,7 +17,7 @@ import { surfaceDist } from './vite-plugin-surface-dist';
 import { packageCssConfig, packageExternal, packageSveltePluginOptions } from './vite-shared';
 
 const packageDir = dirname(fileURLToPath(import.meta.url));
-const surfaceFile = resolve(packageDir, '../custom/components/login-framework.ts');
+const surfaceFile = resolve(packageDir, '../custom/components/login-framework/index.ts');
 
 /**
  * SSR (server-condition) build for the `framework-core` package.

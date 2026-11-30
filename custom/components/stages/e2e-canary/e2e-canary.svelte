@@ -17,16 +17,16 @@ feedback from `form.status` and `form.message`.
 -->
 
 <script lang="ts">
-  import { Alert, Button, CallbackMapper, Form } from '$login-framework';
+  import { Alert, Button, CallbackMapper, Form } from 'login-framework';
 
-  import type { JourneyStep } from '$login-framework';
+  import type { JourneyStep } from 'login-framework';
   import type {
     CallbackMetadata,
     Maybe,
     StageFormObject,
     StageJourneyObject,
     StepMetadata,
-  } from '$login-framework';
+  } from 'login-framework';
 
   /** Display mode — determines which chrome is visible. */
   export let componentStyle: 'app' | 'inline' | 'modal';

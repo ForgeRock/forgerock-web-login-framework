@@ -19,6 +19,8 @@ import {
   scanCustomComponents,
 } from './custom-imports';
 
+import type { CustomImportViolationKind } from './custom-imports';
+
 const projectRoot = resolve(import.meta.dirname, '..');
 const customRoot = resolve(projectRoot, 'custom/components');
 
@@ -34,9 +36,9 @@ const checkOne = (specifier: string, importerDir: string, isTypeOnly = false) =>
 
 describe('parseCustomImports', () => {
   it('parses a named import with its specifier', () => {
-    const imports = parseCustomImports(`import { Stacked } from '$login-framework';`);
+    const imports = parseCustomImports(`import { Stacked } from 'login-framework';`);
     expect(imports).toEqual([
-      { specifier: '$login-framework', isTypeOnly: false, kind: 'import', line: 1 },
+      { specifier: 'login-framework', isTypeOnly: false, kind: 'import', line: 1 },
     ]);
   });
 
@@ -56,10 +58,10 @@ describe('parseCustomImports', () => {
 
   it('parses an `import type` declaration as type-only', () => {
     const imports = parseCustomImports(
-      `import type { CustomWrapperProps } from '$login-framework';`,
+      `import type { CustomWrapperProps } from 'login-framework';`,
     );
     expect(imports).toEqual([
-      { specifier: '$login-framework', isTypeOnly: true, kind: 'import', line: 1 },
+      { specifier: 'login-framework', isTypeOnly: true, kind: 'import', line: 1 },
     ]);
   });
 
@@ -88,10 +90,10 @@ describe('parseCustomImports', () => {
  * import { X } from '$core/constants';
  */
 // import { Y } from '$journey/journey.store';
-import { T } from '$login-framework';
+import { T } from 'login-framework';
 `);
     expect(imports).toEqual([
-      { specifier: '$login-framework', isTypeOnly: false, kind: 'import', line: 6 },
+      { specifier: 'login-framework', isTypeOnly: false, kind: 'import', line: 6 },
     ]);
   });
 
@@ -141,7 +143,7 @@ import { T } from '$login-framework';
     const imports = parseCustomImports(
       [
         '<script lang="ts">',
-        "  import { Button } from '$login-framework';",
+        "  import { Button } from 'login-framework';",
         '</script>',
         '',
         "{#await import('$core/style.store') then mod}",
@@ -189,9 +191,30 @@ describe('checkCustomImports (forbidden aliases)', () => {
     expect(violations[0]?.kind).toBe('forbidden-alias');
   });
 
-  it('allows the curated surface specifier $login-framework', () => {
-    expect(checkOne('$login-framework', 'layout')).toEqual([]);
-    expect(checkOne('$login-framework', 'stages/login', true)).toEqual([]);
+  it('allows the curated surface specifier login-framework (bare name, the entry point)', () => {
+    expect(checkOne('login-framework', 'layout')).toEqual([]);
+    expect(checkOne('login-framework', 'stages/login', true)).toEqual([]);
+  });
+
+  it('forbids the $login-framework alias form (renamed to the bare specifier)', () => {
+    // The old $-alias is gone: a customer file still importing it fails like
+    // any other unknown alias (fail closed), and templates/docs all use the
+    // bare name.
+    const violations = checkOne('$login-framework', 'layout');
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.kind).toBe('forbidden-alias');
+    expect(violations[0]?.specifier).toBe('$login-framework');
+  });
+
+  it('keeps the storybook subpath out of the allowed surface forms', () => {
+    // The surface directory split: `login-framework/storybook` is a second
+    // entry point of the curated surface, exempt-file-only. The pure checker
+    // has no file context, so from its view the subpath is never allowed
+    // here; the wholesale exemption for stories/mocks/tests happens at file
+    // level (isExcludedFromCustomImports), before the checker runs.
+    const violations = checkOne('login-framework/storybook', 'layout');
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.kind).toBe('forbidden-storybook-entry');
   });
 
   it('allows the customer-directory alias $custom', () => {
@@ -250,7 +273,7 @@ describe('checkCustomImports (internal framework-core package)', () => {
   it('fails a bare subpath import of the private framework package', () => {
     // framework-core is the framework's internal compile contract (the dist
     // trees the package build emits), not a customer surface: customer source
-    // imports the curated $login-framework module instead.
+    // imports the curated login-framework module instead.
     const violations = checkOne('framework-core/dist/journey/journey.store.js', 'stages/login');
     expect(violations).toHaveLength(1);
     expect(violations[0]?.kind).toBe('forbidden-internal-package');
@@ -340,11 +363,58 @@ describe('checkCustomImports (relative escapes)', () => {
   });
 });
 
+describe('checkCustomImports (storybook entry point)', () => {
+  // CCAPI-1: the surface's storybook helpers live behind a second entry
+  // point (`login-framework/storybook`) that only exempt files (stories,
+  // mocks, tests) may import. A production file importing the subpath fails
+  // with a dedicated violation kind; the full surface entry stays allowed.
+  it('fails a production import of login-framework/storybook', () => {
+    const violations = checkOne('login-framework/storybook', 'stages/login');
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.kind).toBe('forbidden-storybook-entry');
+    expect(violations[0]?.specifier).toBe('login-framework/storybook');
+  });
+
+  it('fails the storybook subpath even when imported type-only', () => {
+    expect(checkOne('login-framework/storybook', 'layout', true)[0]?.kind).toBe(
+      'forbidden-storybook-entry',
+    );
+  });
+
+  it('fails a dynamic import of the storybook subpath', () => {
+    const violations = checkCustomImports({
+      imports: parseCustomImports(`const mod = import('login-framework/storybook');`),
+      importerDir: resolve(customRoot, 'stages/login'),
+      customRoot,
+    });
+    expect(violations[0]?.kind).toBe('forbidden-storybook-entry');
+  });
+
+  it('fails a re-export from the storybook subpath', () => {
+    const violations = checkCustomImports({
+      imports: parseCustomImports(`export { createJourneyStep } from 'login-framework/storybook';`),
+      importerDir: resolve(customRoot, 'callbacks/name'),
+      customRoot,
+    });
+    expect(violations[0]?.kind).toBe('forbidden-storybook-entry');
+  });
+
+  it('does not confuse the storybook subpath with the surface root (collision guard)', () => {
+    // A bare npm package named `login-framework-something`, or a subpath like
+    // `login-framework/storybook2`, is NOT the storybook entry. The exact-
+    // subpath match keeps the allowlist narrow: only the exact entry is
+    // storybook-only, every other bare specifier stays an ordinary npm import.
+    expect(checkOne('login-framework-storybook', 'layout')).toEqual([]);
+    expect(checkOne('login-framework/storybook-extra', 'layout')).toEqual([]);
+    expect(checkOne('some-package/login-framework/storybook', 'layout')).toEqual([]);
+  });
+});
+
 describe('checkCustomImports (violation detail)', () => {
   it('reports the source line of the offending import', () => {
     const violations = checkCustomImports({
       imports: parseCustomImports(
-        `import { T } from '$login-framework';\nimport { styleStore } from '$core/style.store';`,
+        `import { T } from 'login-framework';\nimport { styleStore } from '$core/style.store';`,
       ),
       importerDir: resolve(customRoot, 'layout'),
       customRoot,
@@ -372,8 +442,9 @@ import { missing } from '$journey/journey.store';
 });
 
 describe('isExcludedFromCustomImports', () => {
-  it('excludes the curated surface file (it re-exports internals by design)', () => {
-    expect(isExcludedFromCustomImports('login-framework.ts')).toBe(true);
+  it('excludes the curated surface files (they re-export internals by design)', () => {
+    expect(isExcludedFromCustomImports('login-framework/index.ts')).toBe(true);
+    expect(isExcludedFromCustomImports('login-framework/storybook.ts')).toBe(true);
   });
 
   it('excludes Storybook story and mock files', () => {
@@ -414,7 +485,7 @@ describe('scanCustomComponents (real tree)', () => {
     for (const file of excludedFiles) {
       expect(isExcludedFromCustomImports(file), file).toBe(true);
     }
-    expect(isExcludedFromCustomImports('login-framework.ts')).toBe(true);
+    expect(isExcludedFromCustomImports('login-framework/index.ts')).toBe(true);
   });
 
   it('flags a forbidden import in a production file inside a fixture tree', () => {
@@ -431,6 +502,113 @@ describe('scanCustomComponents (real tree)', () => {
       expect(files).toHaveLength(1);
       expect(files[0]?.file).toContain('broken.svelte');
       expect(files[0]?.violations[0]?.kind).toBe('forbidden-alias');
+    } finally {
+      rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('sweeps every CCAPI-1 forbidden category from real files on disk', () => {
+    // Negative fixtures, one per CCAPI-1 category (Confluence 3612181504,
+    // "Prohibited imports"): a production customer file on disk importing
+    // each forbidden import form must fail the sweep. Each fixture is a
+    // standalone temp project so the categories cannot mask each other.
+    const cases: readonly {
+      readonly label: string;
+      readonly specifier: string;
+      readonly kind: CustomImportViolationKind;
+      readonly typeOnly?: boolean;
+    }[] = [
+      { label: 'core alias', specifier: '$core/style.store', kind: 'forbidden-alias' },
+      { label: 'journey alias', specifier: '$journey/journey.store', kind: 'forbidden-alias' },
+      {
+        label: 'components alias',
+        specifier: '$components/primitives/button/button.svelte',
+        kind: 'forbidden-alias',
+      },
+      { label: 'locales alias', specifier: '$locales/us/en', kind: 'forbidden-alias' },
+      {
+        label: 'old surface alias',
+        specifier: '$login-framework',
+        kind: 'forbidden-alias',
+      },
+      {
+        label: 'private package',
+        specifier: 'framework-core/dist/style.store',
+        kind: 'forbidden-internal-package',
+      },
+      {
+        label: 'runtime journey-client',
+        specifier: '@forgerock/journey-client',
+        kind: 'forbidden-external',
+      },
+      {
+        label: 'storybook entry in production code',
+        specifier: 'login-framework/storybook',
+        kind: 'forbidden-storybook-entry',
+      },
+      {
+        label: 'relative escape',
+        specifier: '../../../core/style.store',
+        kind: 'relative-escape',
+      },
+    ];
+    for (const { label, specifier, kind, typeOnly } of cases) {
+      const fixtureRoot = mkdtempSync(join(tmpdir(), 'custom-imports-category-'));
+      try {
+        mkdirSync(join(fixtureRoot, 'custom/components/callbacks/fixture'), { recursive: true });
+        const importLine = typeOnly
+          ? `  import type { X } from '${specifier}';`
+          : `  import { X } from '${specifier}';`;
+        writeFileSync(
+          join(fixtureRoot, 'custom/components/callbacks/fixture/fixture.svelte'),
+          `<script lang="ts">\n${importLine}\n</script>\n`,
+        );
+        const files = scanCustomComponents(fixtureRoot);
+        expect(files, label).toHaveLength(1);
+        expect(files[0]?.violations[0]?.kind, label).toBe(kind);
+      } finally {
+        rmSync(fixtureRoot, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it('passes a positive fixture that imports only the SDK entry point', () => {
+    // The positive CCAPI-1 fixture: a realistic production component using
+    // only the curated surface entry (runtime + type imports), a relative
+    // sibling, bare npm, and the type-only Journey Client contract. The sweep
+    // must find nothing.
+    const fixtureRoot = mkdtempSync(join(tmpdir(), 'custom-imports-positive-'));
+    try {
+      mkdirSync(join(fixtureRoot, 'custom/components/stages/fixture'), { recursive: true });
+      writeFileSync(
+        join(fixtureRoot, 'custom/components/stages/fixture/shared-label.svelte'),
+        '<span />',
+      );
+      writeFileSync(
+        join(fixtureRoot, 'custom/components/stages/fixture/positive.svelte'),
+        [
+          '<script lang="ts">',
+          "  import { Alert, Button, Form, interpolate } from 'login-framework';",
+          "  import type { CallbackMetadata, JourneyStep, Maybe, StageFormObject } from 'login-framework';",
+          "  import type { NameCallback } from '@forgerock/journey-client/types';",
+          "  import { get } from 'svelte/store';",
+          "  import Label from './shared-label.svelte';",
+          '',
+          '  export let step: Maybe<JourneyStep> = undefined;',
+          '  export let form: Maybe<StageFormObject> = undefined;',
+          '',
+          '  const callbacks: Maybe<CallbackMetadata[]> = undefined;',
+          '  const nameCallback = callbacks?.[0] as Maybe<NameCallback>;',
+          '</script>',
+          '',
+          '<Form onSubmitWhenValid={form?.submit}>',
+          '  <Label>{interpolate(nameCallback?.label ?? "Sign In", null)}</Label>',
+          '  <Button type="submit">Go</Button>',
+          '</Form>',
+        ].join('\n'),
+      );
+      const files = scanCustomComponents(fixtureRoot);
+      expect(files).toEqual([]);
     } finally {
       rmSync(fixtureRoot, { recursive: true, force: true });
     }

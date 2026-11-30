@@ -4,16 +4,19 @@
 
 <script lang="ts">
   import {
-    buildCallbackMetadata,
-    buildStepMetadata,
     Centered,
-    initCheckValidation,
-    initializeLinks,
-    initializeStyles,
     type JourneyStep,
     type StageFormObject,
     type StageJourneyObject,
-  } from '$login-framework';
+  } from 'login-framework';
+  import {
+    buildCallbackMetadata,
+    buildStepMetadata,
+    initCheckValidation,
+    initializeLinks,
+    initializeStyles,
+  } from 'login-framework/storybook';
+
   import CustomLogin from './custom-login.svelte';
 
   // ─── Props from Storybook args ────────────────────────────────────────────

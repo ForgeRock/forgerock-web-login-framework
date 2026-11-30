@@ -60,7 +60,7 @@ The IIFE widget bundle inlines the built core. The ES widget bundle inlines it t
 
 ## Custom Component Surface
 
-Custom components import from the curated `$login-framework` module (`custom/components/login-framework.ts`) and must not reach into core directly. `login-framework-surface.ts` checks that every re-export in that file is explicitly named, points inside the package's runtime modules, and uses only the reviewed external type imports. Run `check:surface` after changing the surface file.
+Custom components import from the curated `login-framework` module (`custom/components/login-framework/index.ts`, with the story-only helpers behind a second entry point, `login-framework/storybook.ts`) and must not reach into core directly. `login-framework-surface.ts` checks that every re-export in those files is explicitly named, points inside the package's runtime modules, and uses only the reviewed external type imports. Run `check:surface` after changing the surface files.
 
 The reverse side is enforced on customer source: `custom-imports.ts` plus the `customImportBoundary` Vite plugin fail the build when a file under `custom/components/` imports an internal alias (`$core`, `$journey`, `$components`, `$locales`), a runtime `@forgerock/journey-client` module (type-only `/types` imports are allowed), or a path resolving outside the custom tree. Storybook/test/mock files and the surface file itself are exempt. Run `check:custom-imports` after adding imports to a custom component.
 

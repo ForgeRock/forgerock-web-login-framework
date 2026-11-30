@@ -23,16 +23,18 @@ import type { SourceFile } from 'typescript';
  *   enforce this with an import allowlist and compile-fail fixtures.
  *
  * Customer source may import:
- *   - the curated surface module (`$login-framework`),
+ *   - the curated surface entry point (the bare specifier `login-framework`),
  *   - the customer-directory alias (`$custom/...`) and relative paths that
  *     stay inside `custom/components/`,
  *   - bare npm packages (`svelte`, `svelte/store`, ...), and
  *   - the Journey Client **type-only** contract (`@forgerock/journey-client/types`).
  *
  * Everything else fails: internal `$`-aliases (fail closed, including
- * unknown ones), the private `framework-core` package (runtime and type
- * imports: it is the framework's internal compile contract, never published),
- * the Journey Client package at runtime, and relative paths escaping
+ * unknown ones and the pre-GA `$login-framework` alias), the surface's
+ * Storybook-only entry (`login-framework/storybook`: exempt files only), the
+ * private `framework-core` package (runtime and type imports: it is the
+ * framework's internal compile contract, never published), the Journey
+ * Client package at runtime, and relative paths escaping
  * `custom/components/` (including `$custom/...` paths whose `..` segments
  * climb out of the sandbox). Story, mock, and test files are exempt
  * (they compile only inside Storybook / Vitest), the same exclusion set
@@ -75,6 +77,7 @@ export type CustomImportViolationKind =
   | 'forbidden-alias'
   | 'forbidden-external'
   | 'forbidden-internal-package'
+  | 'forbidden-storybook-entry'
   | 'relative-escape';
 
 /** A boundary-check failure, with the offending specifier and source line. */
@@ -84,6 +87,33 @@ export interface CustomImportViolation {
   /** 1-based line of the offending import statement. */
   readonly line: number;
 }
+
+/**
+ * The one curated surface entry point customer production source imports
+ * from: a bare specifier resolved by the build (the compiled curated-surface
+ * module in the package dist). Bare specifiers are ordinary npm names, so
+ * the checker special-cases this exact string; a same-named npm package
+ * would be indistinguishable at the specifier level (accepted risk, see the
+ * scope analysis: every build resolves the name before npm is consulted).
+ */
+const SURFACE_SPECIFIER = 'login-framework';
+
+/**
+ * The surface's second entry point, imported only by exempt files (stories,
+ * mocks, tests): the Storybook helpers moved out of the customer-facing
+ * entry so production imports cannot reach them. A production file importing
+ * this exact subpath fails with {@link CustomImportViolationKind}
+ * `forbidden-storybook-entry`.
+ */
+const STORYBOOK_SPECIFIER = `${SURFACE_SPECIFIER}/storybook`;
+
+/**
+ * True when a specifier names the Storybook-only surface entry. Exact-subpath
+ * match: a bare package named `login-framework-storybook`, or a deeper path
+ * like `login-framework/storybook-extra`, is not this entry and stays an
+ * ordinary npm import.
+ */
+const isStorybookEntry = (specifier: string): boolean => specifier === STORYBOOK_SPECIFIER;
 
 /**
  * The specifier of a dynamic `import(...)`. The compiler API has no
@@ -99,12 +129,11 @@ interface DynamicImportCall {
  * The internal `$`-aliases the framework resolves (`$core`, `$components`,
  * `$journey`, `$locales`). A customer file that imports one reaches into
  * framework internals instead of the curated surface. Any `$`-prefixed
- * specifier outside the two customer aliases also fails (fail closed): an
- * unknown alias is by definition not a documented customer import form.
+ * specifier outside the customer alias also fails (fail closed): an unknown
+ * alias is by definition not a documented customer import form. This
+ * includes the pre-GA `$login-framework` alias, renamed to the bare
+ * {@link SURFACE_SPECIFIER}.
  */
-
-/** The one curated surface module customer source imports from. */
-const SURFACE_SPECIFIER = '$login-framework';
 
 /** The customer-directory alias, resolving inside `custom/components/`. */
 const CUSTOM_ALIAS = '$custom';
@@ -123,7 +152,7 @@ const JOURNEY_CLIENT_TYPES_SUBPATH = `${JOURNEY_CLIENT_PACKAGE}/types`;
  * package, never published to npm). A specifier of exactly this name or any
  * subpath of it reaches the framework's internal dist contract, which the
  * customer's allowlist never names: customer code imports the curated
- * `$login-framework` surface instead. Runtime AND type-only imports are
+ * `login-framework` surface instead. Runtime AND type-only imports are
  * forbidden, because the package is private and both forms break on every
  * framework upgrade.
  */
@@ -131,11 +160,11 @@ const FRAMEWORK_CORE_PACKAGE = 'framework-core';
 
 /**
  * True when a specifier is one of the internal `$`-aliases (or any unknown
- * `$`-alias, fail closed). `$login-framework` and `$custom` (with a
- * subpath) are the customer's two allowed `$` forms.
+ * `$`-alias, fail closed). `$custom` (with a subpath) is the customer's one
+ * allowed `$` form; the curated surface is the bare specifier, not an alias.
  */
 const isForbiddenAlias = (specifier: string): boolean => {
-  if (specifier === SURFACE_SPECIFIER || specifier.startsWith(`${CUSTOM_ALIAS}/`)) {
+  if (specifier.startsWith(`${CUSTOM_ALIAS}/`)) {
     return false;
   }
   return specifier.startsWith('$');
@@ -344,6 +373,9 @@ export const checkCustomImports = ({
     if (isForbiddenAlias(importEntry.specifier)) {
       return [violation('forbidden-alias')];
     }
+    if (isStorybookEntry(importEntry.specifier)) {
+      return [violation('forbidden-storybook-entry')];
+    }
     if (isForbiddenFrameworkCore(importEntry.specifier)) {
       return [violation('forbidden-internal-package')];
     }
@@ -367,7 +399,11 @@ export const checkCustomImports = ({
  */
 export const isExcludedFromCustomImports = (relativePath: string): boolean => {
   const normalized = relativePath.split('\\').join('/');
-  if (normalized === 'login-framework.ts') {
+  // The curated surface directory (the `login-framework` entry point and its
+  // storybook twin): framework-owned files that re-export internals by
+  // design, refreshed by `ping-lf update` like the single surface file before
+  // the split.
+  if (normalized === 'login-framework/index.ts' || normalized === 'login-framework/storybook.ts') {
     return true;
   }
   return (

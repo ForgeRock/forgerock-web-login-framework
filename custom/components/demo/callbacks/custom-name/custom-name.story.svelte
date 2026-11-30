@@ -8,7 +8,8 @@
    * and vertically inside a constrained box. Used here so the component
    * renders at a predictable size in the Storybook canvas.
    */
-  import { Centered } from '$login-framework';
+  import { Centered } from 'login-framework';
+
   import CustomName from './custom-name.svelte';
 
   import type { NameCallback } from '@forgerock/journey-client/types';

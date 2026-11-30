@@ -15,14 +15,17 @@ import { resolveSource } from './source.js';
  * changes, and demo changes survive every framework upgrade. The curated
  * surface module is the one exception: it is shipped and versioned by the
  * framework even though it lives inside the sandbox (every custom component
- * imports it through `$login-framework`, and core/ re-exports move across
+ * imports it through `login-framework`, and core/ re-exports move across
  * releases). A frozen copy breaks the build on the first renamed module, and
  * new curated exports would never arrive, so update explicitly refreshes each
  * file listed here from the update source, overwriting the project's copy.
  * Everything under `custom/` NOT listed here stays customer-owned and is
  * never written by an update.
  */
-const SANDBOX_FRAMEWORK_FILES = ['custom/components/login-framework.ts'] as const;
+const SANDBOX_FRAMEWORK_FILES = [
+  'custom/components/login-framework/index.ts',
+  'custom/components/login-framework/storybook.ts',
+] as const;
 
 /**
  * Refreshes the framework-owned files inside the customer sandbox (see
@@ -49,7 +52,7 @@ const refreshSandboxFrameworkFiles = (
           yield* Console.warn(
             `\nWarning: could not refresh ${relativePath}: the framework source (${resolvedVersion}) does not ship it.\n` +
               `  Your existing copy was kept as-is.\n` +
-              `  If the build fails on "$login-framework" exports, re-copy the file from the framework repository.\n`,
+              `  If the build fails on "login-framework" exports, re-copy the file from the framework repository.\n`,
           );
           return;
         }

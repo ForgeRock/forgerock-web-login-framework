@@ -229,6 +229,84 @@ describe('custom import boundary rejects a forbidden import in a real Vite build
     await expect(buildPromise).rejects.toThrow(/violating\.js/);
     await expect(buildPromise).rejects.toThrow(/\$core\/style\.store/);
   }, 30_000);
+
+  it('fails the build on a production import of login-framework/storybook', async () => {
+    // CCAPI-1 negative fixture at real-build level: the Storybook entry
+    // subpath is exempt-file-only. A production customer file importing it
+    // must fail the build with the storybook-entry violation.
+    const storybookFixtureRoot = fixtureRoot.replace(/violating$/, 'storybook');
+    const customerFile = join(
+      storybookFixtureRoot,
+      'custom/components/stages/storybook/storybook.js',
+    );
+    mkdirSync(join(customerFile, '..'), { recursive: true });
+    writeFileSync(
+      customerFile,
+      [
+        "import { createJourneyStep } from 'login-framework/storybook';",
+        '',
+        'export default createJourneyStep;',
+      ].join('\n'),
+    );
+    writeFileSync(
+      join(storybookFixtureRoot, 'entry.js'),
+      'export { default } from "./custom/components/stages/storybook/storybook.js";\n',
+    );
+    const buildPromise = viteBuild({
+      configFile: false,
+      root: storybookFixtureRoot,
+      logLevel: 'silent',
+      plugins: [customImportBoundary({ projectRoot: storybookFixtureRoot })],
+      build: {
+        write: false,
+        rollupOptions: { input: join(storybookFixtureRoot, 'entry.js') },
+      },
+    });
+    await expect(buildPromise).rejects.toThrow(/forbidden-storybook-entry/);
+    await expect(buildPromise).rejects.toThrow(/login-framework\/storybook/);
+  }, 30_000);
+
+  it('passes a build importing only the SDK entry point (positive fixture)', async () => {
+    // CCAPI-1 positive fixture at real-build level: the same minimal project
+    // shape, but the customer file imports the curated surface entry by its
+    // bare name. The build must succeed, and the bare specifier must be
+    // resolved by the boundary fixture's alias, never fall through to
+    // node_modules.
+    const cleanFixtureRoot = fixtureRoot.replace(/violating/, 'clean');
+    const customerFile = join(cleanFixtureRoot, 'custom/components/stages/clean/clean.js');
+    mkdirSync(join(customerFile, '..'), { recursive: true });
+    writeFileSync(
+      customerFile,
+      ["import { Button } from 'login-framework';", '', 'export default Button;'].join('\n'),
+    );
+    writeFileSync(
+      join(cleanFixtureRoot, 'entry.js'),
+      'export { default } from "./custom/components/stages/clean/clean.js";\n',
+    );
+    // The surface stub stands in for the entry point module (the real build
+    // resolves it through frameworkCoreDist; this fixture pins the name
+    // resolution path only).
+    const surfaceStub = join(cleanFixtureRoot, 'framework/login-framework.js');
+    mkdirSync(join(surfaceStub, '..'), { recursive: true });
+    writeFileSync(surfaceStub, 'export const Button = "button";\n');
+    const output = await viteBuild({
+      configFile: false,
+      root: cleanFixtureRoot,
+      logLevel: 'silent',
+      plugins: [customImportBoundary({ projectRoot: cleanFixtureRoot })],
+      resolve: {
+        // Bare specifier resolution: alias exact-match, the same shape the
+        // resolver plugin hands back. No node_modules install exists here,
+        // so resolution can only succeed through the alias.
+        alias: { 'login-framework': surfaceStub },
+      },
+      build: {
+        write: false,
+        rollupOptions: { input: join(cleanFixtureRoot, 'entry.js') },
+      },
+    });
+    expect(output).toBeDefined();
+  }, 30_000);
 });
 
 /**

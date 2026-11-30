@@ -57,7 +57,23 @@ describe('customImportBoundary (load hook)', () => {
     );
 
     expect(() => makePlugin().load(filePath)).toThrow(
-      /Custom component import boundary violated in .*canary\.svelte[\s\S]*forbidden-alias[\s\S]*"\$core\/style\.store"[\s\S]*\$login-framework/,
+      /Custom component import boundary violated in .*canary\.svelte[\s\S]*forbidden-alias[\s\S]*"\$core\/style\.store"[\s\S]*login-framework/,
+    );
+  });
+
+  it('throws the storybook-entry violation for a production import of login-framework/storybook', () => {
+    const filePath = join(fixtureRoot, 'custom/components/stages/canary/canary.svelte');
+    writeFileSync(
+      filePath,
+      [
+        '<script lang="ts">',
+        "  import { createJourneyStep } from 'login-framework/storybook';",
+        '</script>',
+      ].join('\n'),
+    );
+
+    expect(() => makePlugin().load(filePath)).toThrow(
+      /Custom component import boundary violated in .*canary\.svelte[\s\S]*forbidden-storybook-entry[\s\S]*stories, mocks, and[\s\S]*test files/,
     );
   });
 
@@ -92,7 +108,7 @@ describe('customImportBoundary (load hook)', () => {
       filePath,
       [
         '<script lang="ts">',
-        "  import { Button } from '$login-framework';",
+        "  import { Button } from 'login-framework';",
         "  import Label from '../shared/label.svelte';",
         '</script>',
         '',
@@ -113,9 +129,14 @@ describe('customImportBoundary (load hook)', () => {
     );
     expect(makePlugin().load(storyPath)).toBeNull();
 
-    const surfacePath = join(fixtureRoot, 'custom/components/login-framework.ts');
+    const surfacePath = join(fixtureRoot, 'custom/components/login-framework/index.ts');
+    mkdirSync(join(surfacePath, '..'), { recursive: true });
     writeFileSync(surfacePath, "export { styleStore } from '$core/style.store';");
     expect(makePlugin().load(surfacePath)).toBeNull();
+
+    const storybookPath = join(fixtureRoot, 'custom/components/login-framework/storybook.ts');
+    writeFileSync(storybookPath, "export { createJourneyStep } from '$core/x';");
+    expect(makePlugin().load(storybookPath)).toBeNull();
   });
 
   it('ignores files outside custom/components/', () => {

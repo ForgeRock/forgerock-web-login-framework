@@ -7,7 +7,9 @@
 -->
 
 <script lang="ts">
-  import { Centered, initializeStyles } from '$login-framework';
+  import { Centered } from 'login-framework';
+  import { initializeStyles } from 'login-framework/storybook';
+
   import BrandedHeader from './branded-header.svelte';
 
   /**

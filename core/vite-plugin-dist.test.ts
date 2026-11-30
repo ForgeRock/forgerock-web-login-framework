@@ -32,8 +32,10 @@ const fixtureFiles = [
   'dist/_utilities/i18n.utilities.js',
   'dist/components/primitives/text/text.component.js',
   'dist/locales/us/en/index.json.js',
+  'dist/login-framework.js',
   'dist-server/_utilities/i18n.utilities.js',
   'dist-server/components/primitives/text/text.component.js',
+  'dist-server/login-framework.js',
   'journey/_utilities/registry/custom-registry.ts',
 ];
 
@@ -100,6 +102,43 @@ describe('frameworkCoreDist', () => {
   it('returns null for sources outside the package aliases', () => {
     expect(resolveId('./sibling.svelte')).toBeNull();
     expect(resolveId('$app-locales/us/en')).toBeNull();
+  });
+
+  describe('curated surface specifier', () => {
+    // The bare `login-framework` specifier resolves onto the generated
+    // compiled-surface module in dist (the surface source re-exports the
+    // package's own modules, which SvelteKit miscompiles from source). The
+    // storybook subpath has no dist mapping: only exempt files (stories,
+    // mocks, tests) import it, and those compile inside Storybook / Vitest
+    // against the source surface.
+    const surfaceModule = resolve(distDir, 'login-framework.js');
+    const serverSurfaceModule = resolve(serverDistDir, 'login-framework.js');
+
+    it('maps the bare specifier onto the generated dist module (client)', () => {
+      expect(resolveId('login-framework')).toBe(surfaceModule);
+    });
+
+    it('maps the bare specifier onto the generated dist module (SSR)', () => {
+      expect(resolveIdSsr('login-framework')).toBe(serverSurfaceModule);
+    });
+
+    it('requires the built tree (same missing-dist contract as the aliases)', () => {
+      const unbuiltRoot = join(tmpdir(), 'framework-core-dist-unbuilt-surface');
+      rmSync(unbuiltRoot, { recursive: true, force: true });
+      const unbuiltPlugin = frameworkCoreDist({ packageDir: unbuiltRoot });
+      expect(() => unbuiltPlugin.resolveId('login-framework', undefined)).toThrow(
+        /pnpm build:framework-core/,
+      );
+    });
+
+    it('returns null for the storybook subpath (no dist mapping, source-resolved)', () => {
+      expect(resolveId('login-framework/storybook')).toBeNull();
+    });
+
+    it('does not treat a specifier that merely shares the prefix as the surface', () => {
+      expect(resolveId('login-framework-extra')).toBeNull();
+      expect(resolveId('login-framework/other')).toBeNull();
+    });
   });
 
   describe('missing build output', () => {

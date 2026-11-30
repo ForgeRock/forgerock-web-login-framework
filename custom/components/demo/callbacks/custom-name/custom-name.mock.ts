@@ -7,7 +7,7 @@
  *
  **/
 
-import { createJourneyStep } from '$login-framework';
+import { createJourneyStep } from 'login-framework/storybook';
 
 /**
  * Mock AM response — a minimal step payload containing a single NameCallback.

@@ -73,7 +73,7 @@ export default defineConfig({
     // bundle: the shared list in core/vite-shared.ts is the single source.
     dedupe: [...packageDedupe],
     // $core/$components/$journey/$locales and the curated custom-component
-    // surface ($login-framework → generated dist/login-framework.js) are
+    // surface (login-framework → generated dist/login-framework.js) are
     // mapped onto the package's built dist by the frameworkCoreDist plugin
     // above; no alias entry may shadow those resolutions. The IIFE bundles
     // the framework (self-contained script tag, `external: []`).

@@ -28,11 +28,11 @@ const config = {
       // framework-core package build ($app/$env imports; server/ holds
       // SvelteKit-only utilities); resolved from source. All other
       // $core/$components/$journey/$locales imports — and the curated
-      // custom-component surface ($login-framework → generated
+      // custom-component surface (login-framework → generated
       // dist/login-framework.js) — map onto the package's built dist via
       // the frameworkCoreDist Vite plugin in vite.config.ts; no alias
       // entry may shadow those resolutions. TypeScript keeps resolving the
-      // $login-framework specifier for TYPES through the paths in
+      // login-framework specifier for TYPES through the paths in
       // tsconfig.json (which mirror these aliases), so editor and
       // svelte-check type information still come from the source surface.
       '$core/constants': path.resolve('../../core/constants.ts'),

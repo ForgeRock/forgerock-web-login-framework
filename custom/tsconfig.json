@@ -12,7 +12,7 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "verbatimModuleSyntax": true,
     "paths": {
-      "$login-framework": ["./components/login-framework.ts"],
+      "login-framework": ["./components/login-framework/index.ts"],
       "$custom": ["./components"],
       "$custom/*": ["./components/*"],
       "$core": ["../core"],

@@ -76,7 +76,7 @@ describe('scaffoldComponent — template substitution', () => {
 
     expect(content).not.toContain('__COMPONENT_NAME_PASCAL__');
     expect(content).toContain('MyCallback');
-    expect(content).toContain("from '$login-framework'");
+    expect(content).toContain("from 'login-framework'");
     expect(content).not.toContain('@forgerock/javascript-sdk');
   });
 
@@ -270,7 +270,9 @@ describe('scaffoldComponent — SDKS-5510 prop rules in generated templates', ()
     await runEffect(scaffoldComponent('stage', 'My Login Stage', tmpDir));
 
     // The curated surface re-exports BaseCallback and JourneyStep; customer
-    // source keeps exactly one framework import specifier.
+    // source keeps exactly one framework import specifier (the storybook
+    // helper files import the storybook entry, `login-framework/storybook`,
+    // which is likewise a curated surface specifier).
     const componentDirs = [
       join(tmpDir, 'custom', 'components', 'callbacks', 'my-callback'),
       join(tmpDir, 'custom', 'components', 'stages', 'my-login-stage'),
@@ -280,7 +282,11 @@ describe('scaffoldComponent — SDKS-5510 prop rules in generated templates', ()
       for (const file of files) {
         const content = await readFile(join(componentDir, file), 'utf8');
         if (content.includes('BaseCallback') || content.includes('JourneyStep')) {
-          expect(content).toContain("from '$login-framework'");
+          expect(
+            content.includes("from 'login-framework'") ||
+              content.includes("from 'login-framework/storybook'"),
+            `${file} imports neither surface entry`,
+          ).toBe(true);
           expect(content).not.toContain("from '@forgerock/journey-client/types'");
         }
       }

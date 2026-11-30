@@ -22,9 +22,6 @@ and `form.message`; do not render unsafe AM-derived HTML.
 -->
 
 <script lang="ts">
-  import { afterUpdate, onDestroy, onMount } from 'svelte';
-  import { get } from 'svelte/store';
-
   import {
     Alert,
     Button,
@@ -35,14 +32,16 @@ and `form.message`; do not render unsafe AM-derived HTML.
     interpolate,
     styleStore,
     T,
-  } from '$login-framework';
+  } from 'login-framework';
+  import { afterUpdate, onDestroy, onMount } from 'svelte';
+  import { get } from 'svelte/store';
 
   /**
    * BaseCallback and JourneyStep are re-exported from the curated surface, so
-   * '$login-framework' stays the only framework import specifier in customer
+   * 'login-framework' stays the only framework import specifier in customer
    * source.
    */
-  import type { JourneyStep } from '$login-framework';
+  import type { JourneyStep } from 'login-framework';
   import type {
     CallbackMetadata,
     Maybe,
@@ -50,7 +49,7 @@ and `form.message`; do not render unsafe AM-derived HTML.
     StageJourneyObject,
     StepMetadata,
     StyleObject,
-  } from '$login-framework';
+  } from 'login-framework';
 
   /** Display mode — determines which chrome is visible (header, links, etc.). */
   export let componentStyle: 'app' | 'inline' | 'modal';

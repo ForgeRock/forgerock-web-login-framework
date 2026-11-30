@@ -269,26 +269,31 @@ custom/                        # Customer-owned sandbox — framework and CLI up
     ├── stages/                # Customer stage components (one dir per component)
     ├── layout/                # Page header/footer wrapper files (seeded on first build, customer-edited)
     ├── demo/                  # Reference implementations (committed, not scanned by the registry)
-    ├── login-framework.ts     # The curated surface customer source imports ($login-framework)
+    ├── login-framework/       # The curated surface customer source imports (bare specifier `login-framework`)
+    │   ├── index.ts           #   entry point: runtime, type and storybook-free exports
+    │   └── storybook.ts       #   story-only helpers (`login-framework/storybook`, exempt files only)
     └── README.md              # Authoring guide
 ```
 
 **The `custom/` sandbox:** everything under `custom/` is customer-owned code.
 `ping-lf init` creates the initial tree; `ping-lf update` writes inside it only
 to refresh the framework-owned curated surface
-(`custom/components/login-framework.ts`), so customer components, wrapper
+(`custom/components/login-framework/`), so customer components, wrapper
 edits, and README changes survive every framework upgrade. Customer source may
 import only:
 
-- the curated surface module (`$login-framework`),
+- the curated surface module (the bare specifier `login-framework`),
 - relative paths that stay inside `custom/components/` (or `$custom/<path>`),
 - bare npm packages (e.g. `svelte`), and
 - type-only imports from `@forgerock/journey-client/types`.
 
 A build-time boundary plugin (`core/vite-plugin-custom-imports.ts`) fails the
-build on anything else (`$core`, `$journey`, `$components`, `$locales`,
-runtime journey-client imports, paths escaping the sandbox). To add an export
-to the surface, open a PR extending `custom/components/login-framework.ts`.
+build on anything else (`$core`, `$journey`, `$components`, `$locales`, the
+pre-GA `$login-framework` alias, the surface's storybook-only entry
+`login-framework/storybook`, runtime journey-client imports, paths escaping
+the sandbox). To add an export to the surface, open a PR extending
+`custom/components/login-framework/index.ts` (or `storybook.ts` for a
+story-only helper).
 
 ## Internal File Conventions
 

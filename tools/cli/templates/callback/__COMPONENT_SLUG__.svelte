@@ -19,10 +19,10 @@ do not render unsafe AM-derived HTML.
 <script lang="ts">
   /**
    * BaseCallback and JourneyStep are re-exported from the curated surface, so
-   * '$login-framework' stays the only framework import specifier in customer
+   * 'login-framework' stays the only framework import specifier in customer
    * source.
    */
-  import type { BaseCallback } from '$login-framework';
+  import type { BaseCallback } from 'login-framework';
 
   /**
    * The callback instance for this component. Use `callback.getInputValue()`
@@ -31,7 +31,7 @@ do not render unsafe AM-derived HTML.
   export let callback: BaseCallback;
 
   // Optionally declare any of these if your component needs them:
-  // import type { CallbackMetadata, Maybe, SelfSubmitFunction, StepMetadata, StyleObject } from '$login-framework';
+  // import type { CallbackMetadata, Maybe, SelfSubmitFunction, StepMetadata, StyleObject } from 'login-framework';
   // export let selfSubmitFunction: Maybe<SelfSubmitFunction> = null;
   // export let stepMetadata: Maybe<StepMetadata> = null;
   // export let callbackMetadata: Maybe<CallbackMetadata> = null;

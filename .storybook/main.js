@@ -52,7 +52,17 @@ export default {
           $components: resolve(__dirname, '../core/components'),
           $journey: resolve(__dirname, '../core/journey'),
           $locales: resolve(__dirname, '../core/locales'),
-          '$login-framework': resolve(__dirname, '../custom/components/login-framework.ts'),
+          // The surface entry point and its storybook twin. Order matters:
+          // Vite object aliases match exactly or by /-boundary prefix, in
+          // key order, so the more specific storybook key must precede the
+          // bare key or the bare key's prefix match swallows the subpath.
+          // The boundary plugin fails any production file importing the
+          // storybook subpath, so the second alias serves stories/mocks only.
+          'login-framework/storybook': resolve(
+            __dirname,
+            '../custom/components/login-framework/storybook.ts',
+          ),
+          'login-framework': resolve(__dirname, '../custom/components/login-framework/index.ts'),
           // Bare key prefix-matches $custom/<rest>; a '$custom/*' key would
           // never match (Vite alias object keys match exactly or by /-boundary).
           $custom: resolve(__dirname, '../custom/components'),

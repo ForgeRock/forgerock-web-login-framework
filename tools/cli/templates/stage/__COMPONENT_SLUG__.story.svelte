@@ -6,17 +6,20 @@
 
 <script lang="ts">
   import {
-    buildCallbackMetadata,
-    buildStepMetadata,
     Centered,
-    initCheckValidation,
-    initializeLinks,
-    initializeStyles,
     type JourneyStep,
     type StageFormObject,
     type StageJourneyObject,
     type StyleObject,
-  } from '$login-framework';
+  } from 'login-framework';
+  import {
+    buildCallbackMetadata,
+    buildStepMetadata,
+    initCheckValidation,
+    initializeLinks,
+    initializeStyles,
+  } from 'login-framework/storybook';
+
   import __COMPONENT_NAME_PASCAL__ from './__COMPONENT_SLUG__.svelte';
 
   export let form: StageFormObject;

@@ -1,6 +1,6 @@
 # Custom Components (`/custom/components`)
 
-This directory is the entry point for your custom journey components. Files you create here are **never overwritten by upstream framework updates**, because this is where your customizations live. The one exception is `login-framework.ts`, the curated import surface: it is framework-owned, so `ping-lf update` refreshes it to match the framework version you update to. Everything else you add is yours, and no update ever touches it.
+This directory is the entry point for your custom journey components. Files you create here are **never overwritten by upstream framework updates**, because this is where your customizations live. The one exception is the `login-framework/` directory (the curated import surface: `index.ts`, what your components import, and `storybook.ts`, the story-only helpers): it is framework-owned, so `ping-lf update` refreshes it to match the framework version you update to. Everything else you add is yours, and no update ever touches it.
 
 ## Directory structure
 
@@ -86,11 +86,11 @@ framework version gets any missing wrappers from the same build-time seed on
 its next build). They are yours to edit, changes
 survive framework upgrades, and a deleted wrapper regenerates with the default
 content on the next build or dev-server start. (Of the framework-shipped
-files around them, only `login-framework.ts` is refreshed by an update: it is
-framework-owned even though it lives in the sandbox, so `ping-lf update`
-overwrites your copy to keep the `$login-framework` surface current. This
-README and the `demo/` examples are copied once by `ping-lf init` and are
-yours afterwards; update never touches them.)
+files around them, only the `login-framework/` surface directory is refreshed
+by an update: it is framework-owned even though it lives in the sandbox, so
+`ping-lf update` overwrites your copy to keep the `login-framework` surface
+current. This README and the `demo/` examples are copied once by `ping-lf
+init` and are yours afterwards; update never touches them.)
 
 Each wrapper receives a single prop:
 
@@ -104,7 +104,7 @@ completion redirect. On the default journey (`''`) they still render — show
 your default-journey view, never a blank slot.
 
 Everything you need inside a wrapper comes from
-[`$login-framework`](#module-imports-available); the shared
+[`login-framework`](#module-imports-available); the shared
 `CustomWrapperProps` type is also exported from there.
 
 ## Component props
@@ -140,7 +140,7 @@ Everything you need inside a wrapper comes from
 
 ## Module imports available
 
-Inside your custom component, import everything you need from the **`$login-framework`** alias — a centralized set of exports from the login framework for custom components:
+Inside your custom component, import everything you need from the **`login-framework`** alias — a centralized set of exports from the login framework for custom components:
 
 ```ts
 import {
@@ -165,12 +165,29 @@ import {
   type StageJourneyObject,
   type Maybe,
   type StyleObject,
-} from '$login-framework';
+} from 'login-framework';
 ```
 
-`$login-framework` re-exports a curated subset of the login framework — you never need to reach into internal aliases like `$core`, `$components`, or `$journey` directly. The full list of available exports is documented in [`login-framework.ts`](./login-framework.ts).
+`login-framework` re-exports a curated subset of the login framework — you never need to reach into internal aliases like `$core`, `$components`, or `$journey` directly. The full list of available exports is documented in [`login-framework/index.ts`](./login-framework/index.ts).
 
-**This is enforced, not just recommended.** The framework's Vite plugin scans every production file under `custom/components/` at build time and fails the build when a file imports an internal alias (`$core`, `$journey`, `$components`, `$locales`), a runtime `@forgerock/journey-client` module (type-only imports from `@forgerock/journey-client/types` are allowed), or anything resolving outside `custom/components/`. Test, mock, and Storybook story files are exempt. If the build fails with a forbidden-import error, switch the import to `$login-framework` — to request a missing export, open a PR adding it to `login-framework.ts`.
+**This is enforced, not just recommended.** The framework's Vite plugin scans every production file under `custom/components/` at build time and fails the build when a file imports an internal alias (`$core`, `$journey`, `$components`, `$locales`), the surface's Storybook-only entry (`login-framework/storybook`), a runtime `@forgerock/journey-client` module (type-only imports from `@forgerock/journey-client/types` are allowed), or anything resolving outside `custom/components/`. Test, mock, and Storybook story files are exempt from the scan and may import `login-framework/storybook`. If the build fails with a forbidden-import error, switch the import to `login-framework` — to request a missing export, open a PR adding it to `login-framework/index.ts`.
+
+### Storybook-only helpers
+
+Story and mock files have a second entry point, `login-framework/storybook`, holding the helpers that only make sense while rendering a component inside Storybook or Vitest:
+
+```ts
+import {
+  createJourneyStep,
+  buildCallbackMetadata,
+  buildStepMetadata,
+  initCheckValidation,
+  initializeLinks,
+  initializeStyles,
+} from 'login-framework/storybook';
+```
+
+A production file importing `login-framework/storybook` fails the build. Keep these imports inside `*.story.svelte`, `*.stories.js`, and `*.mock.ts` files.
 
 Journey Client types (callback classes, `JourneyStep`, etc.) are imported directly from `@forgerock/journey-client/types`:
 

@@ -12,6 +12,17 @@ import { resolve } from 'path';
 
 import { customRegistrySourcePath, customRegistrySpecifier } from './vite-shared';
 
+/**
+ * The bare specifier of the curated custom-component surface (the one entry
+ * point customer source imports). Resolved by this plugin onto the generated
+ * compiled-surface module in the package dist; every other consumer config
+ * type (tsconfig paths, the Storybook alias) maps the same name. The name is
+ * also special-cased in the customer import boundary (`custom-imports.ts`),
+ * which allows exactly this specifier (and no other bare package) to stand
+ * for the framework.
+ */
+const SURFACE_SPECIFIER = 'login-framework';
+
 /** Options for {@link frameworkCoreDist}. */
 interface FrameworkCoreDistOptions {
   /**
@@ -163,12 +174,17 @@ export function frameworkCoreDist({ packageDir }: FrameworkCoreDistOptions): Dis
         return registrySource;
       }
 
-      // The curated custom-component surface: resolve to the generated
+      // The curated custom-component surface: the bare specifier is the one
+      // entry point customer source imports, resolved to the generated
       // compiled module (written by `vite-plugin-surface-dist.ts` during
-      // the package build). Bundling the surface source instead
-      // miscompiles in SvelteKit builds — see
-      // `login-framework-dist-surface.ts`.
-      if (source === '$login-framework') {
+      // the package build). Bundling the surface source instead miscompiles
+      // in SvelteKit builds — see `login-framework-dist-surface.ts`. The
+      // bare name is exact-match, so a specifier merely sharing the prefix
+      // (`login-framework-extra`) or a subpath other than the compiled
+      // surface (`login-framework/other`) is not the surface and falls
+      // through. The `storybook` subpath has no dist mapping: only stories,
+      // mocks and tests import it, and those resolve the surface source.
+      if (source === SURFACE_SPECIFIER) {
         const generated = resolve(options?.ssr ? serverDistDir : distDir, 'login-framework.js');
         if (!existsSync(generated)) {
           throw new Error(

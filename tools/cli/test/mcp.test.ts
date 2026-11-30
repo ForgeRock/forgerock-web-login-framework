@@ -140,7 +140,7 @@ describe('MCP tool descriptions — SDKS-5510 contract', () => {
   it('generate_callback description names the callbacks path and curated-surface import rule', async () => {
     const tool = await getTool('generate_callback');
     expect(tool.description).toContain('custom/components/callbacks/');
-    expect(tool.description).toContain('$login-framework');
+    expect(tool.description).toContain('login-framework');
     expect(tool.description).toContain('$core');
     expect(tool.description).toContain('boundary');
   });
@@ -148,7 +148,7 @@ describe('MCP tool descriptions — SDKS-5510 contract', () => {
   it('generate_stage description names the stages path, curated-surface import rule, and prop rules', async () => {
     const tool = await getTool('generate_stage');
     expect(tool.description).toContain('custom/components/stages/');
-    expect(tool.description).toContain('$login-framework');
+    expect(tool.description).toContain('login-framework');
     expect(tool.description).toContain('form.submit()');
     expect(tool.description).toContain('journey.loading');
   });

@@ -171,7 +171,7 @@ describe('initProject — wrapper files + scaffold dirs', () => {
     }
   });
 
-  it('writes the IDE-only tsconfig.json resolving $login-framework, $custom, and the framework aliases', async () => {
+  it('writes the IDE-only tsconfig.json resolving login-framework, $custom, and the framework aliases', async () => {
     await seedFrameworkSource();
 
     await provide(
@@ -183,12 +183,12 @@ describe('initProject — wrapper files + scaffold dirs', () => {
       compilerOptions?: { paths?: Record<string, string[]> };
     };
     const paths = parsed.compilerOptions?.paths ?? {};
-    expect(paths['$login-framework']).toEqual(['./custom/components/login-framework.ts']);
+    expect(paths['login-framework']).toEqual(['./custom/components/login-framework/index.ts']);
     expect(paths['$custom']).toEqual(['./custom/components']);
     expect(paths['$custom/*']).toEqual(['./custom/components/*']);
     // The scaffold copies the full framework, so the customer editor can also
     // resolve the internal aliases custom components meet through the curated
-    // surface re-exports ($components/... inside login-framework.ts).
+    // surface re-exports ($components/... inside login-framework/index.ts).
     expect(paths['$core']).toEqual(['./core']);
     expect(paths['$core/*']).toEqual(['./core/*']);
     expect(paths['$components']).toEqual(['./core/components']);

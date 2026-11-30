@@ -73,6 +73,7 @@ describe('updateProject — sandbox semantics', () => {
     await writeFile(join(sourceDir, 'package.json'), '{}', 'utf8');
     await writeFile(join(sourceDir, 'README.md'), '# framework', 'utf8');
     await mkdir(join(sourceDir, 'custom', 'components', 'layout'), { recursive: true });
+    await mkdir(join(sourceDir, 'custom', 'components', 'login-framework'), { recursive: true });
     await mkdir(join(sourceDir, 'custom', 'components', 'demo', 'stages', 'custom-login'), {
       recursive: true,
     });
@@ -83,7 +84,7 @@ describe('updateProject — sandbox semantics', () => {
     );
     if (withSurfaceFile) {
       await writeFile(
-        join(sourceDir, 'custom', 'components', 'login-framework.ts'),
+        join(sourceDir, 'custom', 'components', 'login-framework', 'index.ts'),
         '// framework surface',
         'utf8',
       );
@@ -121,6 +122,7 @@ describe('updateProject — sandbox semantics', () => {
       'utf8',
     );
     await mkdir(join(projectDir, 'custom', 'components', 'layout'), { recursive: true });
+    await mkdir(join(projectDir, 'custom', 'components', 'login-framework'), { recursive: true });
     await mkdir(join(projectDir, 'custom', 'components', 'callbacks'), { recursive: true });
     await mkdir(join(projectDir, 'custom', 'components', 'stages'), { recursive: true });
     await writeFile(
@@ -146,7 +148,7 @@ describe('updateProject — sandbox semantics', () => {
     // The project's frozen curated surface (what update.ts must refresh) and a
     // sentinel customer stage under stages/ (what update.ts must never touch).
     await writeFile(
-      join(projectDir, 'custom', 'components', 'login-framework.ts'),
+      join(projectDir, 'custom', 'components', 'login-framework', 'index.ts'),
       '// customer stale surface',
       'utf8',
     );
@@ -176,9 +178,9 @@ describe('updateProject — sandbox semantics', () => {
 
     // The curated surface is framework-owned: update overwrites the project's
     // stale copy with the framework's current one.
-    expect(await readFile(projectPath('custom', 'components', 'login-framework.ts'), 'utf8')).toBe(
-      '// framework surface',
-    );
+    expect(
+      await readFile(projectPath('custom', 'components', 'login-framework', 'index.ts'), 'utf8'),
+    ).toBe('// framework surface');
 
     // The customer sentinel under stages/ survives byte-for-byte.
     expect(
@@ -222,10 +224,10 @@ describe('updateProject — sandbox semantics', () => {
     await runUpdate();
 
     // The surface refresh creates the missing parent directories and delivers
-    // the surface file, so the next core build resolves $login-framework.
-    expect(await readFile(projectPath('custom', 'components', 'login-framework.ts'), 'utf8')).toBe(
-      '// framework surface',
-    );
+    // the surface file, so the next core build resolves login-framework.
+    expect(
+      await readFile(projectPath('custom', 'components', 'login-framework', 'index.ts'), 'utf8'),
+    ).toBe('// framework surface');
     // The backfill covers only the allowlisted surface file, nothing else.
     await expect(access(projectPath('custom', 'components', 'README.md'))).rejects.toThrow();
     await expect(access(projectPath('custom', 'components', 'layout'))).rejects.toThrow();
@@ -238,11 +240,11 @@ describe('updateProject — sandbox semantics', () => {
     const { warnings } = await captureWarnings(runUpdate);
 
     // The customer's copy is kept as-is and the update still succeeds.
-    expect(await readFile(projectPath('custom', 'components', 'login-framework.ts'), 'utf8')).toBe(
-      '// customer stale surface',
-    );
     expect(
-      warnings.some((warning) => warning.includes('custom/components/login-framework.ts')),
+      await readFile(projectPath('custom', 'components', 'login-framework', 'index.ts'), 'utf8'),
+    ).toBe('// customer stale surface');
+    expect(
+      warnings.some((warning) => warning.includes('custom/components/login-framework/index.ts')),
     ).toBe(true);
   });
 

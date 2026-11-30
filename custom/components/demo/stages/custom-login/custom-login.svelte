@@ -39,12 +39,9 @@
 -->
 
 <script lang="ts">
-  import { afterUpdate, onDestroy, onMount } from 'svelte';
-  import { get } from 'svelte/store';
-
   // ─── Framework imports ──────────────────────────────────────────────────────
   /**
-   * Import everything you need from '$login-framework' — the framework's centralized
+   * Import everything you need from 'login-framework' — the framework's centralized
    * exports for custom components. No need to reach into internal aliases like
    * $core, $components, or $journey directly.
    *
@@ -64,10 +61,11 @@
     interpolate,
     styleStore,
     T,
-  } from '$login-framework';
+  } from 'login-framework';
+  import { afterUpdate, onDestroy, onMount } from 'svelte';
+  import { get } from 'svelte/store';
 
   import type { JourneyStep } from '@forgerock/journey-client/types';
-
   import type {
     CallbackMetadata,
     Maybe,
@@ -75,7 +73,7 @@
     StageJourneyObject,
     StepMetadata,
     StyleObject,
-  } from '$login-framework';
+  } from 'login-framework';
 
   // ─── Stage props ─────────────────────────────────────────────────────────────
   export let componentStyle: 'app' | 'inline' | 'modal';

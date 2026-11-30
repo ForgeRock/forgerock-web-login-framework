@@ -7,10 +7,10 @@
  *
  **/
 
+import { createJourneyStep } from 'login-framework/storybook';
 import { fn } from 'storybook/test';
 import { writable } from 'svelte/store';
 
-import { createJourneyStep } from '$login-framework';
 import { customLoginStep } from './custom-login.mock';
 import Story from './custom-login.story.svelte';
 

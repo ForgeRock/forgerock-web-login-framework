@@ -17,7 +17,7 @@ import { surfaceDistModule } from './login-framework-dist-surface';
  * writes the compiled curated-surface module (`login-framework.js`) into
  * the tree being built, right after the build output is complete. The
  * generated module re-exports the package's emitted modules, so consumers
- * resolve `$login-framework` to compiled dist code instead of bundling the
+ * resolve the bare `login-framework` specifier to compiled dist code instead of bundling the
  * surface source (which SvelteKit's build pipeline miscompiles, see
  * `login-framework-dist-surface.ts`).
  *
@@ -46,8 +46,8 @@ interface SurfaceDistOptions {
   /** Which dist tree to write into: `dist` or `dist-server`. */
   tree: 'client' | 'server';
   /**
-   * Absolute path to the curated surface file
-   * (`custom/components/login-framework.ts` in the repo root).
+   * Absolute path to the curated surface entry file
+   * (`custom/components/login-framework/index.ts` in the repo root).
    */
   surfaceFile: string;
 }
@@ -77,7 +77,7 @@ export function surfaceDist({
     // sandbox, so a project can lose it: it was initialized before the
     // sandbox existed, or a copy predating the surface file ran. Fail with
     // the restore instructions instead of a raw ENOENT; the generated
-    // module is the only thing `$login-framework` resolves to in dist, so
+    // module is the only thing the bare `login-framework` specifier resolves to in dist, so
     // the build cannot proceed without it.
     if (!existsSync(surfaceFile)) {
       throw new Error(
@@ -85,7 +85,7 @@ export function surfaceDist({
           'Custom components import the framework through it, and this build cannot ' +
           'generate the compiled surface module without it. ' +
           'Restore it by running "ping-lf update" in the project root, ' +
-          'or re-copy custom/components/login-framework.ts from the framework repository.',
+          'or re-copy custom/components/login-framework/ from the framework repository.',
       );
     }
     const surfaceText = readFileSync(surfaceFile, 'utf8');

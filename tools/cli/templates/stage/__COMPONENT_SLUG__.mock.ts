@@ -7,7 +7,7 @@
  * multiple inputs.
  */
 
-import { createJourneyStep } from '$login-framework';
+import { createJourneyStep } from 'login-framework/storybook';
 
 export default createJourneyStep({
   authId: 'test-auth-id',

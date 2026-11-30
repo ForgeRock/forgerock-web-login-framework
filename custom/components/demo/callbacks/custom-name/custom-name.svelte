@@ -34,17 +34,16 @@
   // ─── SDK types ─────────────────────────────────────────────────────────────
   // ─── Framework imports ──────────────────────────────────────────────────────
   /**
-   * Import everything you need from '$login-framework' — the framework's centralized
+   * Import everything you need from 'login-framework' — the framework's centralized
    * exports for custom components. No need to reach into internal aliases like
    * $core, $components, or $journey directly.
    *
    * Available exports (see custom/components/login-framework.ts for the full list):
    */
-  import { interpolate, Stacked, textToKey } from '$login-framework';
+  import { interpolate, Stacked, textToKey } from 'login-framework';
 
   import type { NameCallback } from '@forgerock/journey-client/types';
-
-  import type { CallbackMetadata, Maybe } from '$login-framework';
+  import type { CallbackMetadata, Maybe } from 'login-framework';
 
   // ─── Prop contract ──────────────────────────────────────────────────────────
   export let callback: NameCallback;

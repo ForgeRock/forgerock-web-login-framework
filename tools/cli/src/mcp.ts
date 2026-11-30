@@ -103,7 +103,7 @@ const InitTool = Tool.make('init', {
 // client LLM receives, so each description carries it verbatim.
 const AUTHORING_CONTRACT = `
 
-Authoring contract (SDKS-5510): import only from the curated surface '$login-framework' (custom/components/login-framework.ts), '$custom/...' subpaths, bare npm packages, and type-only '@forgerock/journey-client/types'. Imports of '$core', '$journey', '$components', '$locales', other internal aliases, runtime '@forgerock/journey-client' imports, or paths escaping custom/components/ fail the build (boundary check). Use only the framework-documented props; do not add required props of your own. Render AM-derived messages as text — never render unsafe AM-derived HTML. See custom/components/README.md for the full guide.`;
+Authoring contract (SDKS-5510): import only from the curated surface 'login-framework' (custom/components/login-framework/index.ts), '$custom/...' subpaths, bare npm packages, and type-only '@forgerock/journey-client/types'. Imports of '$core', '$journey', '$components', '$locales', other internal aliases, runtime '@forgerock/journey-client' imports, the storybook entry 'login-framework/storybook' (stories, mocks, and test files only), or paths escaping custom/components/ fail the build (boundary check). Use only the framework-documented props; do not add required props of your own. Render AM-derived messages as text — never render unsafe AM-derived HTML. See custom/components/README.md for the full guide.`;
 
 const directoryParam = Schema.optional(Schema.String).annotations({
   description:
