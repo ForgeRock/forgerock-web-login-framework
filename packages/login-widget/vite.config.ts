@@ -40,19 +40,7 @@ export default defineConfig({
       exclude: [...publishedRegistryExcludes],
     }),
     customImportBoundary({ projectRoot: resolve('../..') }),
-    // Bundle stats are an on-demand developer tool, not a build artifact: the
-    // output goes outside dist/ (which is the npm package's files list) and
-    // the plugin only loads when ANALYZE=1 is set.
-    ...(process.env.ANALYZE === '1'
-      ? [
-          visualizer({
-            open: false,
-            filename: 'stats.html',
-            gzipSize: true,
-            brotliSize: true,
-          }),
-        ]
-      : []),
+    visualizer({ open: false, filename: 'dist/stats.html', gzipSize: true, brotliSize: true }),
     svelte({
       compilerOptions: {
         dev: false,
