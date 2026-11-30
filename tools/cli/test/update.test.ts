@@ -246,28 +246,6 @@ describe('updateProject — sandbox semantics', () => {
     ).toBe(true);
   });
 
-  it('update warns when legacy experimental/custom components exist', async () => {
-    await seedFrameworkSource();
-    await seedCustomerProject();
-    const legacyStageDir = join(projectDir, 'experimental', 'custom', 'stages', 'old-login');
-    await mkdir(legacyStageDir, { recursive: true });
-    await writeFile(join(legacyStageDir, 'old-login.svelte'), '<div></div>', 'utf8');
-
-    const { warnings } = await captureWarnings(runUpdate);
-
-    expect(warnings.some((warning) => warning.includes('experimental/custom'))).toBe(true);
-    expect(warnings.some((warning) => warning.includes('custom/components/stages'))).toBe(true);
-  });
-
-  it('update does not warn about legacy directories when none exist', async () => {
-    await seedFrameworkSource();
-    await seedCustomerProject();
-
-    const { warnings } = await captureWarnings(runUpdate);
-
-    expect(warnings.some((warning) => warning.includes('experimental/custom'))).toBe(false);
-  });
-
   it('update does not backfill wrapper files (the framework Vite plugin seeds them on next build)', async () => {
     await seedFrameworkSource();
     // Project predates wrappers: layout/ has no files yet

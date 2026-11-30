@@ -25,95 +25,6 @@ import { resolveSource } from './source.js';
 const SANDBOX_FRAMEWORK_FILES = ['custom/components/login-framework.ts'] as const;
 
 /**
- * Sandbox locations scaffolded by CLI 0.2.x, which placed custom components
- * under `experimental/custom/`. Custom components now live under
- * `custom/components/{stages,callbacks}/`, and neither the framework build
- * nor the registry scans the legacy location, so components left there
- * silently drop out of the app after an update. When these directories
- * contain Svelte files, update prints the migration steps as a warning.
- */
-const LEGACY_SANDBOX_DIRS = [
-  'experimental/custom/stages',
-  'experimental/custom/callbacks',
-] as const;
-
-/**
- * Counts `.svelte` files under `dir` recursively. Every filesystem failure
- * resolves to an empty count: this check only decides whether to print a
- * migration warning, and a directory that cannot be read must never fail the
- * update itself.
- */
-const countSvelteFiles = (
-  fs: FileSystem.FileSystem,
-  path: Path.Path,
-  dir: string,
-): Effect.Effect<number> =>
-  fs.readDirectory(dir).pipe(
-    Effect.orElseSucceed(() => [] as string[]),
-    Effect.flatMap((entries) =>
-      Effect.map(
-        Effect.forEach(
-          entries,
-          (entry) => {
-            const fullPath = path.join(dir, entry);
-            return fs.stat(fullPath).pipe(
-              Effect.orElseSucceed(() => undefined),
-              Effect.flatMap((stats) => {
-                if (stats === undefined) {
-                  return Effect.succeed(0);
-                }
-                return stats.type === 'Directory'
-                  ? countSvelteFiles(fs, path, fullPath)
-                  : Effect.succeed(entry.endsWith('.svelte') ? 1 : 0);
-              }),
-            );
-          },
-          { concurrency: 'unbounded' },
-        ),
-        (counts) => counts.reduce((sum, count) => sum + count, 0),
-      ),
-    ),
-  );
-
-/**
- * Prints the migration warning when a legacy `experimental/custom/` sandbox
- * still holds Svelte components. Best-effort and read-only: it never fails
- * the update.
- */
-const warnAboutLegacySandbox = (fs: FileSystem.FileSystem, path: Path.Path, projectDir: string) =>
-  Effect.gen(function* () {
-    const legacyDirs = yield* Effect.map(
-      Effect.forEach(
-        LEGACY_SANDBOX_DIRS,
-        (relativeDir) =>
-          Effect.map(
-            countSvelteFiles(fs, path, path.join(projectDir, relativeDir)),
-            (count): readonly [string, number] => [relativeDir, count],
-          ),
-        { concurrency: 'unbounded' },
-      ),
-      (entries) => entries.filter(([_, count]) => count > 0).map(([relativeDir]) => relativeDir),
-    );
-
-    if (legacyDirs.length === 0) {
-      return;
-    }
-
-    yield* Console.warn(
-      `\nWarning: found custom components under the legacy ${legacyDirs.join(
-        ' and ',
-      )} directory.\n` +
-        `  Custom components moved from "experimental/custom/" to "custom/components/". The legacy\n` +
-        `  location is no longer scanned or built, so components left there drop out of the app.\n` +
-        `  Migrate each component directory:\n` +
-        `    1. Move it from experimental/custom/stages/<name> or experimental/custom/callbacks/<name>\n` +
-        `       into custom/components/stages/ or custom/components/callbacks/.\n` +
-        `    2. Update its imports to the "$login-framework" surface module.\n` +
-        `    3. Run "ping-lf update" to refresh the framework-owned files.\n`,
-    );
-  });
-
-/**
  * Refreshes the framework-owned files inside the customer sandbox (see
  * {@link SANDBOX_FRAMEWORK_FILES}) from the update source, overwriting the
  * project's copy. A source file that does not exist (an older release
@@ -166,10 +77,6 @@ export const updateProject = ({ directory, local, tag }: UpdateProjectOptions) =
     const currentVersion = yield* assertValidProject(cwd);
 
     yield* Console.log(`\nUpdating project from version: ${currentVersion.version}\n`);
-
-    // ── 1b. Detect a legacy experimental/custom sandbox (CLI 0.2.x) ───────
-    // Read-only detection; never fails the update.
-    yield* warnAboutLegacySandbox(fs, path, cwd);
 
     // ── 2. Resolve source + copy framework (scoped: temp dir auto-cleaned) ──
     // Effect.scoped closes the Scope that release.fetch opens, triggering

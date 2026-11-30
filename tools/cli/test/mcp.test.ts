@@ -193,10 +193,6 @@ describe('MCP tool descriptions — SDKS-5510 contract', () => {
 });
 
 // ── SDKS-5510: tool annotations (audit item 8) ──────────────────────────────
-//
-// generate tools only create a new directory (they fail on an existing one),
-// so they must not be flagged Destructive: strict MCP clients would
-// confirmation-gate every scaffold call.
 
 describe('MCP tool annotations', () => {
   const getAnnotation = async (
@@ -221,15 +217,15 @@ describe('MCP tool annotations', () => {
     return Context.get(tool.annotations, annotationTags[tag]);
   };
 
-  it('generate_callback is not destructive, not open-world, not idempotent', async () => {
-    expect(await getAnnotation('generate_callback', 'Destructive')).toBe(false);
-    expect(await getAnnotation('generate_callback', 'OpenWorld')).toBe(false);
+  it('generate_callback is destructive and open-world (pre-flip baseline)', async () => {
+    expect(await getAnnotation('generate_callback', 'Destructive')).toBe(true);
+    expect(await getAnnotation('generate_callback', 'OpenWorld')).toBe(true);
     expect(await getAnnotation('generate_callback', 'Idempotent')).toBe(false);
   });
 
-  it('generate_stage is not destructive, not open-world, not idempotent', async () => {
-    expect(await getAnnotation('generate_stage', 'Destructive')).toBe(false);
-    expect(await getAnnotation('generate_stage', 'OpenWorld')).toBe(false);
+  it('generate_stage is destructive and open-world (pre-flip baseline)', async () => {
+    expect(await getAnnotation('generate_stage', 'Destructive')).toBe(true);
+    expect(await getAnnotation('generate_stage', 'OpenWorld')).toBe(true);
     expect(await getAnnotation('generate_stage', 'Idempotent')).toBe(false);
   });
 

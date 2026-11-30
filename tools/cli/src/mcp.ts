@@ -124,8 +124,8 @@ const GenerateCallbackTool = Tool.make('generate_callback', {
   success: Schema.String,
   failure: Schema.String,
 })
-  .annotate(Tool.Destructive, false)
-  .annotate(Tool.OpenWorld, false)
+  .annotate(Tool.Destructive, true)
+  .annotate(Tool.OpenWorld, true)
   .annotate(Tool.Idempotent, false);
 
 const GenerateStageTool = Tool.make('generate_stage', {
@@ -142,8 +142,8 @@ const GenerateStageTool = Tool.make('generate_stage', {
   success: Schema.String,
   failure: Schema.String,
 })
-  .annotate(Tool.Destructive, false)
-  .annotate(Tool.OpenWorld, false)
+  .annotate(Tool.Destructive, true)
+  .annotate(Tool.OpenWorld, true)
   .annotate(Tool.Idempotent, false);
 
 const UpdateTool = Tool.make('update', {
