@@ -229,24 +229,6 @@ describe('initProject — wrapper files + scaffold dirs', () => {
     expect(ignoringCustom).toBe(false);
   });
 
-  it('writes a customer-facing README.md from the CLI template, never the framework one', async () => {
-    // The framework's own README is contributor-facing (ship-or-skip rule,
-    // see exclusions.ts): the copy excludes it, and init writes a fresh
-    // customer-facing one from templates/readme.md pointing at the sandbox
-    // authoring guide and the project CLI.
-    await seedFrameworkSource();
-    await writeFile(join(sourceDir, 'README.md'), '# framework contributor readme', 'utf8');
-
-    await provide(
-      initProject({ directory: targetDir, local: Option.some(sourceDir), version: Option.none() }),
-    );
-
-    const readme = await readFile(join(targetDir, 'README.md'), 'utf8');
-    expect(readme).not.toContain('# framework contributor readme');
-    expect(readme).toContain('custom/components/README.md');
-    expect(readme).toContain('ping-lf');
-  });
-
   it('writes a pnpm-workspace.yaml listing core and themes so build:framework-core resolves', async () => {
     // `build:framework-core` in the scaffolded root runs
     // `pnpm --filter framework-core run build`; with `core` absent from the

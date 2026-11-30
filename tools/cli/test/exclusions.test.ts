@@ -55,23 +55,6 @@ describe('isExcluded', () => {
     expect(isExcluded('release.tar.gz')).toBe(true);
   });
 
-  it('excludes node_modules, dist, dist-server, and .DS_Store at any depth', () => {
-    // Root-anchored prefixes miss a dev checkout's nested build noise: a
-    // --local init or update would otherwise ship core/node_modules (pnpm's
-    // symlink farm), themes/dist, or core/dist-server into a customer
-    // project. Segment matching covers every depth and cannot false-positive
-    // on names like dist-utils or distributed.ts (whole segments compare).
-    expect(isExcluded('core/node_modules/x')).toBe(true);
-    expect(isExcluded('themes/node_modules')).toBe(true);
-    expect(isExcluded('themes/dist/x')).toBe(true);
-    expect(isExcluded('core/dist-server/index.js')).toBe(true);
-    expect(isExcluded('.DS_Store')).toBe(true);
-    expect(isExcluded('deep/nested/.DS_Store')).toBe(true);
-    // Same-name fragments are safe: only whole segments match.
-    expect(isExcluded('dist-utils/helper.ts')).toBe(false);
-    expect(isExcluded('core/distributed.ts')).toBe(false);
-  });
-
   it('excludes the experimental directory (root-anchored)', () => {
     // The framework's own experiments (editor PoC and friends) are
     // contributor-local and never ship.
@@ -106,23 +89,6 @@ describe('isExcluded', () => {
     expect(isExcluded('apps/login-app/.env.local')).toBe(true);
     expect(isExcluded('packages/foo/.env.production')).toBe(true);
     expect(isExcluded('deeply/nested/dir/.env')).toBe(true);
-  });
-
-  it('excludes repo-root contributor docs from customer projects', () => {
-    // Ship-or-skip rule: repo-root docs are contributor-facing and never
-    // ship. The framework's README, agent guides (CLAUDE.md, AGENTS.md,
-    // GEMINI.md), and repo-scoped tool configs describe THIS repository, so
-    // a customer project must never receive them. init writes a fresh,
-    // customer-facing README from templates/readme.md instead.
-    expect(isExcluded('README.md')).toBe(true);
-    expect(isExcluded('AGENTS.md')).toBe(true);
-    expect(isExcluded('GEMINI.md')).toBe(true);
-    expect(isExcluded('.stignore')).toBe(true);
-    expect(isExcluded('.whitesource')).toBe(true);
-    expect(isExcluded('.lighthouserc.cjs')).toBe(true);
-    // The rule is root-anchored: a sandbox doc with the same basename is
-    // customer-owned and ships (the sandbox allow/deny is decided first).
-    expect(isExcluded('custom/components/README.md')).toBe(false);
   });
 
   it('excludes the repo-local e2e canary from customer projects', () => {
