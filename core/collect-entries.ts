@@ -13,7 +13,7 @@
  * SSR tree). Both compile the same surface, one file per module.
  */
 import { readdirSync, statSync } from 'fs';
-import { join, relative } from 'path';
+import { join, relative, resolve } from 'path';
 
 import { customRegistrySourcePath } from './vite-shared';
 
@@ -40,9 +40,6 @@ const EXCLUDED_FILES = new Set([
   'vite-config.test.ts', // tests excluded from the build surface
   'login-framework-surface.ts', // import-surface parity checker, build tooling
   'login-framework-surface.test.ts', // its tests
-  'login-framework-dist-surface.ts', // generated compiled-surface module writer, build tooling
-  'login-framework-dist-surface.test.ts', // its tests
-  'vite-plugin-surface-dist.ts', // package-build plugin writing the compiled surface, build tooling
   'custom-imports.ts', // customer-source import-boundary checker, build tooling
   'custom-imports.test.ts', // its tests
   'vite-plugin-custom-imports.ts', // consumer-side boundary plugin, build tooling
@@ -94,3 +91,19 @@ function collectRuntimeModules(dir: string): string[] {
 
 export const packageRoot = ROOT;
 export const runtimeEntries = collectRuntimeModules(ROOT);
+
+/**
+ * The curated custom-component surface as an extra build entry. Both package
+ * builds (client `vite.config.ts`, SSR `vite.config.server.ts`) add it to
+ * their `lib.entry` list next to {@link runtimeEntries}, so Rollup emits the
+ * compiled surface module itself (`dist/custom/components/login-framework.js`
+ * and the same path in `dist-server/`) — consumers resolve the bare
+ * `login-framework` specifier onto it through `vite-plugin-dist.ts`.
+ *
+ * Deliberately NOT part of `runtimeEntries`: that export is the runtime
+ * module list (`runtimeEntries` and its tests treat it as the exportable
+ * module surface), while this entry is a build input consumers resolve under
+ * the bare specifier instead of bundling from source. The surface directory
+ * lives under the customer sandbox, so the tree walk never sees it.
+ */
+export const surfaceEntry = resolve(ROOT, '../custom/components/login-framework/index.ts');

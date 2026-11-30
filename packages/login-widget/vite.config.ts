@@ -10,7 +10,7 @@ import { defineConfig } from 'vite';
 import { customRegistry } from '../../core/journey/_utilities/registry/vite-plugin';
 import { customImportBoundary } from '../../core/vite-plugin-custom-imports';
 import { frameworkCoreDist } from '../../core/vite-plugin-dist';
-import { packageDedupe, publishedRegistryExcludes } from '../../core/vite-shared';
+import { packageDedupe } from '../../core/vite-shared';
 
 export default defineConfig({
   // Isolated tsconfig for esbuild — avoids dependency on .svelte-kit/tsconfig.json.
@@ -33,12 +33,7 @@ export default defineConfig({
   },
   plugins: [
     frameworkCoreDist({ packageDir: resolve('../../core') }),
-    // publishedRegistryExcludes keeps the repo-local e2e canary stage out of
-    // this published bundle (it registers only in login-app/Storybook builds).
-    customRegistry({
-      projectRoot: resolve('../..'),
-      exclude: [...publishedRegistryExcludes],
-    }),
+    customRegistry({ projectRoot: resolve('../..') }),
     customImportBoundary({ projectRoot: resolve('../..') }),
     visualizer({ open: false, filename: 'dist/stats.html', gzipSize: true, brotliSize: true }),
     svelte({
@@ -64,9 +59,11 @@ export default defineConfig({
     // bundle: the shared list in core/vite-shared.ts is the single source.
     dedupe: [...packageDedupe],
     // $core/$components/$journey/$locales and the curated custom-component
-    // surface (login-framework → generated dist/login-framework.js) are
-    // mapped onto the package's built dist by the frameworkCoreDist plugin
-    // above; no alias entry may shadow those resolutions.
+    // surface (login-framework →
+    // dist/custom/components/login-framework/index.js, emitted by the
+    // package build) are mapped onto the package's built dist
+    // by the frameworkCoreDist plugin above; no alias entry may shadow those
+    // resolutions.
     alias: {},
   },
   css: {

@@ -32,10 +32,10 @@ const fixtureFiles = [
   'dist/_utilities/i18n.utilities.js',
   'dist/components/primitives/text/text.component.js',
   'dist/locales/us/en/index.json.js',
-  'dist/login-framework.js',
+  'dist/custom/components/login-framework/index.js',
   'dist-server/_utilities/i18n.utilities.js',
   'dist-server/components/primitives/text/text.component.js',
-  'dist-server/login-framework.js',
+  'dist-server/custom/components/login-framework/index.js',
   'journey/_utilities/registry/custom-registry.ts',
 ];
 
@@ -105,14 +105,18 @@ describe('frameworkCoreDist', () => {
   });
 
   describe('curated surface specifier', () => {
-    // The bare `login-framework` specifier resolves onto the generated
-    // compiled-surface module in dist (the surface source re-exports the
-    // package's own modules, which SvelteKit miscompiles from source). The
+    // The bare `login-framework` specifier resolves onto the Rollup-emitted
+    // compiled-surface module in dist (the surface is an extra entry of the
+    // package build; the surface source re-exports the package's own
+    // modules, which SvelteKit miscompiles when bundled from source). The
     // storybook subpath has no dist mapping: only exempt files (stories,
     // mocks, tests) import it, and those compile inside Storybook / Vitest
     // against the source surface.
-    const surfaceModule = resolve(distDir, 'login-framework.js');
-    const serverSurfaceModule = resolve(serverDistDir, 'login-framework.js');
+    const surfaceModule = resolve(distDir, 'custom/components/login-framework/index.js');
+    const serverSurfaceModule = resolve(
+      serverDistDir,
+      'custom/components/login-framework/index.js',
+    );
 
     it('maps the bare specifier onto the generated dist module (client)', () => {
       expect(resolveId('login-framework')).toBe(surfaceModule);

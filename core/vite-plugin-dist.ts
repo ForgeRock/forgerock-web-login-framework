@@ -175,17 +175,24 @@ export function frameworkCoreDist({ packageDir }: FrameworkCoreDistOptions): Dis
       }
 
       // The curated custom-component surface: the bare specifier is the one
-      // entry point customer source imports, resolved to the generated
-      // compiled module (written by `vite-plugin-surface-dist.ts` during
-      // the package build). Bundling the surface source instead miscompiles
-      // in SvelteKit builds — see `login-framework-dist-surface.ts`. The
-      // bare name is exact-match, so a specifier merely sharing the prefix
-      // (`login-framework-extra`) or a subpath other than the compiled
-      // surface (`login-framework/other`) is not the surface and falls
-      // through. The `storybook` subpath has no dist mapping: only stories,
-      // mocks and tests import it, and those resolve the surface source.
+      // entry point customer source imports, resolved onto the
+      // Rollup-emitted compiled module (`custom/components/login-framework/index.js`
+      // in the package dist — the surface file is an extra entry of both
+      // package builds, emitted under `preserveModules`). Bundling the
+      // surface source instead miscompiles in SvelteKit builds: TypeScript
+      // strips its template-only value re-exports (`Form is not defined` at
+      // runtime; see the resolver's verbatimModuleSyntax notes in the repo
+      // tsconfigs). The bare name is exact-match, so a specifier merely
+      // sharing the prefix (`login-framework-extra`) or a subpath other than
+      // the compiled surface (`login-framework/other`) is not the surface
+      // and falls through. The `storybook` subpath has no dist mapping:
+      // only stories, mocks and tests import it, and those resolve the
+      // surface source.
       if (source === SURFACE_SPECIFIER) {
-        const generated = resolve(options?.ssr ? serverDistDir : distDir, 'login-framework.js');
+        const generated = resolve(
+          options?.ssr ? serverDistDir : distDir,
+          'custom/components/login-framework/index.js',
+        );
         if (!existsSync(generated)) {
           throw new Error(
             `Compiled curated surface not found at ${generated}, needed to resolve "${source}". ` +

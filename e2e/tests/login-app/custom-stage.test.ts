@@ -13,12 +13,14 @@ import type { Page } from '@playwright/test';
 
 /**
  * SDKS-5511: proves a custom stage from custom/components/stages/ renders in
- * the journey. The canary stage (Name: E2eCanaryStage) is a tracked fixture —
- * the name never occurs in a real AM journey, so the only step that maps to
- * it is the /authenticate response mocked below. This exercises the full
- * pipeline: registry scan → custom-registry.ts generation (consumer build) →
- * mapStepToStage override → journey render with the documented stage props →
- * form.submit() advancing to the next step.
+ * the journey. The canary stage (Name: E2eCanaryStage) is a tracked fixture
+ * under e2e/fixtures, seeded into the gitignored sandbox by
+ * `pnpm seed:canary` before the login-app build (the name never occurs in a
+ * real AM journey, so the only step that maps to it is the /authenticate
+ * response mocked below). This exercises the full pipeline: registry scan →
+ * custom-registry.ts generation (consumer build) → mapStepToStage override →
+ * journey render with the documented stage props → form.submit() advancing
+ * to the next step.
  *
  * The mock follows the page-node-theme precedent: only /authenticate is
  * intercepted (the well-known fetch still hits the real AM tenant; CORS is

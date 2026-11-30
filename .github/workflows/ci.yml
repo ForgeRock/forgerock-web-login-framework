@@ -82,6 +82,11 @@ jobs:
       # before the app (the widget build job already built it upstream, but
       # core/dist is not part of the uploaded artifact).
       - run: pnpm run build:framework-core
+      # The e2e canary stage fixture lives under e2e/fixtures (tracked); seed
+      # it into the gitignored customer sandbox so the login-app build
+      # registers it. Release builds and the widget artifact job never run
+      # this, so nothing under custom/components/ ships in the npm bundle.
+      - run: pnpm run seed:canary
       - run: pnpm --filter @forgerock/login-app run build
       - name: e2e
         run: pnpm --filter @forgerock/login-widget-e2e exec playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}

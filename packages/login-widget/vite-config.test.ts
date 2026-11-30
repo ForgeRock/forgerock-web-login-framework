@@ -22,15 +22,15 @@ import iifeConfig from './vite.config.iife';
 import type { Plugin, UserConfigExport } from 'vite';
 
 // Captures the options each consumer config passes to customRegistry, so the
-// wiring test can assert the widget configs exclude the e2e canary without
+// wiring test can assert every config registers the whole sandbox without
 // depending on the plugin's internals. The mock stands in for the real
 // plugin: nothing here runs a build that would regenerate the registry.
 const { customRegistryCalls } = vi.hoisted(() => ({
-  customRegistryCalls: [] as Array<{ projectRoot: string; exclude?: readonly string[] }>,
+  customRegistryCalls: [] as Array<{ projectRoot: string }>,
 }));
 
 vi.mock('../../core/journey/_utilities/registry/vite-plugin', () => ({
-  customRegistry: (options: { projectRoot: string; exclude?: readonly string[] }) => {
+  customRegistry: (options: { projectRoot: string }) => {
     customRegistryCalls.push(options);
     return { name: 'framework-core:custom-registry', buildStart: () => undefined };
   },
@@ -109,18 +109,16 @@ describe('widget runtime dependencies', () => {
 });
 
 describe('widget build wiring (F71 guard)', () => {
-  // Both published builds must enforce the customer import boundary and pass
-  // the published registry excludes to customRegistry: deleting either from
-  // one config would ship framework internals or the e2e canary stage with
-  // CI green.
+  // Both published builds must enforce the customer import boundary: deleting
+  // it from one config would ship framework internals with CI green. There is
+  // no registry exclusion: the e2e canary fixture lives under e2e/fixtures and
+  // is seeded into the gitignored sandbox only for e2e runs, so nothing under
+  // custom/components/ needs excluding from published builds.
   const BOUNDARY_PLUGIN_NAME = 'framework-core:custom-import-boundary';
 
   // Exactly three configs are imported at the top of this file, each calling
   // customRegistry once (two widget configs, the login-app), so the captured
   // options are countable and unambiguous without module re-import games.
-  const excludingCalls = () =>
-    customRegistryCalls.filter((options) => (options.exclude ?? []).includes('stages/e2e-canary'));
-
   it.each([
     ['ESM', esmConfig],
     ['IIFE', iifeConfig],
@@ -130,16 +128,15 @@ describe('widget build wiring (F71 guard)', () => {
     );
   });
 
-  it('both widget configs pass the published excludes to customRegistry', () => {
-    expect(excludingCalls()).toHaveLength(2);
-    expect(excludingCalls()[0]?.exclude).toContain('stages/e2e-canary');
-    expect(excludingCalls()[1]?.exclude).toContain('stages/e2e-canary');
+  it('both widget configs pass only the project root to customRegistry', () => {
+    expect(customRegistryCalls).toEqual([
+      { projectRoot: resolve(import.meta.dirname, '../..') },
+      { projectRoot: resolve(import.meta.dirname, '../..') },
+    ]);
   });
 
-  it('the login-app config registers every custom component (no published excludes)', async () => {
-    // Contrast case: the app (and Storybook) register the canary so its e2e
-    // suite can drive it; only the published widget builds exclude it. The
-    // app config is a function, so its customRegistry call fires on
+  it('the login-app config registers every custom component (same registry options)', async () => {
+    // The app config is a function, so its customRegistry call fires on
     // resolution; the delta around this invocation isolates this config's
     // call from any other config's (test order must not matter).
     const callsBefore = customRegistryCalls.length;
@@ -157,17 +154,22 @@ describe('widget build wiring (F71 guard)', () => {
 describe('published dist artifact guard (F71)', () => {
   // dist/ is gitignored build output: the assertions run only when the build
   // exists (CI's test job runs this file after build:widget, so the guard
-  // bites there). Guards against the registry exclude or the boundary plugin
-  // being dropped from a widget config without a test noticing.
+  // bites there). Guards against the boundary plugin being dropped from a
+  // widget config without a test noticing.
+  //
+  // The canary half of this guard is gone with the registry exclusion: the
+  // canary fixture is seeded into the sandbox only for e2e runs, and a local
+  // widget build after a seed legitimately embeds it (the CI release and
+  // test jobs never seed, so their bundles stay clean).
   const distDir = resolve(import.meta.dirname, 'dist');
   const artifacts = ['index.js', 'widget.iife.js'] as const;
 
-  it.each(artifacts)('dist/%s is built without the E2eCanaryStage canary', (artifactName) => {
+  it.each(artifacts)('dist/%s exists and is non-empty when built', (artifactName) => {
     const artifact = resolve(distDir, artifactName);
     if (!existsSync(artifact)) {
       return;
     }
-    expect(readFileSync(artifact, 'utf8')).not.toContain('E2eCanaryStage');
+    expect(readFileSync(artifact, 'utf8').length).toBeGreaterThan(0);
   });
 });
 

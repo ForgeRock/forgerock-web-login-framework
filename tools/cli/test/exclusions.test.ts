@@ -91,11 +91,13 @@ describe('isExcluded', () => {
     expect(isExcluded('deeply/nested/dir/.env')).toBe(true);
   });
 
-  it('excludes the repo-local e2e canary from customer projects', () => {
-    expect(isExcluded('custom/components/stages/e2e-canary/e2e-canary.svelte')).toBe(true);
-    expect(isSandboxPath('custom/components/stages/e2e-canary/e2e-canary.svelte')).toBe(true);
-    // A customer's own stage is untouched.
-    expect(isExcluded('custom/components/stages/login/login.svelte')).toBe(false);
+  it('never ships a customer stage, sandbox or not', () => {
+    // The e2e canary fixture lives under e2e/fixtures and is seeded into the
+    // gitignored sandbox only for e2e runs, so no custom/components/ path
+    // needs a CLI exclusion; the sandbox default-deny covers everything.
+    expect(isSandboxPath('custom/components/stages/login/login.svelte')).toBe(true);
+    // The e2e workspace is excluded wholesale.
+    expect(isExcluded('e2e/fixtures/e2e-canary/e2e-canary.svelte')).toBe(true);
   });
 
   it('excludes secret-bearing files at any depth', () => {

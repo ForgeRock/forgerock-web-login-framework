@@ -8,25 +8,17 @@
  **/
 
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
-import { packageRoot as ROOT, runtimeEntries as entries } from './collect-entries';
-import { surfaceDist } from './vite-plugin-surface-dist';
+import { packageRoot as ROOT, runtimeEntries as entries, surfaceEntry } from './collect-entries';
 import { packageCssConfig, packageExternal, packageSveltePluginOptions } from './vite-shared';
-
-const packageDir = dirname(fileURLToPath(import.meta.url));
-const surfaceFile = resolve(packageDir, '../custom/components/login-framework/index.ts');
 
 export default defineConfig({
   plugins: [
     svelte({
       ...packageSveltePluginOptions(),
     }),
-    // Writes the compiled curated-surface module (dist/login-framework.js)
-    // after the client tree is emitted.
-    surfaceDist({ packageRoot: packageDir, tree: 'client', surfaceFile }),
   ],
   resolve: {
     alias: {
@@ -43,8 +35,13 @@ export default defineConfig({
     sourcemap: true,
     minify: false,
     lib: {
-      // Every runtime module in the shared surface, one output file per module.
-      entry: entries,
+      // Every runtime module in the shared surface, one output file per
+      // module, plus the curated custom-component surface as an extra entry:
+      // Rollup emits the compiled surface module itself
+      // (dist/custom/components/login-framework/index.js), which the
+      // consumer-side resolver maps the bare `login-framework` specifier
+      // onto.
+      entry: [...entries, surfaceEntry],
       formats: ['es'],
     },
     rollupOptions: {

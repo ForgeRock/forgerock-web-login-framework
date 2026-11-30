@@ -33,6 +33,7 @@ export default defineConfig({
       resolve('../../themes/**/*.test.ts'),
       resolve('./src/**/*.test.ts'),
       resolve('./scripts/**/*.test.mjs'),
+      resolve('../../e2e/scripts/*.test.mjs'),
       resolve('./*.test.ts'),
     ],
     // Absolute globs: core/ is a workspace package with its own

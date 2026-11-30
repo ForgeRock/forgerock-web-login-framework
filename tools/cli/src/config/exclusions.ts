@@ -15,6 +15,7 @@ const EXCLUDED_PREFIXES = [
   'apps/login-app/build/',
   'apps/login-app/.svelte-kit/',
   'apps/login-app/node_modules/',
+  'e2e/',
   'e2e/node_modules/',
   'e2e/test-results/',
   'e2e/playwright-report/',
@@ -25,10 +26,6 @@ const EXCLUDED_PREFIXES = [
   // The framework's own experiments (editor PoC and friends) are
   // contributor-local and never ship to a customer project.
   'experimental/',
-  // Repo-local e2e fixture inside the sandbox: proves the custom-stage
-  // pipeline in the framework repo's Playwright suite. Never meaningful in a
-  // customer project, and `includeSandbox` (init) would otherwise copy it.
-  'custom/components/stages/e2e-canary/',
 ] as const;
 
 const EXCLUDED_FILES = [

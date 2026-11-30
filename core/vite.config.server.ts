@@ -8,16 +8,11 @@
  **/
 
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
-import { packageRoot as ROOT, runtimeEntries as entries } from './collect-entries';
-import { surfaceDist } from './vite-plugin-surface-dist';
+import { packageRoot as ROOT, runtimeEntries as entries, surfaceEntry } from './collect-entries';
 import { packageCssConfig, packageExternal, packageSveltePluginOptions } from './vite-shared';
-
-const packageDir = dirname(fileURLToPath(import.meta.url));
-const surfaceFile = resolve(packageDir, '../custom/components/login-framework/index.ts');
 
 /**
  * SSR (server-condition) build for the `framework-core` package.
@@ -31,12 +26,7 @@ const surfaceFile = resolve(packageDir, '../custom/components/login-framework/in
  * (`options.ssr`).
  */
 export default defineConfig({
-  plugins: [
-    svelte({ ...packageSveltePluginOptions() }),
-    // Writes the compiled curated-surface module
-    // (dist-server/login-framework.js) after the server tree is emitted.
-    surfaceDist({ packageRoot: packageDir, tree: 'server', surfaceFile }),
-  ],
+  plugins: [svelte({ ...packageSveltePluginOptions() })],
   resolve: {
     alias: {
       $core: resolve(ROOT),
@@ -54,7 +44,12 @@ export default defineConfig({
     sourcemap: true,
     minify: false,
     lib: {
-      entry: entries,
+      // Same entry list as the client build, including the curated
+      // custom-component surface: Rollup emits the compiled surface module
+      // itself (dist-server/custom/components/login-framework/index.js),
+      // which the consumer-side resolver maps the bare `login-framework`
+      // specifier onto for SSR resolutions.
+      entry: [...entries, surfaceEntry],
       formats: ['es'],
     },
     rollupOptions: {

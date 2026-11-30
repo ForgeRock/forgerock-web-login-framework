@@ -10,6 +10,12 @@ Before running E2E tests:
 2. **Build the login-app**: `pnpm build:app` (from repo root)
 3. **Install Playwright browsers**: `pnpm --filter @forgerock/login-widget-e2e exec playwright install chromium`
 
+`pnpm ci:e2e` runs these automatically, including `pnpm seed:canary`, which
+copies the tracked canary stage fixture (`e2e/fixtures/e2e-canary/`) into the
+gitignored `custom/components/stages/e2e-canary/` so the login-app build
+registers it. The seed step must run before `build:app`; the canary tests
+fail with "unmatched step" if the fixture was not seeded before the build.
+
 On Linux, you also need system dependencies:
 
 ```shell
@@ -43,6 +49,10 @@ pnpm ci:e2e -- --headed
 
 ```
 e2e/
+├── fixtures/
+│   └── e2e-canary/         # Canary stage fixture, seeded into the sandbox for e2e
+├── scripts/
+│   └── seed-canary.mjs     # Copies the canary fixture into custom/components/stages/
 ├── tests/
 │   ├── utilities/          # Shared test utilities
 │   │   ├── admin-user.js

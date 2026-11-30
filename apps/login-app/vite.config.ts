@@ -31,8 +31,9 @@ export default defineConfig(
         // framework-core package build ($app/$env imports; server/ holds
         // SvelteKit-only utilities); resolved from source. All other
         // $core/$components/$journey/$locales imports — and the curated
-        // custom-component surface (login-framework → generated
-        // dist/login-framework.js) — map onto the package's built dist via
+        // custom-component surface (login-framework →
+        // dist/custom/components/login-framework/index.js, emitted by the
+        // package build) — map onto the package's built dist via
         // the frameworkCoreDist plugin; no alias entry may shadow those
         // resolutions.
         '$core/constants': resolve('../../core/constants.ts'),
