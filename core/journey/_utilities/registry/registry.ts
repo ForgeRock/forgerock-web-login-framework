@@ -1,17 +1,6 @@
 import { FileSystem, Path } from '@effect/platform';
-import { Console, Data, Effect, Option } from 'effect';
+import { Console, Data, Effect } from 'effect';
 import { parse } from 'svelte/compiler';
-
-/**
- * Monotonic suffix for per-write temp file names: it guarantees two writers in
- * the same process (racing through concurrent runs) never share one temp path,
- * so no rename can consume a sibling writer's temp file.
- */
-let tempSequence = 0;
-const nextTempSequence = (): number => {
-  tempSequence += 1;
-  return tempSequence;
-};
 
 // --------------------------------------------------------------------------
 // Types
@@ -88,20 +77,6 @@ export function toPascalCase(str: string): string {
     .replace(/^(.)/, (_, chr: string) => chr.toUpperCase());
 }
 
-/**
- * Makes a component name safe for terminal output: control characters (which
- * the header parser already rejects) are rendered as visible escapes, so a
- * name read from a hostile file cannot move the cursor, clear lines, or
- * inject ANSI sequences into the scan summary.
- */
-const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f]/g; // eslint-disable-line no-control-regex
-
-const safeNameForOutput = (name: string): string =>
-  name.replace(
-    CONTROL_CHARACTER_PATTERN,
-    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
-  );
-
 /** Parses and validates the leading `<!-- @component -->` block from a Svelte file. */
 export const parseComponentHeader = (
   filePath: string,
@@ -139,9 +114,6 @@ export const parseComponentHeader = (
   }
 
   const name = nameMatch[1].trim();
-  if (name.length === 0) {
-    return fail('Invalid Name: the @component Name must not be empty.');
-  }
   // "__proto__" as an object-literal key sets the prototype instead of defining
   // an own property, so the generated Record would silently lose the entry;
   // "constructor" is inherited-but-shadowable and kept reserved for symmetry.
@@ -149,16 +121,6 @@ export const parseComponentHeader = (
     return fail(
       `Reserved key "${name}" cannot be used as a Name. The generated registry is an ` +
         `object literal, and this key would corrupt the Record instead of registering the component.`,
-    );
-  }
-  // Control characters (including ANSI escapes) cannot appear in a legitimate
-  // component name but would inject into the generated registry file and the
-  // terminal summary the scan prints. Fail with an actionable message.
-  // eslint-disable-next-line no-control-regex -- intentional: detecting hostile control characters
-  if (/[\u0000-\u001f\u007f]/.test(name)) {
-    return fail(
-      `Invalid Name: the @component Name must not contain control characters ` +
-        `(received a character in the U+0000-U+001F or U+007F range).`,
     );
   }
 
@@ -294,12 +256,7 @@ export function buildRegistryContent(
       ? []
       : [
           comment,
-          // JSON.stringify the path: the import path is derived from the file
-          // system, but quoting it properly means a path containing a quote
-          // cannot break out of the module specifier and inject code.
-          ...entries.map(
-            ({ varName, importPath }) => `import ${varName} from ${JSON.stringify(importPath)};`,
-          ),
+          ...entries.map(({ varName, importPath }) => `import ${varName} from '${importPath}';`),
           ``,
         ];
 
@@ -523,52 +480,23 @@ export const runRegistryScript = (projectDir: string, options: RegistryScanOptio
     yield* fs
       .makeDirectory(registryDir, { recursive: true })
       .pipe(Effect.mapError((cause) => new RegistryScanError({ directory: registryDir, cause })));
-    // Skip the write entirely when the generated content is byte-identical to
-    // what is on disk: the dev watcher fires on every component save, and
-    // rewriting identical content would bump the registry mtime and re-trigger
-    // module reloads for nothing. An absent file is treated as changed.
-    const existingContent = yield* fs
-      .readFileString(registryPath)
-      .pipe(Effect.option, Effect.map(Option.getOrElse(() => undefined)));
-    const contentChanged = existingContent !== content;
-    if (contentChanged) {
-      // Write to a temp sibling then rename: the plugin runs in every consumer
-      // (dev server, widget build, app build, vitest), so two processes can
-      // regenerate concurrently. A direct write would let a reader see a
-      // truncated registry between the truncation and the write; rename is
-      // atomic on the same filesystem, so every reader sees either the whole
-      // old file or the whole new one. Same pattern as seedMissingWrappers.
-      // The temp name is unique per write (counter + random suffix): a shared
-      // name let concurrent writers race on one file, and each rename then
-      // removed a temp another writer had just published, failing five of six
-      // runs. The random suffix also separates concurrent OS processes (dev
-      // server and a build running at the same time).
-      const tempPath = `${registryPath}.regen-tmp-${nextTempSequence()}-${Math.random()
-        .toString(36)
-        .slice(2)}`;
-      yield* fs
-        .writeFileString(tempPath, content)
-        .pipe(Effect.mapError((cause) => new RegistryScanError({ directory: tempPath, cause })));
-      yield* fs
-        .rename(tempPath, registryPath)
-        .pipe(
-          Effect.mapError((cause) => new RegistryScanError({ directory: registryPath, cause })),
-        );
-    }
+    yield* fs
+      .writeFileString(registryPath, content)
+      .pipe(Effect.mapError((cause) => new RegistryScanError({ directory: registryPath, cause })));
 
-    // Expression-style branch: the empty-registry message differs from the
-    // populated one, so compose the exact output lines first, then write once.
     const summaryLines = [
       stageComponents.length > 0 &&
         `  Stages    (${stageComponents.length}): ${stageComponents
-          .map((stageComponent) => safeNameForOutput(stageComponent.name))
+          .map((stageComponent) => stageComponent.name)
           .join(', ')}`,
       callbackComponents.length > 0 &&
         `  Callbacks (${callbackComponents.length}): ${callbackComponents
-          .map((callbackComponent) => safeNameForOutput(callbackComponent.name))
+          .map((callbackComponent) => callbackComponent.name)
           .join(', ')}`,
     ].filter((line): line is string => line !== false);
 
+    // Expression-style branch: the empty-registry message differs from the
+    // populated one, so compose the exact output lines first, then write once.
     const outputLines =
       summaryLines.length === 0
         ? [`custom-registry.ts generated (no custom components found — registries are empty)`]
@@ -580,13 +508,4 @@ export const runRegistryScript = (projectDir: string, options: RegistryScanOptio
 export class RegistryScanError extends Data.TaggedError('RegistryScanError')<{
   readonly directory: string;
   readonly cause?: unknown;
-}> {
-  // Data.TaggedError's default message is "An error has occurred", which hides
-  // both fields: build and dev logs named no directory and no underlying
-  // reason. Render them, mirroring RegistryCollisionError's message getter.
-  get message(): string {
-    const causeText =
-      this.cause === undefined ? 'no underlying cause recorded' : String(this.cause);
-    return `Registry scan failed in ${this.directory}: ${causeText}`;
-  }
-}
+}> {}
