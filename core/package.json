@@ -22,10 +22,6 @@
     "check:surface": "pnpm --filter @forgerock/login-widget exec vitest run login-framework-surface",
     "check:custom-imports": "pnpm --filter @forgerock/login-widget exec vitest run custom-imports"
   },
-  "exports": {
-    "./dist/*": "./dist/*",
-    "./dist-server/*": "./dist-server/*"
-  },
   "devDependencies": {
     "@types/node": "^26.6.3",
     "@sveltejs/vite-plugin-svelte": "^4.0.4",

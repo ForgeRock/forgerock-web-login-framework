@@ -1,15 +1,17 @@
 ---
 '@forgerock/login-widget': minor
-'@forgerock/login-framework-cli': major
+'@forgerock/login-framework-cli': minor
 ---
 
-**Breaking: custom components moved from `experimental/custom/` to `custom/components/`.** Projects scaffolded by CLI 0.2.x keep their components under `experimental/custom/{stages,callbacks}/`, and the framework no longer scans or builds that location, so after updating, existing custom components silently drop out of the app. Both the framework Vite plugin (at build start) and `ping-lf update` detect a legacy `experimental/custom/` tree that still contains Svelte files and warn with the steps below. To migrate:
+**Custom components moved from `experimental/custom/` to `custom/components/`.** Projects scaffolded by CLI 0.2.x keep their components under `experimental/custom/{stages,callbacks}/`, and the framework no longer scans or builds that location, so after updating, existing custom components silently drop out of the app (nothing warns: the legacy tree is simply not read). To migrate:
 
 1. Move each component directory from `experimental/custom/stages/<name>` and `experimental/custom/callbacks/<name>` into `custom/components/stages/` and `custom/components/callbacks/`.
 2. Update the moved components' imports to the `login-framework` surface module (the bare specifier; the old `$login-framework` alias fails the build). The surface lives at `custom/components/login-framework/` (`index.ts` for components, `storybook.ts` for story-only helpers behind `login-framework/storybook`).
 3. Run `ping-lf update` to refresh the framework-owned files (including the curated surface directory), then build: the Vite plugin regenerates the component registry from the new location.
 
-Because the CLI's project layout and update behavior change for existing projects, `@forgerock/login-framework-cli` ships this change as a major release.
+Because the CLI's project layout and update behavior change for existing projects, this ships as a CLI minor release: `@forgerock/login-framework-cli` is pre-1.0 and custom components remain an experimental feature whose API may change between releases. Existing projects still need the migration steps above.
+
+Two scaffold behaviors ship alongside: `ping-lf init` writes a `pnpm-workspace.yaml` that lists `core` and `themes`, so the scaffolded `build:framework-core` resolves, and the framework copy shipped by `init`/`update` excludes `.env` and `.env.*` files at any depth plus secret file extensions (`.pem`, `.key`, `.p12`, `.pfx`) and `credentials*` files, not just the repo-root ones, so connection values and secrets never land in a customer project.
 
 `ping-lf update` now treats `custom/` as a customer-owned sandbox: the update copy skips everything under it (components, wrappers, README, demo), so customer edits survive every upgrade. The one exception is the framework-owned curated surface directory `custom/components/login-framework/` (`index.ts`, the entry point customer source imports, and `storybook.ts`, the story-only helpers): it is versioned by the framework even though it lives inside the sandbox, so update explicitly refreshes it from the update source, overwriting the project's copy (a framework source that predates the surface directory only warns and keeps the existing copy). Every other path under `custom/` stays customer-owned, and `init` remains the only other flow that writes inside the sandbox. A core build whose project has no curated surface file fails with the restore instructions (`ping-lf update`, or re-copy the directory from the framework repository) instead of a raw ENOENT.
 

@@ -33,9 +33,10 @@ A **pnpm** monorepo (`pnpm@10.6.0`). Workspaces: `packages/*`, `apps/*`, `e2e`,
 `core/` is the private workspace package `framework-core` (never published to
 npm). It has its own Vite library build producing `dist/` (client) and
 `dist-server/` (SSR), and is consumed through those built outputs: the widget
-and the app bundle the compiled `core/dist` code into their own outputs, while
-the `framework-core/dist/...` import specifier remains the contract surface
-for custom components and the future editor. The `$core`/`$components`/
+and the app bundle the compiled `core/dist` code into their own outputs. The
+only import path customer source may use is the curated `login-framework`
+surface (see `custom/components/`); importing the private package directly is
+forbidden. The `$core`/`$components`/
 `$journey`/`$locales` path aliases still exist for building `core/` itself and
 resolving its type sources.
 

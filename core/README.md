@@ -1,6 +1,6 @@
 # Core
 
-`framework-core` is the shared package behind the widget and the login app: stores, journey logic, callbacks, stages, UI components, OAuth/OIDC, and i18n locales. It is a private pnpm workspace package (`core/package.json`) and is never published to npm. `packages/login-widget` and `apps/login-app` consume its built output, and it is the intended shared base for the Custom Components editor.
+`framework-core` is the shared package behind the widget and the login app: stores, journey logic, callbacks, stages, UI components, OAuth/OIDC, and i18n locales. It is a private pnpm workspace package (`core/package.json`) and is never published to npm. `packages/login-widget` and `apps/login-app` consume its built output, and it is the intended shared base for the Custom Components editor. It carries no import specifier: the package has no `exports` map, so nothing outside the repo can (or does) import it.
 
 ## Why a Workspace?
 
@@ -62,7 +62,13 @@ The IIFE widget bundle inlines the built core. The ES widget bundle inlines it t
 
 Custom components import from the curated `login-framework` module (`custom/components/login-framework/index.ts`, with the story-only helpers behind a second entry point, `login-framework/storybook.ts`) and must not reach into core directly. `login-framework-surface.ts` checks that every re-export in those files is explicitly named, points inside the package's runtime modules, and uses only the reviewed external type imports. Run `check:surface` after changing the surface files.
 
-The reverse side is enforced on customer source: `custom-imports.ts` plus the `customImportBoundary` Vite plugin fail the build when a file under `custom/components/` imports an internal alias (`$core`, `$journey`, `$components`, `$locales`), a runtime `@forgerock/journey-client` module (type-only `/types` imports are allowed), or a path resolving outside the custom tree. Storybook/test/mock files and the surface file itself are exempt. Run `check:custom-imports` after adding imports to a custom component.
+### Which import reaches what (the one-paragraph rule set)
+
+- Internal aliases (`$core`, `$components`, `$journey`, `$locales`) are for framework, app and widget source only: they resolve to compiled dist in consumer builds and to source in tests, Storybook and the TypeScript config.
+- `login-framework` (the curated surface at `custom/components/login-framework/index.ts`) is the only framework import customer source may use. The builds resolve it to the compiled module the core build emits (`dist/custom/components/login-framework/index.js`); types and tests keep resolving it to the source surface. `login-framework/storybook` is for stories, mocks and tests only.
+- The private `framework-core` package has no import specifier: it is not published, has no `exports` map, and nothing imports it. Customer source importing it (or any internal alias, or a runtime `@forgerock/journey-client` module) fails the build through the boundary below.
+
+The reverse side is enforced on customer source: `custom-imports.ts` plus the `customImportBoundary` Vite plugin fail the build when a file under `custom/components/` imports an internal alias (`$core`, `$journey`, `$components`, `$locales`), the private `framework-core` package, a runtime `@forgerock/journey-client` module (type-only `/types` imports are allowed), or a path resolving outside the custom tree. Storybook/test/mock files and the surface directory itself are exempt. Run `check:custom-imports` after adding imports to a custom component.
 
 ## Key Modules
 
