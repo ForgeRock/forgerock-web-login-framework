@@ -166,9 +166,6 @@ jobs:
       - run: pnpm --filter @forgerock/login-widget exec vitest run 'vite-config'
       - run: pnpm run check:svelte
       - run: pnpm run test
-      # The MCP stdio wire test spawns the compiled CLI (tools/cli/dist, gitignored);
-      # build it before the CLI suite or the test fails on every fresh checkout.
-      - run: pnpm --filter @forgerock/login-framework-cli run build
       - run: pnpm --filter @forgerock/login-framework-cli run test
       - run: pnpm --filter @forgerock/login-app run test
       - name: Install Playwright for Storybook tests
