@@ -11,6 +11,7 @@ export default defineConfig({
       $components: resolve('../../core/components'),
       $journey: resolve('../../core/journey'),
       $locales: resolve('../../core/locales'),
+      $shared: resolve('../../shared'),
       '$login-framework': resolve('../../experimental/custom/login-framework.ts'),
     },
   },
@@ -21,11 +22,12 @@ export default defineConfig({
   test: {
     include: [
       resolve('../../core/**/*.test.ts'),
+      resolve('../../shared/contracts/**/*.test.ts'),
       resolve('../../experimental/custom/**/*.test.ts'),
       resolve('../../themes/**/*.test.ts'),
       resolve('./src/**/*.test.ts'),
     ],
-    exclude: ['node_modules', 'dist'],
+    exclude: [resolve('../../**/node_modules/**'), resolve('../../**/dist/**')],
     typecheck: {
       tsconfig: './tsconfig.json',
     },
