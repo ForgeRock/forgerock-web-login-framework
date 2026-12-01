@@ -42,6 +42,22 @@ export type {
   PlaceholderName,
 } from './placeholders';
 
+// ─── Preview stubs ───────────────────────────────────────────────────────────
+/**
+ * The placeholder-to-stub resolution the editor sandbox binds for preview.
+ * Part of the artifact's public surface: the sandbox imports this lookup, the
+ * hosted build replaces the binding with the runtime implementations.
+ */
+
+export { previewStubFor } from './preview-stubs';
+export type { PreviewStub } from './preview-stubs';
+export type {
+  CallbackPayloadView,
+  MessageView,
+  TextInputView,
+  UnknownView,
+} from './callback-payload.utilities';
+
 // ─── Direction-clean primitives ──────────────────────────────────────────────
 /**
  * Re-exports that stay inside the artifact's declared closure: primitives and
