@@ -35,7 +35,6 @@ export interface TextInputView {
 export interface MessageView {
   readonly kind: 'message';
   readonly html: string;
-  readonly messageType: 'info' | 'warning' | 'error';
 }
 
 /** The fallback for callback types the stub subset does not cover. */
@@ -46,11 +45,6 @@ export interface UnknownView {
 
 /** The closed view union the preview stub knows how to render. */
 export type CallbackPayloadView = TextInputView | MessageView | UnknownView;
-
-/** AM message-type code for a warning message. */
-const MESSAGE_TYPE_WARNING = '1';
-/** AM message-type code for an error message. */
-const MESSAGE_TYPE_ERROR = '2';
 
 interface PayloadEntry {
   readonly name?: unknown;
@@ -77,17 +71,6 @@ function firstInputEntry(payload: Record<string, unknown>): PayloadEntry | undef
     : undefined;
 }
 
-function messageTypeFromCode(code: unknown): MessageView['messageType'] {
-  switch (code) {
-    case MESSAGE_TYPE_WARNING:
-      return 'warning';
-    case MESSAGE_TYPE_ERROR:
-      return 'error';
-    default:
-      return 'info';
-  }
-}
-
 function parseTextInput(
   type: string,
   payload: Record<string, unknown>,
@@ -112,7 +95,6 @@ function parseMessage(payload: Record<string, unknown>): MessageView | UnknownVi
   return {
     kind: 'message',
     html: sanitize(message),
-    messageType: messageTypeFromCode(outputValue(payload, 'messageType')),
   };
 }
 

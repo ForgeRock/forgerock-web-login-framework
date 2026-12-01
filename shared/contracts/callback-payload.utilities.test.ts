@@ -68,7 +68,7 @@ describe('parseCallbackPayload', () => {
     });
   });
 
-  it('maps a text output payload to a sanitized info message view', () => {
+  it('maps a text output payload to a sanitized message view', () => {
     const view = parseCallbackPayload(
       freezeCallback('TextOutputCallback', {
         input: [],
@@ -84,11 +84,10 @@ describe('parseCallbackPayload', () => {
       // The xss sanitizer drops the <script> element and escapes its text,
       // exactly as the runtime's TextOutput callback renders the same payload.
       html: '<p>Welcome</p>&lt;script&gt;alert(1)&lt;/script&gt;',
-      messageType: 'info',
     });
   });
 
-  it('maps a text output payload with an error message type', () => {
+  it('maps a text output payload with an error message type to a plain message view', () => {
     const view = parseCallbackPayload(
       freezeCallback('TextOutputCallback', {
         input: [],
@@ -102,7 +101,6 @@ describe('parseCallbackPayload', () => {
     expect(view).toEqual({
       kind: 'message',
       html: 'Something went wrong',
-      messageType: 'error',
     });
   });
 
@@ -120,7 +118,6 @@ describe('parseCallbackPayload', () => {
     expect(view).toEqual({
       kind: 'message',
       html: 'Check your email',
-      messageType: 'warning',
     });
   });
 
