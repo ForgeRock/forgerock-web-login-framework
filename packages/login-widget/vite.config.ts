@@ -52,6 +52,10 @@ export default defineConfig({
   resolve: {
     alias: {
       $core: resolve('../../core'),
+      '$components/primitives': resolve('../../shared/components') + '/primitives',
+      '$components/icons': resolve('../../shared/components') + '/icons',
+      '$components/_utilities/locale-strings.svelte':
+        resolve('../../shared/components') + '/_utilities/locale-strings.svelte',
       $components: resolve('../../core/components'),
       $journey: resolve('../../core/journey'),
       $shared: resolve('../../shared'),

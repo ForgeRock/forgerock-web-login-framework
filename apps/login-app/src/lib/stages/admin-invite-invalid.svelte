@@ -8,9 +8,9 @@
  -->
 
 <script lang="ts">
+  import T from '$components/_utilities/locale-strings.svelte';
+  import Text from '$components/primitives/text/text.svelte';
   import { styleStore } from '$core/style.store';
-  import T from '$shared/components/_utilities/locale-strings.svelte';
-  import Text from '$shared/components/primitives/text/text.svelte';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
 

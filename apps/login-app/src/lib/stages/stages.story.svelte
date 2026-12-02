@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import Centered from '$shared/components/primitives/box/centered.svelte';
+  import Centered from '$components/primitives/box/centered.svelte';
   import AdminInviteInvalid from './admin-invite-invalid.svelte';
   import AdminInvitePrivacyPolicy from './admin-invite-privacy-policy.svelte';
   import AdminInviteVerifyCode from './admin-invite-verify-code.svelte';

@@ -3,11 +3,11 @@
 -->
 
 <script lang="ts">
+  import Centered from '$components/primitives/box/centered.svelte';
   import { initialize as initializeLinks } from '$core/links.store';
   import { initialize as initializeStyles } from '$core/style.store';
   import { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/metadata.utilities';
   import { initCheckValidation } from '$journey/stages/_utilities/step.utilities';
-  import Centered from '$shared/components/primitives/box/centered.svelte';
   import CustomLogin from './custom-login.svelte';
 
   import type { JourneyStep } from '@forgerock/journey-client/types';

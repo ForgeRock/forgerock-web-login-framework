@@ -46,6 +46,10 @@ export default {
       resolve: {
         alias: {
           $core: resolve(__dirname, '../core'),
+          '$components/primitives': resolve(__dirname, '../shared/components') + '/primitives',
+          '$components/icons': resolve(__dirname, '../shared/components') + '/icons',
+          '$components/_utilities/locale-strings.svelte':
+            resolve(__dirname, '../shared/components') + '/_utilities/locale-strings.svelte',
           $components: resolve(__dirname, '../core/components'),
           $journey: resolve(__dirname, '../core/journey'),
           $shared: resolve(__dirname, '../shared'),

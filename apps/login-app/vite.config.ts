@@ -19,6 +19,11 @@ export default defineConfig(
     resolve: {
       alias: {
         '$app-locales': resolve('./src/locales'),
+        '$components/primitives': resolve('../../shared/components') + '/primitives',
+        '$components/icons': resolve('../../shared/components') + '/icons',
+        '$components/_utilities/locale-strings.svelte':
+          resolve('../../shared/components') + '/_utilities/locale-strings.svelte',
+        $components: resolve('../../core/components'),
         $shared: resolve('../../shared'),
         $package: resolve('../../packages/login-widget/dist'),
         '$login-framework': resolve('../../experimental/custom/login-framework.ts'),

@@ -10,13 +10,13 @@
 <script lang="ts">
   import { callbackType } from '@forgerock/journey-client';
 
+  import T from '$components/_utilities/locale-strings.svelte';
+  import Alert from '$components/primitives/alert/alert.svelte';
+  import Button from '$components/primitives/button/button.svelte';
+  import Form from '$components/primitives/form/form.svelte';
+  import Text from '$components/primitives/text/text.svelte';
   import { styleStore } from '$core/style.store';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
-  import T from '$shared/components/_utilities/locale-strings.svelte';
-  import Alert from '$shared/components/primitives/alert/alert.svelte';
-  import Button from '$shared/components/primitives/button/button.svelte';
-  import Form from '$shared/components/primitives/form/form.svelte';
-  import Text from '$shared/components/primitives/text/text.svelte';
   import { interpolate } from '$shared/i18n.utilities';
 
   import type { TextOutputCallback } from '@forgerock/journey-client/types';

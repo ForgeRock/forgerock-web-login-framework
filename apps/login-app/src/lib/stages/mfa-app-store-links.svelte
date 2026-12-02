@@ -11,13 +11,13 @@
   import { callbackType } from '@forgerock/journey-client';
   import { afterUpdate } from 'svelte';
 
+  import T from '$components/_utilities/locale-strings.svelte';
+  import ShieldIcon from '$components/icons/shield-icon.svelte';
+  import Alert from '$components/primitives/alert/alert.svelte';
+  import Button from '$components/primitives/button/button.svelte';
+  import Form from '$components/primitives/form/form.svelte';
+  import Text from '$components/primitives/text/text.svelte';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
-  import T from '$shared/components/_utilities/locale-strings.svelte';
-  import ShieldIcon from '$shared/components/icons/shield-icon.svelte';
-  import Alert from '$shared/components/primitives/alert/alert.svelte';
-  import Button from '$shared/components/primitives/button/button.svelte';
-  import Form from '$shared/components/primitives/form/form.svelte';
-  import Text from '$shared/components/primitives/text/text.svelte';
   import { interpolate } from '$shared/i18n.utilities';
 
   import type { ConfirmationCallback, JourneyStep } from '@forgerock/journey-client/types';

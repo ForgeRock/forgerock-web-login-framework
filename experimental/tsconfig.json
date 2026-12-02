@@ -17,6 +17,16 @@
       "$core": ["../core"],
       "$core/*": ["../core/*"],
       "$shared": ["../shared"],
+      "$components/_utilities/locale-strings.svelte": [
+        "../shared/components/_utilities/locale-strings.svelte"
+      ],
+      "$components/_utilities/locale-strings/*": [
+        "../shared/components/_utilities/locale-strings/*"
+      ],
+      "$components/primitives": ["../shared/components/primitives"],
+      "$components/primitives/*": ["../shared/components/primitives/*"],
+      "$components/icons": ["../shared/components/icons"],
+      "$components/icons/*": ["../shared/components/icons/*"],
       "$components": ["../core/components"],
       "$components/*": ["../core/components/*"],
       "$shared/*": ["../shared/*"],

@@ -8,8 +8,8 @@
  -->
 
 <script lang="ts">
-  import ShieldIcon from '$shared/components/icons/shield-icon.svelte';
-  import Box from '$shared/components/primitives/box/centered.svelte';
+  import ShieldIcon from '$components/icons/shield-icon.svelte';
+  import Box from '$components/primitives/box/centered.svelte';
 </script>
 
 <Box>

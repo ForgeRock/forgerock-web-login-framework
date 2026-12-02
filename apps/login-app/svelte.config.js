@@ -31,6 +31,13 @@ const config = {
       '$app-locales': path.resolve('./src/locales'),
       '$app-locales/*': path.resolve('./src/locales/*'),
       $shared: path.resolve('../../shared'),
+      '$components/primitives': path.resolve('../../shared/components/primitives'),
+      '$components/primitives/*': path.resolve('../../shared/components/primitives/*'),
+      '$components/icons': path.resolve('../../shared/components/icons'),
+      '$components/icons/*': path.resolve('../../shared/components/icons/*'),
+      '$components/_utilities/locale-strings.svelte': path.resolve(
+        '../../shared/components/_utilities/locale-strings.svelte',
+      ),
       $components: path.resolve('../../core/components'),
       '$components/*': path.resolve('../../core/components/*'),
       '$shared/*': path.resolve('../../shared/*'),
