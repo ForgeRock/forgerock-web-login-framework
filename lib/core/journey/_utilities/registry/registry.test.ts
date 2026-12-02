@@ -411,7 +411,7 @@ describe('runRegistryScript', () => {
 
   const readRegistry = async () =>
     readFile(
-      join(tmpDir, 'core', 'journey', '_utilities', 'registry', 'custom-registry.ts'),
+      join(tmpDir, 'lib', 'core', 'journey', '_utilities', 'registry', 'custom-registry.ts'),
       'utf8',
     );
 
@@ -497,6 +497,7 @@ describe('seedMissingWrappers', () => {
   const writeTemplates = async () => {
     const templatesDir = join(
       tmpDir,
+      'lib',
       'core',
       'journey',
       '_utilities',
@@ -558,6 +559,7 @@ describe('seedMissingWrappers', () => {
     // Only the header template exists; footer's read fails.
     const templatesDir = join(
       tmpDir,
+      'lib',
       'core',
       'journey',
       '_utilities',
@@ -601,12 +603,13 @@ describe('customRegistry vite plugin', () => {
   };
 
   const registryPath = () =>
-    join(tmpDir, 'core', 'journey', '_utilities', 'registry', 'custom-registry.ts');
+    join(tmpDir, 'lib', 'core', 'journey', '_utilities', 'registry', 'custom-registry.ts');
 
   /** Writes the wrapper templates the plugin's seeding step reads. */
   const writePluginTemplates = async () => {
     const templatesDir = join(
       tmpDir,
+      'lib',
       'core',
       'journey',
       '_utilities',

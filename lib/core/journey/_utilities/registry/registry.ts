@@ -364,7 +364,7 @@ export const seedMissingWrappers = (projectDir: string) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const registryDir = path.join(projectDir, 'core', 'journey', '_utilities', 'registry');
+    const registryDir = path.join(projectDir, 'lib', 'core', 'journey', '_utilities', 'registry');
     const templatesDir = path.join(registryDir, 'wrapper-templates');
 
     yield* Effect.forEach(WRAPPER_ELEMENTS, (element) =>
@@ -422,7 +422,7 @@ export const runRegistryScript = (projectDir: string) =>
     const path = yield* Path.Path;
     const stageDir = path.join(projectDir, 'experimental', 'custom', 'stages');
     const callbackDir = path.join(projectDir, 'experimental', 'custom', 'callbacks');
-    const registryDir = path.join(projectDir, 'core', 'journey', '_utilities', 'registry');
+    const registryDir = path.join(projectDir, 'lib', 'core', 'journey', '_utilities', 'registry');
     const registryPath = path.join(registryDir, 'custom-registry.ts');
 
     // Validate mode across the directory scans: a stage scan error must not

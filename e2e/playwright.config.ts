@@ -43,7 +43,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
       // Dedicated server with FR_AM_WELLKNOWN_URL missing, so the config-error test can hit
       // the +layout.server.ts env guard without destabilizing the shared webServer's env
       // used by every other test in the suite. FR_AM_URL/FR_AM_COOKIE_NAME/FR_REALM_PATH must
-      // stay set: core/constants.ts throws at module-import time if any of those three are
+      // stay set: lib/core/constants.ts throws at module-import time if any of those three are
       // missing, which crashes before +layout.server.ts's guard can render +error.svelte.
       {
         command: 'pnpm --filter @forgerock/login-app run preview --host=localhost --port=3100',

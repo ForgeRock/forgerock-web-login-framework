@@ -14,37 +14,37 @@
     "sourceMap": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "paths": {
-      "$core": ["../../core"],
-      "$core/*": ["../../core/*"],
-      "$core/_utilities/i18n.utilities": ["../../shared/i18n.utilities"],
-      "$core/locale.store": ["../../shared/locale.store"],
-      "$core/locales": ["../../shared/locales"],
-      "$core/locales/*": ["../../shared/locales/*"],
-      "$shared": ["../../shared"],
+      "$core": ["../../lib/core"],
+      "$core/*": ["../../lib/core/*"],
+      "$core/_utilities/i18n.utilities": ["../../lib/shared/i18n.utilities"],
+      "$core/locale.store": ["../../lib/shared/locale.store"],
+      "$core/locales": ["../../lib/shared/locales"],
+      "$core/locales/*": ["../../lib/shared/locales/*"],
+      "$shared": ["../../lib/shared"],
       "$components/_utilities/locale-strings.svelte": [
-        "../../shared/components/_utilities/locale-strings.svelte"
+        "../../lib/shared/components/_utilities/locale-strings.svelte"
       ],
       "$components/_utilities/locale-strings/*": [
-        "../../shared/components/_utilities/locale-strings/*"
+        "../../lib/shared/components/_utilities/locale-strings/*"
       ],
-      "$components/primitives": ["../../shared/components/primitives"],
-      "$components/primitives/*": ["../../shared/components/primitives/*"],
-      "$components/icons": ["../../shared/components/icons"],
-      "$components/icons/*": ["../../shared/components/icons/*"],
-      "$components": ["../../core/components"],
-      "$components/*": ["../../core/components/*"],
-      "$shared/*": ["../../shared/*"],
-      "$journey": ["../../core/journey"],
-      "$journey/*": ["../../core/journey/*"]
+      "$components/primitives": ["../../lib/shared/components/primitives"],
+      "$components/primitives/*": ["../../lib/shared/components/primitives/*"],
+      "$components/icons": ["../../lib/shared/components/icons"],
+      "$components/icons/*": ["../../lib/shared/components/icons/*"],
+      "$components": ["../../lib/core/components"],
+      "$components/*": ["../../lib/core/components/*"],
+      "$shared/*": ["../../lib/shared/*"],
+      "$journey": ["../../lib/core/journey"],
+      "$journey/*": ["../../lib/core/journey/*"]
     }
   },
   "include": [
     "src/lib/**/*.ts",
     "src/lib/**/*.svelte",
-    "../../core/**/*.ts",
-    "../../core/**/*.svelte",
-    "../../shared/**/*.ts",
-    "../../shared/**/*.svelte"
+    "../../lib/core/**/*.ts",
+    "../../lib/core/**/*.svelte",
+    "../../lib/shared/**/*.ts",
+    "../../lib/shared/**/*.svelte"
   ],
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.stories.ts", "**/*.stories.js"]
 }

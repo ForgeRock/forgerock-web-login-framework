@@ -2,28 +2,28 @@
   "extends": "./.svelte-kit/tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "$core": ["../../core"],
-      "$core/*": ["../../core/*"],
-      "$core/_utilities/i18n.utilities": ["../../shared/i18n.utilities"],
-      "$core/locale.store": ["../../shared/locale.store"],
-      "$core/locales": ["../../shared/locales"],
-      "$core/locales/*": ["../../shared/locales/*"],
-      "$shared": ["../../shared"],
+      "$core": ["../../lib/core"],
+      "$core/*": ["../../lib/core/*"],
+      "$core/_utilities/i18n.utilities": ["../../lib/shared/i18n.utilities"],
+      "$core/locale.store": ["../../lib/shared/locale.store"],
+      "$core/locales": ["../../lib/shared/locales"],
+      "$core/locales/*": ["../../lib/shared/locales/*"],
+      "$shared": ["../../lib/shared"],
       "$components/_utilities/locale-strings.svelte": [
-        "../../shared/components/_utilities/locale-strings.svelte"
+        "../../lib/shared/components/_utilities/locale-strings.svelte"
       ],
       "$components/_utilities/locale-strings/*": [
-        "../../shared/components/_utilities/locale-strings/*"
+        "../../lib/shared/components/_utilities/locale-strings/*"
       ],
-      "$components/primitives": ["../../shared/components/primitives"],
-      "$components/primitives/*": ["../../shared/components/primitives/*"],
-      "$components/icons": ["../../shared/components/icons"],
-      "$components/icons/*": ["../../shared/components/icons/*"],
-      "$components": ["../../core/components"],
-      "$components/*": ["../../core/components/*"],
-      "$shared/*": ["../../shared/*"],
-      "$journey": ["../../core/journey"],
-      "$journey/*": ["../../core/journey/*"],
+      "$components/primitives": ["../../lib/shared/components/primitives"],
+      "$components/primitives/*": ["../../lib/shared/components/primitives/*"],
+      "$components/icons": ["../../lib/shared/components/icons"],
+      "$components/icons/*": ["../../lib/shared/components/icons/*"],
+      "$components": ["../../lib/core/components"],
+      "$components/*": ["../../lib/core/components/*"],
+      "$shared/*": ["../../lib/shared/*"],
+      "$journey": ["../../lib/core/journey"],
+      "$journey/*": ["../../lib/core/journey/*"],
       "$app-locales": ["./src/locales"],
       "$app-locales/*": ["./src/locales/*"],
       "$package": ["../../packages/login-widget/dist"],
@@ -39,5 +39,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "exclude": ["../../core/locales/**", "src/routes/e2e/**"]
+  "exclude": ["../../lib/core/locales/**", "src/routes/e2e/**"]
 }

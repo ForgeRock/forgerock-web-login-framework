@@ -3,7 +3,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
-import { customRegistry } from '../../core/journey/_utilities/registry/vite-plugin';
+import { customRegistry } from '../../lib/core/journey/_utilities/registry/vite-plugin';
 
 import type { UserConfig } from 'vite';
 
@@ -19,16 +19,16 @@ export default defineConfig(
     resolve: {
       alias: {
         '$app-locales': resolve('./src/locales'),
-        '$core/_utilities/i18n.utilities': resolve('../../shared') + '/i18n.utilities',
-        '$core/locale.store': resolve('../../shared') + '/locale.store',
-        '$core/locales': resolve('../../shared') + '/locales',
-        '$core/locales/*': resolve('../../shared') + '/locales/*',
-        '$components/primitives': resolve('../../shared/components') + '/primitives',
-        '$components/icons': resolve('../../shared/components') + '/icons',
+        '$core/_utilities/i18n.utilities': resolve('../../lib/shared') + '/i18n.utilities',
+        '$core/locale.store': resolve('../../lib/shared') + '/locale.store',
+        '$core/locales': resolve('../../lib/shared') + '/locales',
+        '$core/locales/*': resolve('../../lib/shared') + '/locales/*',
+        '$components/primitives': resolve('../../lib/shared/components') + '/primitives',
+        '$components/icons': resolve('../../lib/shared/components') + '/icons',
         '$components/_utilities/locale-strings.svelte':
-          resolve('../../shared/components') + '/_utilities/locale-strings.svelte',
-        $components: resolve('../../core/components'),
-        $shared: resolve('../../shared'),
+          resolve('../../lib/shared/components') + '/_utilities/locale-strings.svelte',
+        $components: resolve('../../lib/core/components'),
+        $shared: resolve('../../lib/shared'),
         $package: resolve('../../packages/login-widget/dist'),
         '$login-framework': resolve('../../experimental/custom/login-framework.ts'),
         $custom: resolve('../../experimental/custom'),
@@ -44,7 +44,7 @@ export default defineConfig(
       },
       fs: {
         // Allow serving files from the core, widget, and experimental custom-component directories.
-        allow: ['../../core', '../../packages/login-widget', '../../experimental'],
+        allow: ['../../lib/core', '../../packages/login-widget', '../../experimental'],
       },
       hmr: {
         // Use if tunneling through Ngrok

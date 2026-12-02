@@ -32,7 +32,7 @@ async function createMinimalProject(dir: string): Promise<void> {
   await mkdir(join(dir, 'experimental', 'custom', 'callbacks'), { recursive: true });
   await mkdir(join(dir, 'experimental', 'custom', 'stages'), { recursive: true });
   // registry output dir (the framework's Vite plugin writes custom-registry.ts here)
-  await mkdir(join(dir, 'core', 'journey', '_utilities', 'registry'), { recursive: true });
+  await mkdir(join(dir, 'lib', 'core', 'journey', '_utilities', 'registry'), { recursive: true });
 }
 
 // ── Schema helpers ─────────────────────────────────────────────────────────

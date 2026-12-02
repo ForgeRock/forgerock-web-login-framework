@@ -65,11 +65,9 @@ if (copiedCount === 0) {
 // They get copied into dist/core/ to match the alias rewriting in processTypes.mjs.
 
 const coreFilesToCopy = [
-  'interfaces.d.ts',
   'captcha.config.d.ts',
   'component.store.d.ts',
   'links.store.d.ts',
-  'locale.store.d.ts',
   'style.store.d.ts',
   'oidc/oidc.store.d.ts',
   'oauth/oauth.store.d.ts',
@@ -79,7 +77,7 @@ const coreFilesToCopy = [
   'journey/config.store.d.ts',
 ];
 
-const coreDir = join(repoRoot, 'core');
+const coreDir = join(repoRoot, 'lib', 'core');
 let coreCopiedCount = 0;
 let coreSkippedCount = 0;
 
@@ -112,7 +110,7 @@ console.log(`Core type copying: ${coreCopiedCount} copied, ${coreSkippedCount} s
 
 const sharedFilesToCopy = ['locale.store.d.ts', 'interfaces.d.ts'];
 
-const sharedDir = join(repoRoot, 'shared');
+const sharedDir = join(repoRoot, 'lib', 'shared');
 let sharedCopiedCount = 0;
 let sharedSkippedCount = 0;
 
