@@ -13,8 +13,8 @@
  * components and the editor import: the prop contracts, the closed placeholder
  * declarations, and the direction-clean primitives re-exports. It must never
  * reach journey internals — placeholders declare what a component may use,
- * and the runtime binds the real implementations (asserted by
- * manifest.test.ts).
+ * and the runtime binds the real implementations (asserted by the artifact
+ * closure test).
  */
 
 // ─── Prop contracts ──────────────────────────────────────────────────────────
@@ -39,6 +39,7 @@ export { CONTRACT_VERSION } from './version';
 // ─── Closed placeholder set ──────────────────────────────────────────────────
 
 export {
+  CallbackMapper,
   PLACEHOLDER_NAMES,
   compiledPlaceholderContract,
   isPlaceholderName,

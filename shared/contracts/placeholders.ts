@@ -21,8 +21,9 @@
  * v1 set: `CallbackMapper` only.
  */
 
-import type { CallbackContext, CallbackMetadataView } from './prop-contracts';
+import CallbackMapperStub from './callback-mapper-stub.svelte';
 
+import type { CallbackContext, CallbackMetadataView } from './prop-contracts';
 /**
  * The minimal callback surface a placeholder-bound component may rely on:
  * a type discriminator and the payload the runtime handed to the step.
@@ -113,6 +114,16 @@ export function compiledPlaceholderContract(name: string): CompiledPlaceholderCo
 export const PLACEHOLDER_NAMES = ['CallbackMapper'] as const;
 
 export type PlaceholderName = (typeof PLACEHOLDER_NAMES)[number];
+
+/**
+ * The author-facing placeholder handle. Customer components import this
+ * symbol and render it: in the editor sandbox it resolves to the preview
+ * stub, and the hosted build rewrites the import statement to the runtime's
+ * real implementation. The handle bound here is the stub, so an author who
+ * skips the sandbox tooling still renders the behaviorally-equivalent
+ * preview, never journey internals.
+ */
+export const CallbackMapper = CallbackMapperStub;
 
 /** True when `name` is a declared placeholder (narrowing type guard). */
 export function isPlaceholderName(name: string): name is PlaceholderName {

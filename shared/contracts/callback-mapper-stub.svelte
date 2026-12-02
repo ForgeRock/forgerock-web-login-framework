@@ -25,7 +25,6 @@
    */
 
   import Input from '$components/primitives/input/input.svelte';
-  import Label from '$components/primitives/label/label.svelte';
   import { parseCallbackPayload } from './callback-payload.utilities';
 
   import type { CallbackMetadataView, PlaceholderCallback } from './placeholders';
@@ -47,7 +46,6 @@
 
 {#if view.kind === 'text-input'}
   <div class="tw_mb-4">
-    <Label key={view.name}>{view.label}</Label>
     <Input
       isFirstInvalidInput={false}
       key={view.name}
