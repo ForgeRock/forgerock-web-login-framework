@@ -22,7 +22,7 @@ export default defineConfig({
   test: {
     include: [
       resolve('../../core/**/*.test.ts'),
-      resolve('../../shared/contracts/**/*.test.ts'),
+      resolve('../../shared/**/*.test.ts'),
       resolve('../../experimental/custom/**/*.test.ts'),
       resolve('../../themes/**/*.test.ts'),
       resolve('./src/**/*.test.ts'),
