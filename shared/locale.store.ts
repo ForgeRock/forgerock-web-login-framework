@@ -13,7 +13,7 @@ import { z } from 'zod';
 // TODO: Reevaluate use of JS versus JSON without breaking type generation for lib
 // eslint-disable-next-line
 // @ts-ignore
-import fallback from '$locales/us/en/index.json';
+import fallback from '$shared/locales/us/en/index.json';
 
 import type { Writable } from 'svelte/store';
 

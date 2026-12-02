@@ -26,9 +26,9 @@
 
   import type { BaseCallback, Callback } from '@forgerock/journey-client/types';
 
-  import type { Maybe } from '$core/interfaces';
   import type { CallbackMetadata, SelfSubmitFunction } from '$journey/journey.interfaces';
   import type { CallbackMetadataView, PlaceholderCallback } from '$shared/contracts/placeholders';
+  import type { Maybe } from '$shared/interfaces';
 
   /** The single callback payload this invocation maps, from the step loop. */
   export let callback: PlaceholderCallback;

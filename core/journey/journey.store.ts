@@ -11,11 +11,11 @@ import { journey } from '@forgerock/journey-client';
 import { get, writable } from 'svelte/store';
 import { z } from 'zod';
 
-import { interpolate } from '$core/_utilities/i18n.utilities';
 import { htmlDecode } from '$journey/_utilities/decode.utilities';
 import { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/metadata.utilities';
 import { parseThemeId } from '$journey/_utilities/theme-id.utilities';
 import { readStoredStack, writeStoredStack } from '$journey/journey.effects';
+import { interpolate } from '$shared/i18n.utilities';
 import {
   authIdTimeoutErrorCode,
   initCheckValidation,
@@ -41,7 +41,7 @@ import type {
 import type { Writable } from 'svelte/store';
 
 import type { JourneyStore, JourneyStoreValue, StackStore, StepTypes } from './journey.interfaces';
-import type { Maybe } from '$core/interfaces';
+import type { Maybe } from '$shared/interfaces';
 
 /**
  * Configure Journey Client

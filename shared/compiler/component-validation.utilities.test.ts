@@ -106,7 +106,7 @@ describe('component validation: forbidden imports', () => {
     const validator = makeValidator();
     const source = [
       "import { styleStore } from '$core/style.store';",
-      "import Button from '$components/primitives/button/button.svelte';",
+      "import Button from '$shared/components/primitives/button/button.svelte';",
       "import { journeyStore } from '$journey/journey.store';",
       '',
       '<p>x</p>',

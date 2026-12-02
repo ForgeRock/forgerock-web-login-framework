@@ -14,7 +14,6 @@ import { captchaConfigSchema } from '$core/captcha.config';
 // Import the stores for initialization
 import { componentStore } from '$core/component.store';
 import { initialize as initializeLinks } from '$core/links.store';
-import { initialize as initializeContent } from '$core/locale.store';
 import { initialize as initializeOauth } from '$core/oauth/oauth.store';
 import { createOidcClientStore } from '$core/oidc/oidc.store';
 import { protectStore } from '$core/protect/protect.store';
@@ -22,6 +21,7 @@ import { initialize as initializeStyle } from '$core/style.store';
 import { initialize as initializeUser } from '$core/user/user.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
 import { getJourneyClient, initialize as initializeJourney } from '$journey/journey.store';
+import { initialize as initializeContent } from '$shared/locale.store';
 import {
   loggerConfigSchema,
   middlewareSchema,

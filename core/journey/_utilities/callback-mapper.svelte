@@ -73,13 +73,13 @@
   import type { z } from 'zod';
 
   import type { CustomRegistryEntry } from './registry/custom-registry';
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type {
     CallbackMetadata,
     SelfSubmitFunction,
     StepMetadata,
   } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   type Props = {
     callback: BaseCallback;

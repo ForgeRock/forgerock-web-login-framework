@@ -12,22 +12,22 @@
   import { QRCode } from '@forgerock/journey-client/qr-code';
   import { afterUpdate, onMount } from 'svelte';
 
-  import T from '$components/_utilities/locale-strings.svelte';
-  import ClipboardIcon from '$components/icons/clipboard-icon.svelte';
-  import MobileIcon from '$components/icons/mobile-icon.svelte';
-  // Import components
-  import Alert from '$components/primitives/alert/alert.svelte';
-  import Button from '$components/primitives/button/button.svelte';
-  import Form from '$components/primitives/form/form.svelte';
-  import Link from '$components/primitives/link/link.svelte';
-  import Spinner from '$components/primitives/spinner/spinner.svelte';
-  // i18n
-  import { interpolate } from '$core/_utilities/i18n.utilities';
   import { styleStore as style } from '$core/style.store';
   import CallbackMapper from '$journey/_utilities/callback-mapper.svelte';
   // Import callback components
   import PollingWait from '$journey/callbacks/polling-wait/polling-wait.svelte';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
+  import ClipboardIcon from '$shared/components/icons/clipboard-icon.svelte';
+  import MobileIcon from '$shared/components/icons/mobile-icon.svelte';
+  // Import components
+  import Alert from '$shared/components/primitives/alert/alert.svelte';
+  import Button from '$shared/components/primitives/button/button.svelte';
+  import Form from '$shared/components/primitives/form/form.svelte';
+  import Link from '$shared/components/primitives/link/link.svelte';
+  import Spinner from '$shared/components/primitives/spinner/spinner.svelte';
+  // i18n
+  import { interpolate } from '$shared/i18n.utilities';
 
   import type {
     BaseCallback,
@@ -36,7 +36,6 @@
     PollingWaitCallback,
   } from '@forgerock/journey-client/types';
 
-  import type { Maybe } from '$core/interfaces';
   // Types
   import type {
     CallbackMetadata,
@@ -44,6 +43,7 @@
     StageJourneyObject,
     StepMetadata,
   } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
   export let form: StageFormObject;

@@ -10,18 +10,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import Alert from '$components/primitives/alert/alert.svelte';
-  import { interpolate } from '$core/_utilities/i18n.utilities';
   import {
     executeEnterpriseCaptcha,
     loadEnterpriseScript,
     renderEnterpriseCaptcha,
   } from '$journey/callbacks/_effects/recaptcha-enterprise.effects';
+  import Alert from '$shared/components/primitives/alert/alert.svelte';
+  import { interpolate } from '$shared/i18n.utilities';
 
   import type { ReCaptchaEnterpriseCallback } from '@forgerock/journey-client/types';
   import type { z } from 'zod';
 
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type {
     CallbackMetadata,
@@ -29,6 +28,7 @@
     SelfSubmitFunction,
     StepMetadata,
   } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export const selfSubmitFunction: Maybe<SelfSubmitFunction> = null;
   export const stepMetadata: Maybe<StepMetadata> = null;

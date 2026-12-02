@@ -10,18 +10,18 @@
 <script lang="ts">
   import { callbackType } from '@forgerock/journey-client';
 
-  import T from '$components/_utilities/locale-strings.svelte';
   import Animated from '$components/compositions/checkbox/animated.svelte';
   import Standard from '$components/compositions/checkbox/standard.svelte';
   import SelectFloating from '$components/compositions/select-floating/floating-label.svelte';
   import SelectStacked from '$components/compositions/select-stacked/stacked-label.svelte';
-  import Alert from '$components/primitives/alert/alert.svelte';
-  import Button from '$components/primitives/button/button.svelte';
-  import Form from '$components/primitives/form/form.svelte';
-  import Text from '$components/primitives/text/text.svelte';
-  import { interpolate } from '$core/_utilities/i18n.utilities';
   import { styleStore } from '$core/style.store';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
+  import Alert from '$shared/components/primitives/alert/alert.svelte';
+  import Button from '$shared/components/primitives/button/button.svelte';
+  import Form from '$shared/components/primitives/form/form.svelte';
+  import Text from '$shared/components/primitives/text/text.svelte';
+  import { interpolate } from '$shared/i18n.utilities';
 
   import type { HiddenValueCallback, JourneyStep } from '@forgerock/journey-client/types';
 

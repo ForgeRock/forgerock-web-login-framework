@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import Name from './name.svelte';
 
   import type { NameCallback } from '@forgerock/journey-client/types';

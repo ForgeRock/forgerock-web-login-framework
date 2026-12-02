@@ -9,7 +9,7 @@
 
 <script lang="ts">
   /* eslint @typescript-eslint/no-empty-function: "off" */
-  import Spinner from '$components/primitives/spinner/spinner.svelte';
+  import Spinner from '$shared/components/primitives/spinner/spinner.svelte';
 
   export let busy = false;
   export let classes = '';

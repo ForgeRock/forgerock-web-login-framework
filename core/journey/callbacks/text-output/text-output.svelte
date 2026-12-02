@@ -10,8 +10,8 @@
 <script lang="ts">
   import sanitize from 'xss';
 
-  import Alert from '$components/primitives/alert/alert.svelte';
-  import Text from '$components/primitives/text/text.svelte';
+  import Alert from '$shared/components/primitives/alert/alert.svelte';
+  import Text from '$shared/components/primitives/text/text.svelte';
 
   import type {
     SuspendedTextOutputCallback,
@@ -19,13 +19,13 @@
   } from '@forgerock/journey-client/types';
   import type { z } from 'zod';
 
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type {
     CallbackMetadata,
     SelfSubmitFunction,
     StepMetadata,
   } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   // Unused props. Setting to const prevents errors in console
   export const callbackMetadata: Maybe<CallbackMetadata> = null;

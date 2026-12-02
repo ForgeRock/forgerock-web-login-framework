@@ -9,11 +9,11 @@
 
 <script lang="ts">
   import Input from '$components/compositions/input-floating/floating-label.svelte';
-  /* eslint @typescript-eslint/no-empty-function: "off" */
-  import Button from '$components/primitives/button/button.svelte';
-  import Form from '$components/primitives/form/form.svelte';
   import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
   import { initialize } from '$core/style.store';
+  /* eslint @typescript-eslint/no-empty-function: "off" */
+  import Button from '$shared/components/primitives/button/button.svelte';
+  import Form from '$shared/components/primitives/form/form.svelte';
   import Dialog from './dialog.svelte';
 
   import type { z } from 'zod';

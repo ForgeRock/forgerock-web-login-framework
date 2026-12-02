@@ -19,7 +19,7 @@ import type { ComponentConstructorOptions, SvelteComponent } from 'svelte';
 import type { FullAutoFill } from 'svelte/elements';
 import type { Writable } from 'svelte/store';
 
-import type { Maybe } from '$core/interfaces';
+import type { Maybe } from '$shared/interfaces';
 
 export type CaptchaMode = 'visible' | 'invisible';
 

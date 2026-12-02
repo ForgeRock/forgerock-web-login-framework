@@ -8,13 +8,13 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import RecaptchaEnterprise from './recaptcha-enterprise.svelte';
 
   import type { ReCaptchaEnterpriseCallback } from '@forgerock/journey-client/types';
 
-  import type { Maybe } from '$core/interfaces';
   import type { CallbackMetadata } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let callback: ReCaptchaEnterpriseCallback;
   export let callbackMetadata: Maybe<CallbackMetadata> = null;

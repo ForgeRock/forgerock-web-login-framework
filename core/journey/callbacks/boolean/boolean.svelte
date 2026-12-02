@@ -10,19 +10,19 @@
 <script lang="ts">
   import Animated from '$components/compositions/checkbox/animated.svelte';
   import Standard from '$components/compositions/checkbox/standard.svelte';
-  import { interpolate, textToKey } from '$core/_utilities/i18n.utilities';
   import { getAttributeValidationFailureText } from '$journey/callbacks/_utilities/callback.utilities';
+  import { interpolate, textToKey } from '$shared/i18n.utilities';
 
   import type { AttributeInputCallback } from '@forgerock/journey-client/types';
   import type { z } from 'zod';
 
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type {
     CallbackMetadata,
     SelfSubmitFunction,
     StepMetadata,
   } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export const stepMetadata: Maybe<StepMetadata> = null;
   export const selfSubmitFunction: Maybe<SelfSubmitFunction> = null;

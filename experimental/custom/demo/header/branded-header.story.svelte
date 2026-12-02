@@ -7,8 +7,8 @@
 -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
   import { initialize as initializeStyles } from '$core/style.store';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import BrandedHeader from './branded-header.svelte';
 
   /**

@@ -8,10 +8,10 @@
  -->
 
 <script lang="ts">
-  import Message from '$components/primitives/message/input-message.svelte';
-  import Radio from '$components/primitives/radio/radio.svelte';
+  import Message from '$shared/components/primitives/message/input-message.svelte';
+  import Radio from '$shared/components/primitives/radio/radio.svelte';
 
-  import type { Maybe } from '$core/interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let defaultOption: Maybe<string> = null;
   export let message = '';

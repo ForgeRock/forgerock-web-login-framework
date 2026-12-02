@@ -12,11 +12,11 @@
   import { afterUpdate } from 'svelte';
 
   // i18n
-  import T from '$components/_utilities/locale-strings.svelte';
-  import ClipboardIcon from '$components/icons/shield-check-icon.svelte';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
+  import ClipboardIcon from '$shared/components/icons/shield-check-icon.svelte';
   // Import primitives
-  import Button from '$components/primitives/button/button.svelte';
-  import Form from '$components/primitives/form/form.svelte';
+  import Button from '$shared/components/primitives/button/button.svelte';
+  import Form from '$shared/components/primitives/form/form.svelte';
 
   // Types
   import type { JourneyStep } from '@forgerock/journey-client/types';

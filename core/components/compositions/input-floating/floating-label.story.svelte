@@ -10,8 +10,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import Button from '$components/primitives/button/button.svelte';
-  import Form from '$components/primitives/form/form.svelte';
+  import Button from '$shared/components/primitives/button/button.svelte';
+  import Form from '$shared/components/primitives/form/form.svelte';
   import Input from './floating-label.svelte';
 
   export let checkValidity: ((event: Event) => boolean) | null = null;

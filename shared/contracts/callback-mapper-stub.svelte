@@ -24,7 +24,7 @@
    * callback-payload.utilities.ts is the single source of render decisions.
    */
 
-  import Input from '$components/primitives/input/input.svelte';
+  import Input from '$shared/components/primitives/input/input.svelte';
   import { parseCallbackPayload } from './callback-payload.utilities';
 
   import type { CallbackMetadataView, PlaceholderCallback } from './placeholders';

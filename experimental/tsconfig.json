@@ -16,12 +16,12 @@
     "paths": {
       "$core": ["../core"],
       "$core/*": ["../core/*"],
+      "$shared": ["../shared"],
       "$components": ["../core/components"],
       "$components/*": ["../core/components/*"],
+      "$shared/*": ["../shared/*"],
       "$journey": ["../core/journey"],
       "$journey/*": ["../core/journey/*"],
-      "$locales": ["../core/locales"],
-      "$locales/*": ["../core/locales/*"],
       "$login-framework": ["./custom/login-framework.ts"]
     }
   },

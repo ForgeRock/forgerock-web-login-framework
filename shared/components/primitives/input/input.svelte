@@ -10,7 +10,7 @@
 <script lang="ts">
   import { afterUpdate } from 'svelte';
 
-  import Label from '$components/primitives/label/label.svelte';
+  import Label from '$shared/components/primitives/label/label.svelte';
 
   import type { FullAutoFill } from 'svelte/elements';
 

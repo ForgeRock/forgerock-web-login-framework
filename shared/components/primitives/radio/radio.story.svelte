@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import Radio from '$components/primitives/radio/radio.svelte';
+  import Radio from '$shared/components/primitives/radio/radio.svelte';
 
   export let defaultOption: string;
   export let isRequired = false;

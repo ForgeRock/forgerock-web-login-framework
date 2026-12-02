@@ -12,7 +12,7 @@ import { get as getStoreValue, writable } from 'svelte/store';
 import type { OidcClient, UserInfoResponse } from '@forgerock/oidc-client/types';
 import type { Readable, Writable } from 'svelte/store';
 
-import type { Maybe } from '$core/interfaces';
+import type { Maybe } from '$shared/interfaces';
 
 export interface UserStore extends Pick<Writable<UserStoreValue>, 'subscribe'> {
   get: () => Promise<UserStoreValue>;

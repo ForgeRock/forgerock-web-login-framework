@@ -26,14 +26,14 @@ const config = {
     alias: {
       $core: path.resolve('../../core'),
       '$core/*': path.resolve('../../core/*'),
-      $components: path.resolve('../../core/components'),
-      '$components/*': path.resolve('../../core/components/*'),
       $journey: path.resolve('../../core/journey'),
       '$journey/*': path.resolve('../../core/journey/*'),
       '$app-locales': path.resolve('./src/locales'),
       '$app-locales/*': path.resolve('./src/locales/*'),
-      $locales: path.resolve('../../core/locales'),
-      '$locales/*': path.resolve('../../core/locales/*'),
+      $shared: path.resolve('../../shared'),
+      $components: path.resolve('../../core/components'),
+      '$components/*': path.resolve('../../core/components/*'),
+      '$shared/*': path.resolve('../../shared/*'),
       $package: path.resolve('../../packages/login-widget/dist'),
       '$package/*': path.resolve('../../packages/login-widget/dist/*'),
       // Server utilities live in the app, not the widget

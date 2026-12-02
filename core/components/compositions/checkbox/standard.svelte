@@ -8,10 +8,10 @@
  -->
 
 <script lang="ts">
-  import Checkbox from '$components/primitives/checkbox/checkbox.svelte';
-  import Message from '$components/primitives/message/input-message.svelte';
+  import Checkbox from '$shared/components/primitives/checkbox/checkbox.svelte';
+  import Message from '$shared/components/primitives/message/input-message.svelte';
 
-  import type { Maybe } from '$core/interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let checkValidity: ((event: Event) => boolean) | null = null;
   export let message = '';

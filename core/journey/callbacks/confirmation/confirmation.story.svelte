@@ -8,13 +8,13 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import Confirmation from './confirmation.svelte';
 
   import type { ConfirmationCallback } from '@forgerock/journey-client/types';
 
-  import type { Maybe } from '$core/interfaces';
   import type { CallbackMetadata, StepMetadata } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let callback: ConfirmationCallback;
   export let callbackMetadata: Maybe<CallbackMetadata>;

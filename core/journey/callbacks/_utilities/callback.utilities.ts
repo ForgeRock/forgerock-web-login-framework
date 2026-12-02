@@ -7,7 +7,7 @@
  *
  **/
 
-import { interpolate } from '$core/_utilities/i18n.utilities';
+import { interpolate } from '$shared/i18n.utilities';
 
 import type {
   AttributeInputCallback,

@@ -9,8 +9,8 @@
 
 <script lang="ts">
   import Sanitize from '$components/_utilities/server-strings.svelte';
-  import Centered from '$components/primitives/box/centered.svelte';
-  import Text from '$components/primitives/text/text.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
+  import Text from '$shared/components/primitives/text/text.svelte';
 </script>
 
 <Centered>

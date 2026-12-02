@@ -10,13 +10,13 @@
 <script lang="ts">
   import { afterUpdate, onDestroy } from 'svelte';
 
-  import T from '$components/_utilities/locale-strings.svelte';
-  import Alert from '$components/primitives/alert/alert.svelte';
-  import Button from '$components/primitives/button/button.svelte';
-  import Spinner from '$components/primitives/spinner/spinner.svelte';
   import { setupPasskeyAutofill } from '$core/journey/stages/_effects/webauthn.effects';
   import { mapStepToStage } from '$journey/_utilities/map-stage.utilities';
   import { stack } from '$journey/journey.store';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
+  import Alert from '$shared/components/primitives/alert/alert.svelte';
+  import Button from '$shared/components/primitives/button/button.svelte';
+  import Spinner from '$shared/components/primitives/spinner/spinner.svelte';
 
   import type { SvelteComponent } from 'svelte';
 

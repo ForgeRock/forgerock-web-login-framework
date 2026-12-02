@@ -8,17 +8,17 @@
  -->
 
 <script lang="ts">
-  import T from '$components/_utilities/locale-strings.svelte';
   import Floating from '$components/compositions/input-floating/floating-label.svelte';
   import Stacked from '$components/compositions/input-stacked/stacked-label.svelte';
-  import EyeIcon from '$components/icons/eye-icon.svelte';
-  import Checkbox from '$components/primitives/checkbox/checkbox.svelte';
-  import { interpolate } from '$core/_utilities/i18n.utilities';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
+  import EyeIcon from '$shared/components/icons/eye-icon.svelte';
+  import Checkbox from '$shared/components/primitives/checkbox/checkbox.svelte';
+  import { interpolate } from '$shared/i18n.utilities';
 
   import type { z } from 'zod';
 
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
+  import type { Maybe } from '$shared/interfaces';
 
   export let forceValidityFailure = false;
   export let passwordsDoNotMatch = false;

@@ -10,7 +10,7 @@
 <script lang="ts">
   import sanitize from 'xss';
 
-  import type { Maybe } from '$core/interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let classes = '';
   export let dirtyMessage: string;

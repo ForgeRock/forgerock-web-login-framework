@@ -77,40 +77,40 @@ export type {
  */
 
 /** Inline dismissable alert banner (error, warning, info). */
-export { default as Alert } from '$components/primitives/alert/alert.svelte';
+export { default as Alert } from '../components/primitives/alert/alert.svelte';
 
 /** Themed submit / action button. */
-export { default as Button } from '$components/primitives/button/button.svelte';
+export { default as Button } from '../components/primitives/button/button.svelte';
 
 /** Bare checkbox input. */
-export { default as Checkbox } from '$components/primitives/checkbox/checkbox.svelte';
+export { default as Checkbox } from '../components/primitives/checkbox/checkbox.svelte';
 
 /** Form wrapper that wires up submit handling and ARIA semantics. */
-export { default as Form } from '$components/primitives/form/form.svelte';
+export { default as Form } from '../components/primitives/form/form.svelte';
 
 /** CSS grid layout wrapper. */
-export { default as Grid } from '$components/primitives/grid/grid.svelte';
+export { default as Grid } from '../components/primitives/grid/grid.svelte';
 
 /** Bare text input element. */
-export { default as Input } from '$components/primitives/input/input.svelte';
+export { default as Input } from '../components/primitives/input/input.svelte';
 
 /** Form label element. */
-export { default as Label } from '$components/primitives/label/label.svelte';
+export { default as Label } from '../components/primitives/label/label.svelte';
 
 /** Validation / helper message displayed below an input. */
-export { default as InputMessage } from '$components/primitives/message/input-message.svelte';
+export { default as InputMessage } from '../components/primitives/message/input-message.svelte';
 
 /** Bare radio input. */
-export { default as Radio } from '$components/primitives/radio/radio.svelte';
+export { default as Radio } from '../components/primitives/radio/radio.svelte';
 
 /** Bare select (dropdown) element. */
-export { default as Select } from '$components/primitives/select/select.svelte';
+export { default as Select } from '../components/primitives/select/select.svelte';
 
 /** Anchor / navigation link element. */
-export { default as Link } from '$components/primitives/link/link.svelte';
+export { default as Link } from '../components/primitives/link/link.svelte';
 
 /** Inline text / paragraph element. */
-export { default as Text } from '$components/primitives/text/text.svelte';
+export { default as Text } from '../components/primitives/text/text.svelte';
 
 /** Horizontally and vertically centred container. */
-export { default as Centered } from '$components/primitives/box/centered.svelte';
+export { default as Centered } from '../components/primitives/box/centered.svelte';

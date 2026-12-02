@@ -8,8 +8,8 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
   import { initialize } from '$core/links.store';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import Terms from './terms-conditions.svelte';
 
   import type { TermsAndConditionsCallback } from '@forgerock/journey-client/types';

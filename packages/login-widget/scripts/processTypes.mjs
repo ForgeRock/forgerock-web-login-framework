@@ -48,6 +48,7 @@ const widgetAliasReplacements = [
   { pattern: /\$journey\//g, replacement: './core/journey/' },
   { pattern: /\$components\//g, replacement: './core/components/' },
   { pattern: /\$locales\//g, replacement: './core/locales/' },
+  { pattern: /\$shared\//g, replacement: './shared/' },
 ];
 
 /**
@@ -99,9 +100,10 @@ cleanedCount += cleanTypeFile(interfaces) ? 1 : 0;
 
 console.log(`\nWidget type cleaning complete: ${cleanedCount} files modified`);
 
-// --- Phase 2: Rewrite aliases in copied core type files under dist/core/ ---
+// --- Phase 2: Rewrite aliases in copied type files under dist/core/ and dist/shared/ ---
 
 const coreDistDir = join(distDir, 'core');
+const sharedDistDir = join(distDir, 'shared');
 
 /**
  * Recursively finds all .d.ts files under a directory.
@@ -135,11 +137,17 @@ function computeCoreRelativePrefix(filePath) {
   return rel + '/';
 }
 
-if (existsSync(coreDistDir)) {
-  const coreDtsFiles = findDtsFiles(coreDistDir);
-  let coreCleanedCount = 0;
+const copiedDtsDirs = [coreDistDir, sharedDistDir].filter((dir) => existsSync(dir));
+let coreCleanedCount = 0;
 
-  for (const filePath of coreDtsFiles) {
+if (copiedDtsDirs.length === 0) {
+  console.log('⚠ No dist/core/ or dist/shared/ directory found — skipping core type cleaning');
+}
+
+for (const copiedDir of copiedDtsDirs) {
+  const dtsFiles = findDtsFiles(copiedDir);
+
+  for (const filePath of dtsFiles) {
     let contents = String(readFileSync(filePath));
     let modified = false;
     const corePrefix = computeCoreRelativePrefix(filePath);
@@ -183,13 +191,24 @@ if (existsSync(coreDistDir)) {
       modified = true;
     }
 
+    // $shared/ → relative path to dist/shared/
+    const sharedPattern = /\$shared\//g;
+    if (sharedPattern.test(contents)) {
+      sharedPattern.lastIndex = 0;
+      const sharedRel = relative(dirname(filePath), sharedDistDir);
+      const sharedPrefix = sharedRel === '' ? './' : sharedRel + '/';
+      contents = contents.replace(sharedPattern, sharedPrefix);
+      console.log(`✓ ${filePath} - rewrote $shared/ → ${sharedPrefix}`);
+      modified = true;
+    }
+
     if (modified) {
       writeFileSync(filePath, contents);
       coreCleanedCount++;
     }
   }
+}
 
-  console.log(`Core type cleaning complete: ${coreCleanedCount} files modified`);
-} else {
-  console.log('⚠ No dist/core/ directory found — skipping core type cleaning');
+if (copiedDtsDirs.length > 0) {
+  console.log(`Core/shared type cleaning complete: ${coreCleanedCount} files modified`);
 }

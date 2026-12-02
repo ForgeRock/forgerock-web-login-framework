@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { initialize } from '$core/locale.store';
+import { initialize } from '$shared/locale.store';
 import { getLocale, interpolate, textToKey } from './i18n.utilities';
 
 describe('Test getLocale utility function', () => {

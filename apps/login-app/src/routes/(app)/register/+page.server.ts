@@ -7,13 +7,13 @@
  *
  **/
 
-import { getLocale } from '$core/_utilities/i18n.utilities';
+import { getLocale } from '$shared/i18n.utilities';
 
 import type { RequestEvent } from '@sveltejs/kit';
 import type { z } from 'zod';
 
 import type { PageServerLoad } from './$types';
-import type { stringsSchema } from '$core/locale.store';
+import type { stringsSchema } from '$shared/locale.store';
 
 export const load: PageServerLoad = async (event: RequestEvent) => {
   const userLocale = event.request.headers.get('accept-language') || 'en-US';
@@ -23,14 +23,14 @@ export const load: PageServerLoad = async (event: RequestEvent) => {
   let localeContent: { default: z.infer<typeof stringsSchema> };
 
   try {
-    localeContent = await import(`$locales/${country}/${lang}/index.json`);
+    localeContent = await import(`$shared/locales/${country}/${lang}/index.json`);
   } catch (err) {
     console.error(`User locale content for ${userLocale} was not found.`);
 
     // TODO: Reevaluate use of JS versus JSON without breaking type generation for lib
     // eslint-disable-next-line
     // @ts-ignore
-    localeContent = await import(`$locales/us/en/index.json`);
+    localeContent = await import(`$shared/locales/us/en/index.json`);
   }
 
   return { content: localeContent.default };

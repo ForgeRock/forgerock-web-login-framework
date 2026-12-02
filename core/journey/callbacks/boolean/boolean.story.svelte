@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import Checkbox from './boolean.svelte';
 
   import type { AttributeInputCallback } from '@forgerock/journey-client/types';

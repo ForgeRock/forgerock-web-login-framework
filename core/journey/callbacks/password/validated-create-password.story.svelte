@@ -8,15 +8,15 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import Input from './validated-create-password.svelte';
 
   import type { ValidatedCreatePasswordCallback } from '@forgerock/journey-client/types';
   import type { z } from 'zod';
 
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type { CallbackMetadata } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let callback: ValidatedCreatePasswordCallback;
   export let callbackMetadata: Maybe<CallbackMetadata> = null;

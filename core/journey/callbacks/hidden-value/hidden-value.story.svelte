@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import HiddenValue from './hidden-value.svelte';
 
   import type { HiddenValueCallback } from '@forgerock/journey-client/types';

@@ -9,6 +9,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export default {
   stories: [
     '../core/**/*.stories.@(js|jsx|ts|tsx|svelte)',
+    '../shared/**/*.stories.@(js|jsx|ts|tsx|svelte)',
     '../experimental/custom/**/*.stories.@(js|jsx|ts|tsx|svelte)',
     '../apps/login-app/src/lib/**/*.stories.@(js|jsx|ts|tsx|svelte)',
   ],
@@ -47,7 +48,7 @@ export default {
           $core: resolve(__dirname, '../core'),
           $components: resolve(__dirname, '../core/components'),
           $journey: resolve(__dirname, '../core/journey'),
-          $locales: resolve(__dirname, '../core/locales'),
+          $shared: resolve(__dirname, '../shared'),
           '$login-framework': resolve(__dirname, '../experimental/custom/login-framework.ts'),
           $custom: resolve(__dirname, '../experimental/custom'),
           '$custom/*': resolve(__dirname, '../experimental/custom/*'),

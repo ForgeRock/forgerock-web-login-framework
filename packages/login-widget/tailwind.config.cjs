@@ -2,6 +2,7 @@ module.exports = {
   content: [
     './src/**/*.{html,js,svelte,ts}',
     '../../core/**/*.{html,js,svelte,ts}',
+    '../../shared/**/*.{html,js,svelte,ts}',
     '../../experimental/custom/**/*.{html,js,svelte,ts}',
   ],
   darkMode: 'class',

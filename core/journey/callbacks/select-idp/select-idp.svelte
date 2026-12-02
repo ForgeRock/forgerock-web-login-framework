@@ -8,25 +8,25 @@
  -->
 
 <script lang="ts">
-  import T from '$components/_utilities/locale-strings.svelte';
-  import Button from '$components/primitives/button/button.svelte';
-  import Grid from '$components/primitives/grid/grid.svelte';
-  import AppleIcon from '../../../components/icons/apple-icon.svelte';
-  import FacebookIcon from '../../../components/icons/facebook-icon.svelte';
-  import GoogleIcon from '../../../components/icons/google-icon.svelte';
-  import LinkedinIcon from '../../../components/icons/linkedin-icon.svelte';
-  import MicrosoftIcon from '../../../components/icons/microsoft-icon.svelte';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
+  import AppleIcon from '$shared/components/icons/apple-icon.svelte';
+  import FacebookIcon from '$shared/components/icons/facebook-icon.svelte';
+  import GoogleIcon from '$shared/components/icons/google-icon.svelte';
+  import LinkedinIcon from '$shared/components/icons/linkedin-icon.svelte';
+  import MicrosoftIcon from '$shared/components/icons/microsoft-icon.svelte';
+  import Button from '$shared/components/primitives/button/button.svelte';
+  import Grid from '$shared/components/primitives/grid/grid.svelte';
 
   import type { SelectIdPCallback } from '@forgerock/journey-client/types';
   import type { z } from 'zod';
 
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type {
     CallbackMetadata,
     SelfSubmitFunction,
     StepMetadata,
   } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export const style: z.infer<typeof styleSchema> = {};
 

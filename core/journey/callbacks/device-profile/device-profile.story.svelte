@@ -8,13 +8,13 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import DeviceProfile from './device-profile.svelte';
 
   import type { DeviceProfileCallback } from '@forgerock/journey-client/types';
 
-  import type { Maybe } from '$core/interfaces';
   import type { CallbackMetadata, StepMetadata } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let callback: DeviceProfileCallback;
   export let callbackMetadata: Maybe<CallbackMetadata>;

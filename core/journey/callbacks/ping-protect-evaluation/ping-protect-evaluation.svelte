@@ -10,15 +10,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import T from '$components/_utilities/locale-strings.svelte';
-  import Spinner from '$components/primitives/spinner/spinner.svelte';
   import { protectStore } from '$core/protect/protect.store';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
+  import Spinner from '$shared/components/primitives/spinner/spinner.svelte';
 
   import type { PingOneProtectEvaluationCallback } from '@forgerock/journey-client/types';
 
-  import type { Maybe } from '$core/interfaces';
   import type { ProtectConfig } from '$core/protect/protect.store';
   import type { SelfSubmitFunction } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let callback: PingOneProtectEvaluationCallback;
   export let selfSubmitFunction: Maybe<SelfSubmitFunction> = null;

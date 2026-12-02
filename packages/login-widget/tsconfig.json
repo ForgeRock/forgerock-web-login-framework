@@ -16,19 +16,21 @@
     "paths": {
       "$core": ["../../core"],
       "$core/*": ["../../core/*"],
+      "$shared": ["../../shared"],
       "$components": ["../../core/components"],
       "$components/*": ["../../core/components/*"],
+      "$shared/*": ["../../shared/*"],
       "$journey": ["../../core/journey"],
-      "$journey/*": ["../../core/journey/*"],
-      "$locales": ["../../core/locales"],
-      "$locales/*": ["../../core/locales/*"]
+      "$journey/*": ["../../core/journey/*"]
     }
   },
   "include": [
     "src/lib/**/*.ts",
     "src/lib/**/*.svelte",
     "../../core/**/*.ts",
-    "../../core/**/*.svelte"
+    "../../core/**/*.svelte",
+    "../../shared/**/*.ts",
+    "../../shared/**/*.svelte"
   ],
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.stories.ts", "**/*.stories.js"]
 }

@@ -10,7 +10,7 @@ export default defineConfig({
       $core: resolve('../../core'),
       $components: resolve('../../core/components'),
       $journey: resolve('../../core/journey'),
-      $locales: resolve('../../core/locales'),
+      $shared: resolve('../../shared'),
       '$app-locales': resolve('./src/locales'),
       $lib: resolve('./src/lib'),
       $server: resolve('./src/lib/server'),

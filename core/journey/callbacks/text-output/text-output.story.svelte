@@ -10,7 +10,7 @@
 <script lang="ts">
   import { WebAuthnStepType } from '@forgerock/journey-client/webauthn';
 
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import TextOutput from './text-output.svelte';
 
   import type { TextOutputCallback } from '@forgerock/journey-client/types';

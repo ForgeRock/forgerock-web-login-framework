@@ -8,11 +8,11 @@
  -->
 
 <script lang="ts">
-  import T from '$components/_utilities/locale-strings.svelte';
   import {
     getValidationFailures,
     getValidationPolicies,
   } from '$journey/callbacks/_utilities/callback.utilities';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
 
   import type {
     AttributeInputCallback,
@@ -20,8 +20,8 @@
     ValidatedCreateUsernameCallback,
   } from '@forgerock/journey-client/types';
 
-  import type { Maybe } from '$core/interfaces';
   import type { RestructuredParam } from '$journey/callbacks/_utilities/callback.utilities';
+  import type { Maybe } from '$shared/interfaces';
 
   type ValidatedCallbacks =
     | AttributeInputCallback<boolean | string>

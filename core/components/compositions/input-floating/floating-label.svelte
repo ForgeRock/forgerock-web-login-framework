@@ -8,12 +8,12 @@
  -->
 
 <script lang="ts">
-  import Input from '$components/primitives/input/input.svelte';
-  import Message from '$components/primitives/message/input-message.svelte';
+  import Input from '$shared/components/primitives/input/input.svelte';
+  import Message from '$shared/components/primitives/message/input-message.svelte';
 
   import type { FullAutoFill } from 'svelte/elements';
 
-  import type { Maybe } from '$core/interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let autocomplete: FullAutoFill | undefined = undefined;
   export let checkValidity: ((event: Event) => boolean) | null = null;

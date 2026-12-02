@@ -18,8 +18,8 @@ import type {
 } from '@forgerock/oidc-client/types';
 import type { Readable, Writable } from 'svelte/store';
 
-import type { Maybe } from '$core/interfaces';
 import type { OidcClientConfig } from '$core/oidc/oidc.store';
+import type { Maybe } from '$shared/interfaces';
 
 const authorizationTimedOut = 'Authorization timed out';
 const interactionNeeded = 'The request requires some interaction that is not allowed.';

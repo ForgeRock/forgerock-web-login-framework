@@ -10,17 +10,16 @@
 <script lang="ts">
   import Floating from '$components/compositions/input-floating/floating-label.svelte';
   import Stacked from '$components/compositions/input-stacked/stacked-label.svelte';
-  import { interpolate, textToKey } from '$core/_utilities/i18n.utilities';
   import {
     getValidationFailures,
     isInputRequired,
   } from '$journey/callbacks/_utilities/callback.utilities';
   import Policies from '$journey/callbacks/_utilities/policies.svelte';
+  import { interpolate, textToKey } from '$shared/i18n.utilities';
 
   import type { ValidatedCreateUsernameCallback } from '@forgerock/journey-client/types';
   import type { z } from 'zod';
 
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type { FailedPolicy } from '$journey/callbacks/_utilities/callback.utilities';
   import type {
@@ -28,6 +27,7 @@
     SelfSubmitFunction,
     StepMetadata,
   } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   // Unused props. Setting to const prevents errors in console
   export const selfSubmitFunction: Maybe<SelfSubmitFunction> = null;

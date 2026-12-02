@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import Kba from './kba-create.svelte';
 
   import type { KbaCreateCallback } from '@forgerock/journey-client/types';

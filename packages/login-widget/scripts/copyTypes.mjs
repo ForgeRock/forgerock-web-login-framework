@@ -104,3 +104,35 @@ for (const relPath of coreFilesToCopy) {
 }
 
 console.log(`Core type copying: ${coreCopiedCount} copied, ${coreSkippedCount} skipped`);
+
+// --- Shared type files referenced by widget types ---
+// The shared artifact holds the i18n chain (locale store, interfaces); widget
+// types import them via $shared/ aliases. They get copied into dist/shared/
+// to match the alias rewriting in processTypes.mjs.
+
+const sharedFilesToCopy = ['locale.store.d.ts', 'interfaces.d.ts'];
+
+const sharedDir = join(repoRoot, 'shared');
+let sharedCopiedCount = 0;
+let sharedSkippedCount = 0;
+
+for (const relPath of sharedFilesToCopy) {
+  const srcPath = join(sharedDir, relPath);
+  const destPath = join(distDir, 'shared', relPath);
+
+  const destDir = dirname(destPath);
+  if (!existsSync(destDir)) {
+    mkdirSync(destDir, { recursive: true });
+  }
+
+  if (existsSync(srcPath)) {
+    copyFileSync(srcPath, destPath);
+    console.log(`✓ Copied shared/${relPath} → dist/shared/${relPath}`);
+    sharedCopiedCount++;
+  } else {
+    console.warn(`⚠ Skipped shared/${relPath} (not found)`);
+    sharedSkippedCount++;
+  }
+}
+
+console.log(`Shared type copying: ${sharedCopiedCount} copied, ${sharedSkippedCount} skipped`);

@@ -16,12 +16,12 @@
     "paths": {
       "$core": ["."],
       "$core/*": ["./*"],
+      "$shared": ["../shared"],
       "$components": ["./components"],
       "$components/*": ["./components/*"],
+      "$shared/*": ["../shared/*"],
       "$journey": ["./journey"],
-      "$journey/*": ["./journey/*"],
-      "$locales": ["./locales"],
-      "$locales/*": ["./locales/*"]
+      "$journey/*": ["./journey/*"]
     }
   },
   "include": ["**/*.ts", "**/*.svelte"],

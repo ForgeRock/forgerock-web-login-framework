@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import Input from './validated-create-username.svelte';
 
   import type { ValidatedCreateUsernameCallback } from '@forgerock/journey-client/types';

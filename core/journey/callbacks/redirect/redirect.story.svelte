@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import Centered from '$components/primitives/box/centered.svelte';
+  import Centered from '$shared/components/primitives/box/centered.svelte';
   import Redirect from './redirect.svelte';
 
   import type { RedirectCallback } from '@forgerock/journey-client/types';

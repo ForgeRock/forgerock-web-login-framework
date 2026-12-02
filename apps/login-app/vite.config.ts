@@ -19,7 +19,7 @@ export default defineConfig(
     resolve: {
       alias: {
         '$app-locales': resolve('./src/locales'),
-        $locales: resolve('../../core/locales'),
+        $shared: resolve('../../shared'),
         $package: resolve('../../packages/login-widget/dist'),
         '$login-framework': resolve('../../experimental/custom/login-framework.ts'),
         $custom: resolve('../../experimental/custom'),

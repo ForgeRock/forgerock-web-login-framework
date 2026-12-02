@@ -8,9 +8,9 @@
  -->
 
 <script lang="ts">
-  import AlertIcon from '$components/icons/alert-icon.svelte';
-  import InfoIcon from '$components/icons/info-icon.svelte';
-  import WarningIcon from '$components/icons/warning-icon.svelte';
+  import AlertIcon from '$shared/components/icons/alert-icon.svelte';
+  import InfoIcon from '$shared/components/icons/info-icon.svelte';
+  import WarningIcon from '$shared/components/icons/warning-icon.svelte';
 
   export let id: string;
   export let needsFocus = false;

@@ -12,7 +12,7 @@
 
   import Label from '../label/label.svelte';
 
-  import type { Maybe } from '$core/interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let checked = false;
   export let isFirstInvalidInput: boolean;

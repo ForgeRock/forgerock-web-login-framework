@@ -11,7 +11,7 @@ import { get } from 'svelte/store';
 import sanitize from 'xss';
 import { z } from 'zod';
 
-import { stringsStore } from '$core/locale.store';
+import { stringsStore } from '$shared/locale.store';
 
 /**
  * Do not allow strings with angle brackets, just to be extra safe

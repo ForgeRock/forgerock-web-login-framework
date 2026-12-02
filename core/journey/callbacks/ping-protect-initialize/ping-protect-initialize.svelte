@@ -10,15 +10,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import Spinner from '$components/primitives/spinner/spinner.svelte';
   import { protectStore } from '$core/protect/protect.store';
+  import Spinner from '$shared/components/primitives/spinner/spinner.svelte';
 
   import type { PingOneProtectInitializeCallback } from '@forgerock/journey-client/types';
   import type { z } from 'zod';
 
-  import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type { SelfSubmitFunction, StepMetadata } from '$journey/journey.interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export const style: z.infer<typeof styleSchema> = {};
   export const stepMetadata: Maybe<StepMetadata> = null;

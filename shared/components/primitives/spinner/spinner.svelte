@@ -8,7 +8,7 @@
  -->
 
 <script lang="ts">
-  import T from '$components/_utilities/locale-strings.svelte';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
 
   export let colorClass: string;
   export let layoutClasses: string;

@@ -13,27 +13,34 @@ import { describe, expect, it } from 'vitest';
 /**
  * Closure test for the shared artifact.
  *
- * `shared/contracts/` is the artifact: prop contracts, the closed placeholder
- * set, and the direction-clean primitives re-exports. The artifact is the
+ * The artifact is everything under `shared/` except the runtime and compiler
+ * lanes: the contracts module (prop contracts, the closed placeholder set),
+ * the physically moved editor surface (primitives, icons, the i18n chain,
+ * locale-strings, interfaces), and the preview stubs. The artifact is the
  * small, versioned, hostable module — it must never reach journey internals:
  * a placeholder declares what a component may use, and the runtime binds the
  * real implementations, so the mapper itself stays out of the artifact.
  *
  * These assertions make every artifact change a loud, reviewed event. Rather
  * than diffing against a pinned manifest file, the closure is bounded
- * structurally: every module reachable from the artifact must live in the
- * artifact or in the allowlisted core set, and `core/journey/` must stay out
- * of the artifact's graph entirely.
+ * structurally: every module reachable from the artifact must live inside
+ * the artifact, and `core/journey/` must stay out of the artifact's graph
+ * entirely. The zero-core-alias rule is what keeps the artifact physically
+ * self-contained (hostable with stable URLs).
  *
  * The runtime lane (`shared/runtime/`) is the one sanctioned journey
  * touchpoint — it stands in for the host's module graph and is not part of
- * the artifact. Its reach is bounded in its own describe block.
+ * the artifact. Its reach is bounded in its own describe block. The compiler
+ * lane (`shared/compiler/`) sits beside the artifact but is not importable
+ * from it.
  */
 
 const REPO_ROOT = resolve(__dirname, '../..');
 const CORE_ROOT = resolve(REPO_ROOT, 'core');
 const SHARED_ROOT = resolve(REPO_ROOT, 'shared');
-const ARTIFACT_ROOT = resolve(SHARED_ROOT, 'contracts');
+const ARTIFACT_ROOT = SHARED_ROOT;
+const RUNTIME_LANE = resolve(SHARED_ROOT, 'runtime');
+const COMPILER_LANE = resolve(SHARED_ROOT, 'compiler');
 
 /** Alias map mirrored from core/tsconfig.json paths. */
 const ALIAS_MAP: Record<string, string> = {
@@ -45,19 +52,14 @@ const ALIAS_MAP: Record<string, string> = {
 };
 
 /**
- * Core modules the artifact may reach. The primitives pull two store-side
- * modules through their helpers: i18n interpolation reads the locale store
- * (and its fallback catalog JSON), and shared core interfaces carry the Maybe
- * type used by primitive props. Deliberate list: a new core reach means
- * editing this list, which makes the change reviewed.
+ * Core modules the artifact may reach. The artifact is physically
+ * self-contained (contracts + components + i18n chain all live under
+ * shared/), so nothing in core is reachable at runtime. Deliberate empty
+ * list: a new core reach means editing this list, which makes the change
+ * reviewed. Stories under shared/components reference core compositions;
+ * they are repo-internal and excluded from the runtime sweep.
  */
-const ARTIFACT_CORE_FILE_ALLOWLIST = [
-  resolve(CORE_ROOT, 'components'),
-  resolve(CORE_ROOT, '_utilities'),
-  resolve(CORE_ROOT, 'locale.store.ts'),
-  resolve(CORE_ROOT, 'locales/us/en/index.json'),
-  resolve(CORE_ROOT, 'interfaces.ts'),
-];
+const ARTIFACT_CORE_FILE_ALLOWLIST: string[] = [];
 
 /** npm specifiers allowed inside the artifact's runtime graph. */
 const ARTIFACT_NPM_ALLOWLIST = ['svelte', 'svelte/store', 'svelte/elements', 'xss', 'zod'];
@@ -152,7 +154,12 @@ function filesUnder(dir: string): string[] {
       const full = resolve(path, entry);
       if (isDirectory(full)) {
         walk(full);
-      } else if (/\.(ts|svelte)$/.test(full) && !/\.test\.ts$/.test(full)) {
+      } else if (
+        /\.(ts|svelte)$/.test(full) &&
+        !/\.test\.ts$/.test(full) &&
+        !/\.stories\.(js|ts)$/.test(full) &&
+        !/\.story\.svelte$/.test(full)
+      ) {
         visited.push(full);
       }
     }
@@ -177,20 +184,30 @@ function isDirectory(path: string): boolean {
   }
 }
 
-/** Recreate the closure BFS but seeded from one root directory. */
-function closureFrom(root: string): Set<string> {
-  return runtimeClosure(filesUnder(root));
+/**
+ * Closure seeds for the artifact: everything under shared/ except the
+ * runtime and compiler lanes, which are separate graph members bounded in
+ * their own describe block.
+ */
+function artifactSeedFiles(): string[] {
+  return filesUnder(SHARED_ROOT).filter(
+    (file) => !file.startsWith(RUNTIME_LANE) && !file.startsWith(COMPILER_LANE),
+  );
 }
 
 describe('shared artifact closure', () => {
-  it('artifact entry contains no wildcard re-exports (contract parity rule)', () => {
-    const text = readFileSync(resolve(ARTIFACT_ROOT, 'index.ts'), 'utf8');
-    expect(text.match(/export\s+\*\s+from/), 'artifact entry has export *').toBeNull();
-    expect(text.match(/export\s+\*\s+as/), 'artifact entry has export * as').toBeNull();
+  it('artifact entries contain no wildcard re-exports (contract parity rule)', () => {
+    for (const entry of ['contracts/index.ts', 'components/primitives/index.ts'].filter((path) =>
+      exists(resolve(ARTIFACT_ROOT, path)),
+    )) {
+      const text = readFileSync(resolve(ARTIFACT_ROOT, entry), 'utf8');
+      expect(text.match(/export\s+\*\s+from/), `${entry} has export *`).toBeNull();
+      expect(text.match(/export\s+\*\s+as/), `${entry} has export * as`).toBeNull();
+    }
   });
 
   it('every artifact module stays out of core/journey entirely (the D3 property)', () => {
-    const closure = closureFrom(ARTIFACT_ROOT);
+    const closure = runtimeClosure(artifactSeedFiles());
     const journeyFiles = [...closure].filter((file) =>
       file.startsWith(resolve(CORE_ROOT, 'journey')),
     );
@@ -201,7 +218,7 @@ describe('shared artifact closure', () => {
   });
 
   it('every artifact module lives in the artifact or the allowlisted core set', () => {
-    const closure = closureFrom(ARTIFACT_ROOT);
+    const closure = runtimeClosure(artifactSeedFiles());
     const offenders = [...closure].filter((file) => {
       if (file.startsWith(ARTIFACT_ROOT)) {
         return false;
@@ -218,7 +235,7 @@ describe('shared artifact closure', () => {
 
   it('artifact modules import only allowlisted npm specifiers or in-graph files', () => {
     const violations: string[] = [];
-    for (const file of filesUnder(ARTIFACT_ROOT)) {
+    for (const file of artifactSeedFiles()) {
       const specs = runtimeSpecifiersOf(readFileSync(file, 'utf8'));
       for (const spec of specs) {
         const allowlisted =
@@ -232,12 +249,30 @@ describe('shared artifact closure', () => {
     expect(violations, 'artifact imports outside the npm/alias allowlist').toEqual([]);
   });
 
+  it('shared/ imports no core aliases at all (the artifact is physically self-contained)', () => {
+    const coreAliases = ['$core', '$components', '$journey', '$locales'];
+    const violations: string[] = [];
+    for (const file of filesUnder(SHARED_ROOT)) {
+      if (file.startsWith(RUNTIME_LANE) || file.startsWith(COMPILER_LANE)) {
+        continue;
+      }
+      const specs = runtimeSpecifiersOf(readFileSync(file, 'utf8'));
+      for (const spec of specs) {
+        if (coreAliases.some((alias) => spec === alias || spec.startsWith(`${alias}/`))) {
+          violations.push(`${file} -> ${spec}`);
+        }
+      }
+    }
+    expect(
+      violations,
+      'shared/ still imports core aliases — the editor surface must live physically in shared/',
+    ).toEqual([]);
+  });
+
   it('no file in the artifact closure imports shared/runtime or shared/compiler (dependency direction)', () => {
-    const closure = closureFrom(ARTIFACT_ROOT);
+    const closure = runtimeClosure(artifactSeedFiles());
     const offenders = [...closure].filter(
-      (file) =>
-        file.startsWith(resolve(SHARED_ROOT, 'runtime')) ||
-        file.startsWith(resolve(SHARED_ROOT, 'compiler')),
+      (file) => file.startsWith(RUNTIME_LANE) || file.startsWith(COMPILER_LANE),
     );
     expect(
       offenders,
@@ -250,7 +285,7 @@ describe('runtime lane closure (the one sanctioned journey touchpoint)', () => {
   it('runtime lane imports core/journey ONLY via the declared callback-mapper binding', () => {
     const sanctioned = resolve(SHARED_ROOT, 'runtime/callback-mapper-binding.svelte');
     const violations: string[] = [];
-    for (const file of filesUnder(resolve(SHARED_ROOT, 'runtime'))) {
+    for (const file of filesUnder(RUNTIME_LANE)) {
       if (file === sanctioned) {
         continue;
       }
@@ -267,7 +302,7 @@ describe('runtime lane closure (the one sanctioned journey touchpoint)', () => {
 
   it('runtime lane npm imports are journey-client types only', () => {
     const violations: string[] = [];
-    for (const file of filesUnder(resolve(SHARED_ROOT, 'runtime'))) {
+    for (const file of filesUnder(RUNTIME_LANE)) {
       const specs = runtimeSpecifiersOf(readFileSync(file, 'utf8'));
       for (const spec of specs) {
         const allowlisted = RUNTIME_NPM_ALLOWLIST.includes(spec) || spec.startsWith('svelte');
@@ -284,13 +319,13 @@ describe('runtime lane closure (the one sanctioned journey touchpoint)', () => {
 
   it('runtime lane never imports the compiler lane', () => {
     const violations: string[] = [];
-    for (const file of filesUnder(resolve(SHARED_ROOT, 'runtime'))) {
+    for (const file of filesUnder(RUNTIME_LANE)) {
       const text = stripComments(readFileSync(file, 'utf8'));
       for (const spec of [...text.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].map(
         (match) => match[1],
       )) {
         const target = resolveSpecifier(spec, file);
-        if (target?.startsWith(resolve(SHARED_ROOT, 'compiler'))) {
+        if (target?.startsWith(COMPILER_LANE)) {
           violations.push(`${file} -> ${spec}`);
         }
       }

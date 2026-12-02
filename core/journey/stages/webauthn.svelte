@@ -11,17 +11,17 @@
   import { WebAuthn, WebAuthnStepType } from '@forgerock/journey-client/webauthn';
   import { afterUpdate } from 'svelte';
 
-  import T from '$components/_utilities/locale-strings.svelte';
   import Input from '$components/compositions/input-floating/floating-label.svelte';
-  import FingerprintIcon from '$components/icons/fingerprint-icon.svelte';
-  // Import primitives
-  import Alert from '$components/primitives/alert/alert.svelte';
-  import Button from '$components/primitives/button/button.svelte';
-  import Form from '$components/primitives/form/form.svelte';
-  import Spinner from '$components/primitives/spinner/spinner.svelte';
-  // i18n
-  import { interpolate } from '$core/_utilities/i18n.utilities';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
+  import T from '$shared/components/_utilities/locale-strings.svelte';
+  import FingerprintIcon from '$shared/components/icons/fingerprint-icon.svelte';
+  // Import primitives
+  import Alert from '$shared/components/primitives/alert/alert.svelte';
+  import Button from '$shared/components/primitives/button/button.svelte';
+  import Form from '$shared/components/primitives/form/form.svelte';
+  import Spinner from '$shared/components/primitives/spinner/spinner.svelte';
+  // i18n
+  import { interpolate } from '$shared/i18n.utilities';
 
   // Types
   import type { JourneyStep } from '@forgerock/journey-client/types';

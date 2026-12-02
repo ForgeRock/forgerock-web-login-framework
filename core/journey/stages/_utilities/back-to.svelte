@@ -8,8 +8,8 @@
  -->
 
 <script lang="ts">
-  import { interpolate } from '$core/_utilities/i18n.utilities';
   import { configuredJourneysStore } from '$journey/config.store';
+  import { interpolate } from '$shared/i18n.utilities';
 
   import type { StageJourneyObject } from '$journey/journey.interfaces';
 

@@ -8,10 +8,10 @@
  -->
 
 <script lang="ts">
-  import Message from '$components/primitives/message/input-message.svelte';
-  import Select from '$components/primitives/select/select.svelte';
+  import Message from '$shared/components/primitives/message/input-message.svelte';
+  import Select from '$shared/components/primitives/select/select.svelte';
 
-  import type { Maybe } from '$core/interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let checkValidity: ((event: Event) => boolean) | null = null;
   export let defaultOption: string | null = null;

@@ -17,7 +17,7 @@
  * of the MIT license. See the LICENSE file for details.
  */
 
-import type { Maybe } from '$core/interfaces';
+import type { Maybe } from '$shared/interfaces';
 
 /**
  * @function htmlDecode - Decodes HTML encoded strings

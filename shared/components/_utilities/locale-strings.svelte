@@ -8,9 +8,9 @@
  -->
 
 <script lang="ts">
-  import { interpolate } from '$core/_utilities/i18n.utilities';
+  import { interpolate } from '$shared/i18n.utilities';
 
-  import type { Maybe } from '$core/interfaces';
+  import type { Maybe } from '$shared/interfaces';
 
   export let html = false;
   export let key: string;
