@@ -50,21 +50,26 @@ export interface CallbackMapperContract {
 }
 
 /**
- * The closed union of placeholder names. Adding a name means: declare its
- * contract here, add a preview stub, add a runtime injection binding, and add
- * an E2E equivalence fixture — all four, or the closure test and the
- * compiler's unknown-placeholder rejection hold the line.
+ * The compiled form of one placeholder's prop contract: the prop names the
+ * component must declare and the optional ones it may declare. The compiler
+ * derives its prop-contract validation from this, so the contract the editor
+ * checks against and the one the runtime binds stay one source.
  */
-export const PLACEHOLDER_NAMES = ['CallbackMapper'] as const;
-
-export type PlaceholderName = (typeof PLACEHOLDER_NAMES)[number];
-
-/** True when `name` is a declared placeholder (narrowing type guard). */
-export function isPlaceholderName(name: string): name is PlaceholderName {
-  return (PLACEHOLDER_NAMES as readonly string[]).includes(name);
+export interface CompiledPlaceholderContract {
+  /** Props a placeholder-bound component must accept (required by the runtime). */
+  readonly requiredProps: readonly string[];
+  /** Props the component may accept but the runtime does not always pass. */
+  readonly optionalProps: readonly string[];
 }
 
-/** Contract lookup for a declared placeholder, undefined when unknown. */
+const CALLBACK_MAPPER_REQUIRED_PROPS = ['callback', 'submit'] as const;
+const CALLBACK_MAPPER_OPTIONAL_PROPS = ['callbackMetadata'] as const;
+
+/**
+ * Contract lookup for a declared placeholder, undefined when unknown. The
+ * compiled shape is what the compiler validates against; the prop types above
+ * stay the author-facing documentation of the same contract.
+ */
 export function placeholderContract(name: string): CallbackMapperContract | undefined {
   if (!isPlaceholderName(name)) {
     return undefined;
@@ -77,4 +82,39 @@ export function placeholderContract(name: string): CallbackMapperContract | unde
     default:
       return undefined;
   }
+}
+
+/**
+ * Compiled prop contract for a declared placeholder, undefined when unknown.
+ * Adding a placeholder without listing its required/optional props here does
+ * not compile: the record is keyed by the closed union.
+ */
+const COMPILED_CONTRACTS: Readonly<Record<PlaceholderName, CompiledPlaceholderContract>> = {
+  CallbackMapper: {
+    requiredProps: CALLBACK_MAPPER_REQUIRED_PROPS,
+    optionalProps: CALLBACK_MAPPER_OPTIONAL_PROPS,
+  },
+};
+
+/** The compiled prop contract for a declared placeholder, undefined when unknown. */
+export function compiledPlaceholderContract(name: string): CompiledPlaceholderContract | undefined {
+  if (!isPlaceholderName(name)) {
+    return undefined;
+  }
+  return COMPILED_CONTRACTS[name];
+}
+
+/**
+ * The closed union of placeholder names. Adding a name means: declare its
+ * contract here, add a preview stub, add a runtime injection binding, and add
+ * an E2E equivalence fixture — all four, or the closure test and the
+ * compiler's unknown-placeholder rejection hold the line.
+ */
+export const PLACEHOLDER_NAMES = ['CallbackMapper'] as const;
+
+export type PlaceholderName = (typeof PLACEHOLDER_NAMES)[number];
+
+/** True when `name` is a declared placeholder (narrowing type guard). */
+export function isPlaceholderName(name: string): name is PlaceholderName {
+  return (PLACEHOLDER_NAMES as readonly string[]).includes(name);
 }

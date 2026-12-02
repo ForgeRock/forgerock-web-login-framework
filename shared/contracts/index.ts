@@ -34,10 +34,16 @@ export type {
 
 // ─── Closed placeholder set ──────────────────────────────────────────────────
 
-export { PLACEHOLDER_NAMES, isPlaceholderName, placeholderContract } from './placeholders';
+export {
+  PLACEHOLDER_NAMES,
+  compiledPlaceholderContract,
+  isPlaceholderName,
+  placeholderContract,
+} from './placeholders';
 export type {
   CallbackMapperContract,
   CallbackMapperProps,
+  CompiledPlaceholderContract,
   PlaceholderCallback,
   PlaceholderName,
 } from './placeholders';
