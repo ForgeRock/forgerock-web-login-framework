@@ -19,6 +19,10 @@ export default defineConfig(
     resolve: {
       alias: {
         '$app-locales': resolve('./src/locales'),
+        '$core/_utilities/i18n.utilities': resolve('../../shared') + '/i18n.utilities',
+        '$core/locale.store': resolve('../../shared') + '/locale.store',
+        '$core/locales': resolve('../../shared') + '/locales',
+        '$core/locales/*': resolve('../../shared') + '/locales/*',
         '$components/primitives': resolve('../../shared/components') + '/primitives',
         '$components/icons': resolve('../../shared/components') + '/icons',
         '$components/_utilities/locale-strings.svelte':

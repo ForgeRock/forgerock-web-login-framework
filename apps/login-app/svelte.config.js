@@ -25,6 +25,10 @@ const config = {
     // $lib now defaults to SvelteKit's standard src/lib/ — the app's own code
     alias: {
       $core: path.resolve('../../core'),
+      '$core/_utilities/i18n.utilities': path.resolve('../../shared/i18n.utilities'),
+      '$core/locale.store': path.resolve('../../shared/locale.store'),
+      '$core/locales': path.resolve('../../shared/locales'),
+      '$core/locales/*': path.resolve('../../shared/locales/*'),
       '$core/*': path.resolve('../../core/*'),
       $journey: path.resolve('../../core/journey'),
       '$journey/*': path.resolve('../../core/journey/*'),

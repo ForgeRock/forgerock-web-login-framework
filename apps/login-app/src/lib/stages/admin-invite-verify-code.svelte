@@ -16,9 +16,9 @@
   import Button from '$components/primitives/button/button.svelte';
   import Form from '$components/primitives/form/form.svelte';
   import Text from '$components/primitives/text/text.svelte';
+  import { interpolate } from '$core/_utilities/i18n.utilities';
   import { styleStore } from '$core/style.store';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
-  import { interpolate } from '$shared/i18n.utilities';
 
   import type {
     HiddenValueCallback,

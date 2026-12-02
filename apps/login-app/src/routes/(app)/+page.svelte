@@ -17,6 +17,7 @@
   import Box from '$components/primitives/box/centered.svelte';
   import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
   import { resolvePageTheme } from '$core/_utilities/theme.utilities';
+  import { initialize as initializeContent } from '$core/locale.store';
   import { styleStore } from '$core/style.store';
   import Footer from '$custom/footer/footer.svelte';
   import Header from '$custom/header/header.svelte';
@@ -29,7 +30,6 @@
   } from '$journey/journey.store';
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';
-  import { initialize as initializeContent } from '$shared/locale.store';
   import {
     attachLegacyHashListener,
     buildLoginEntryQuery,

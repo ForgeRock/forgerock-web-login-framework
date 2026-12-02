@@ -45,6 +45,10 @@ export default {
       plugins: extraPlugins,
       resolve: {
         alias: {
+          '$core/_utilities/i18n.utilities': resolve(__dirname, '../shared') + '/i18n.utilities',
+          '$core/locale.store': resolve(__dirname, '../shared') + '/locale.store',
+          '$core/locales': resolve(__dirname, '../shared') + '/locales',
+          '$core/locales/*': resolve(__dirname, '../shared') + '/locales/*',
           $core: resolve(__dirname, '../core'),
           '$components/primitives': resolve(__dirname, '../shared/components') + '/primitives',
           '$components/icons': resolve(__dirname, '../shared/components') + '/icons',

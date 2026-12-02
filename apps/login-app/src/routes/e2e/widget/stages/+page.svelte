@@ -14,12 +14,12 @@
   import Box from '$components/primitives/box/centered.svelte';
   import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
   import { initialize as initializeLinks } from '$core/links.store';
+  import { initialize as initializeContent } from '$core/locale.store';
   import { styleStore } from '$core/style.store';
   import { initialize as initializeStyles } from '$core/style.store';
   import { initialize as initializeJourney } from '$journey/journey.store';
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';
-  import { initialize as initializeContent } from '$shared/locale.store';
 
   import type { JourneyStore } from '$journey/journey.interfaces';
 

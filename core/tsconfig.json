@@ -16,6 +16,10 @@
     "paths": {
       "$core": ["."],
       "$core/*": ["./*"],
+      "$core/_utilities/i18n.utilities": ["../shared/i18n.utilities"],
+      "$core/locale.store": ["../shared/locale.store"],
+      "$core/locales": ["../shared/locales"],
+      "$core/locales/*": ["../shared/locales/*"],
       "$shared": ["../shared"],
       "$components/_utilities/locale-strings.svelte": [
         "../shared/components/_utilities/locale-strings.svelte"

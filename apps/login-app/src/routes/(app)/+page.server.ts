@@ -9,6 +9,7 @@
 
 import { isRedirect, redirect, type RequestEvent } from '@sveltejs/kit';
 
+import { getLocale } from '$core/_utilities/i18n.utilities';
 import { AM_COOKIE_NAME, AM_DOMAIN_PATH } from '$core/constants';
 import { log } from '$server/logger.effects';
 import {
@@ -26,12 +27,11 @@ import {
 } from '$server/redirect/redirect.utilities';
 import { tokenIdSchema } from '$server/schemas';
 import { getHttpCookie, getUserRolesFromSession } from '$server/sessions';
-import { getLocale } from '$shared/i18n.utilities';
 
 import type { z } from 'zod';
 
 import type { PageServerLoad } from './$types';
-import type { stringsSchema } from '$shared/locale.store';
+import type { stringsSchema } from '$core/locale.store';
 
 export const load: PageServerLoad = async (event: RequestEvent) => {
   // Pre-flight: if the user already has a valid AM session, skip the login form
@@ -95,14 +95,14 @@ export const load: PageServerLoad = async (event: RequestEvent) => {
   let localeContent: { default: z.infer<typeof stringsSchema> };
 
   try {
-    localeContent = await import(`$shared/locales/${country}/${lang}/index.json`);
+    localeContent = await import(`$core/locales/${country}/${lang}/index.json`);
   } catch (err) {
     console.error(`User locale content for ${userLocale} was not found.`);
 
     // TODO: Reevaluate use of JS versus JSON without breaking type generation for lib
     // eslint-disable-next-line
     // @ts-ignore
-    localeContent = await import(`$shared/locales/us/en/index.json`);
+    localeContent = await import(`$core/locales/us/en/index.json`);
   }
 
   const redirectParams = storeRedirectParams(event);

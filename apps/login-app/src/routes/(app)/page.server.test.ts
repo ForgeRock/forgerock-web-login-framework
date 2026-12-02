@@ -19,10 +19,10 @@ vi.mock('$env/dynamic/private', () => ({
     FR_REALM_PATH: 'alpha',
   },
 }));
-vi.mock('$shared/i18n.utilities', () => ({
+vi.mock('$core/_utilities/i18n.utilities', () => ({
   getLocale: () => 'us/en',
 }));
-vi.mock('$shared/locale.store', () => ({
+vi.mock('$core/locale.store', () => ({
   stringsSchema: { safeParse: () => ({ success: true, data: {} }) },
 }));
 
