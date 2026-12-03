@@ -56,8 +56,8 @@ const ALIAS_MAP: Record<string, string> = {
  * self-contained (contracts + components + i18n chain all live under
  * shared/), so nothing in core is reachable at runtime. Deliberate empty
  * list: a new core reach means editing this list, which makes the change
- * reviewed. Stories under shared/components reference core compositions;
- * they are repo-internal and excluded from the runtime sweep.
+ * reviewed. Story and test files are excluded from the runtime sweep as
+ * repo-internal; they must not become a route for core reaches to return.
  */
 const ARTIFACT_CORE_FILE_ALLOWLIST: string[] = [];
 

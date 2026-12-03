@@ -33,7 +33,7 @@ const COMPOSITION_EXPORTS = [
 
 const SURFACE_PRIMITIVE_EXPORTS = ['Spinner', 'T'];
 
-const I18N_EXPORTS = ['interpolate', 'textToKey'];
+const I18N_EXPORTS = ['interpolate', 'textToKey', 'convertStringToKey'];
 
 const ICON_EXPORTS = [
   'AccountIcon',
