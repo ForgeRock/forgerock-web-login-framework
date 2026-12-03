@@ -32,10 +32,6 @@ export type {
   StageProps,
 } from './prop-contracts';
 
-// ─── Contract version ────────────────────────────────────────────────────────
-
-export { CONTRACT_VERSION } from './version';
-
 // ─── Closed placeholder set ──────────────────────────────────────────────────
 
 export {

@@ -8,7 +8,6 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CONTRACT_VERSION } from '$shared/contracts';
 import { resolveOverrideForRender } from './override-fallback.utilities';
 import { runtimeBindingFor } from './runtime-bindings';
 
@@ -25,7 +24,6 @@ function customerComponent(): void {}
 function acceptedRecord(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     target: 'CallbackMapper',
-    contractVersion: CONTRACT_VERSION,
     validation: { kind: 'accepted' },
     component: customerComponent,
     ...overrides,
@@ -44,7 +42,7 @@ function reasonOf(resolution: RenderResolution): string {
 }
 
 describe('resolveOverrideForRender', () => {
-  it('renders the custom component when record, version, and props are all sound', () => {
+  it('renders the custom component when record and props are all sound', () => {
     const resolution = resolveOverrideForRender(acceptedRecord(), completeProps());
 
     expect(resolution.kind).toBe('custom');
@@ -128,39 +126,6 @@ describe('resolveOverrideForRender', () => {
     expect(reasonOf(resolution)).toBe('invalid');
   });
 
-  it('accepts the same major version with a different minor as compatible', () => {
-    const resolution = resolveOverrideForRender(
-      acceptedRecord({ contractVersion: '1.9.3' }),
-      completeProps(),
-    );
-
-    expect(reasonOf(resolution)).toBe('custom');
-  });
-
-  it('falls back with reason incompatible across a major version boundary', () => {
-    const resolution = resolveOverrideForRender(
-      acceptedRecord({ contractVersion: '2.0.0' }),
-      completeProps(),
-    );
-
-    expect(reasonOf(resolution)).toBe('incompatible');
-    if (resolution.kind !== 'builtin') {
-      return;
-    }
-    expect(resolution.detail).toContain('2.0.0');
-    expect(resolution.detail).toContain(CONTRACT_VERSION);
-  });
-
-  it('falls back with reason incompatible for a malformed or missing version', () => {
-    for (const contractVersion of [undefined, 123, 'abc', '1.0', '']) {
-      const resolution = resolveOverrideForRender(
-        acceptedRecord({ contractVersion }),
-        completeProps(),
-      );
-      expect(reasonOf(resolution), `version: ${String(contractVersion)}`).toBe('incompatible');
-    }
-  });
-
   it('falls back with reason unavailable when the component export is unusable', () => {
     for (const component of [undefined, 'nope', {}]) {
       const resolution = resolveOverrideForRender(acceptedRecord({ component }), completeProps());
@@ -177,25 +142,15 @@ describe('resolveOverrideForRender', () => {
     expect(reasonOf(resolution)).toBe('unsupported');
   });
 
-  it('an invalid component is invalid before version compatibility is considered', () => {
+  it('an invalid component is invalid before availability is considered', () => {
     const resolution = resolveOverrideForRender(
       acceptedRecord({
         validation: { kind: 'rejected', errors: [] },
-        contractVersion: '9.9.9',
       }),
       completeProps(),
     );
 
     expect(reasonOf(resolution)).toBe('invalid');
-  });
-
-  it('an incompatible version is incompatible before availability is considered', () => {
-    const resolution = resolveOverrideForRender(
-      acceptedRecord({ contractVersion: '2.0.0', component: undefined }),
-      completeProps(),
-    );
-
-    expect(reasonOf(resolution)).toBe('incompatible');
   });
 
   it('never hands over partial props: a missing required prop falls back to the built-in renderer', () => {
@@ -266,11 +221,5 @@ describe('resolveOverrideForRender', () => {
       const resolution = resolveOverrideForRender(record, completeProps());
       expect(resolution.kind, `record kind for ${typeof record}`).toBe('builtin');
     }
-  });
-});
-
-describe('CONTRACT_VERSION', () => {
-  it('is exported from the artifact entry as a semver string', () => {
-    expect(CONTRACT_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });

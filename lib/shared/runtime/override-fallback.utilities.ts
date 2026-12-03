@@ -11,10 +11,10 @@
  * components. The runtime consumes only the validated record the hosted
  * build produced and resolves it to one of two outcomes before any render:
  * hand the custom component a complete, frozen prop set, or render the
- * built-in renderer instead. A custom component that is invalid, missing,
- * unsupported, or incompatible never receives partial props and never
- * causes a runtime failure — every shortfall resolves to a built-in render
- * with the reason recorded.
+ * built-in renderer instead. A custom component that is invalid, missing, or
+ * unsupported never receives partial props and never causes a runtime
+ * failure — every shortfall resolves to a built-in render with the reason
+ * recorded.
  *
  * The resolver is a total function: any input, including hostile shapes,
  * resolves to a value rather than throwing. Prop completeness is checked
@@ -23,18 +23,12 @@
  */
 
 import { compiledPlaceholderContract, isPlaceholderName } from '$shared/contracts/placeholders';
-import { CONTRACT_VERSION } from '$shared/contracts/version';
 import { runtimeBindingFor } from './runtime-bindings';
 
 import type { PlaceholderName } from '$shared/contracts/placeholders';
 
 /** Why the built-in renderer replaced a custom component. */
-export type FallbackReason =
-  | 'unavailable'
-  | 'unsupported'
-  | 'invalid'
-  | 'incompatible'
-  | 'incomplete-props';
+export type FallbackReason = 'unavailable' | 'unsupported' | 'invalid' | 'incomplete-props';
 
 /** Outcome of one render resolution: custom handover or built-in fallback. */
 export type RenderResolution = CustomRender | BuiltinRender;
@@ -64,19 +58,8 @@ export interface BuiltinRender {
   readonly component: unknown;
 }
 
-const SEMVER_RE = /^\d+\.\d+\.\d+$/;
-
 function isRecordObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/** Major version of a well-formed semver string, undefined otherwise. */
-function majorOf(version: unknown): number | undefined {
-  if (typeof version !== 'string' || !SEMVER_RE.test(version)) {
-    return undefined;
-  }
-  const major = Number(version.split('.')[0]);
-  return Number.isInteger(major) ? major : undefined;
 }
 
 /**
@@ -117,8 +100,7 @@ function copyPropBag(props: unknown): Record<string, unknown> | undefined {
  *
  * Precedence, matching the ways a component can fall short: unreadable
  * record → unavailable; target outside the declared set → unsupported; no
- * validated acceptance → invalid; major version mismatch or malformed
- * version → incompatible; unusable component export → unavailable;
+ * validated acceptance → invalid; unusable component export → unavailable;
  * missing required props → incomplete-props.
  */
 export function resolveOverrideForRender(record: unknown, props: unknown): RenderResolution {
@@ -142,19 +124,6 @@ export function resolveOverrideForRender(record: unknown, props: unknown): Rende
         ? rejectionDetail(readProp(validation, 'errors'))
         : 'The component has no validated acceptance from the hosted build.';
     return builtin(target, 'invalid', detail);
-  }
-
-  const recordVersion = readProp(record, 'contractVersion');
-  const runtimeMajor = majorOf(CONTRACT_VERSION);
-  const recordMajor = majorOf(recordVersion);
-  if (recordMajor === undefined || runtimeMajor === undefined || recordMajor !== runtimeMajor) {
-    return builtin(
-      target,
-      'incompatible',
-      `The component was validated against contract version '${String(
-        recordVersion,
-      )}', but the runtime provides '${CONTRACT_VERSION}'. Override contracts are compatible within a major version only.`,
-    );
   }
 
   const component = readProp(record, 'component');

@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { createPlaceholderRewriter } from './placeholder-rewrite.utilities';
 
 /**
- * Unit tests for the hosted-build rewrite pass (IAM-12133 D3, task 6):
+ * Unit tests for the hosted-build rewrite pass:
  * customer source importing placeholder handles from the artifact's
  * placeholders module gets those imports rewritten to the external runtime
  * binding module; anything else referenced through the seam is rejected
@@ -28,7 +28,7 @@ function makeRewriter() {
   });
 }
 
-describe('placeholder rewrite pass (IAM-12133 D3, task 6)', () => {
+describe('placeholder rewrite pass', () => {
   it('rewrites a placeholder import to the external runtime binding', () => {
     const rewriter = makeRewriter();
     const source = [
