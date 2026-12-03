@@ -10,7 +10,6 @@
 <script lang="ts">
   import { afterUpdate, onMount } from 'svelte';
 
-  import Sanitize from '$components/_utilities/server-strings.svelte';
   import { styleStore } from '$core/style.store';
   import CallbackMapper from '$journey/_utilities/callback-mapper.svelte';
   import {
@@ -18,6 +17,7 @@
     shouldRedirectFromStep,
   } from '$journey/stages/_utilities/step.utilities';
   import T from '$shared/components/_utilities/locale-strings.svelte';
+  import Sanitize from '$shared/components/_utilities/server-strings.svelte';
   import ShieldIcon from '$shared/components/icons/shield-icon.svelte';
   // Import primitives
   import Alert from '$shared/components/primitives/alert/alert.svelte';

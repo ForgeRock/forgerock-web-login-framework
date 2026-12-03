@@ -10,13 +10,13 @@
 <script lang="ts">
   import { afterUpdate, onMount } from 'svelte';
 
-  import Sanitize from '$components/_utilities/server-strings.svelte';
   import { styleStore } from '$core/style.store';
   import CallbackMapper from '$journey/_utilities/callback-mapper.svelte';
   import {
     convertStringToKey,
     shouldRedirectFromStep,
   } from '$journey/stages/_utilities/step.utilities';
+  import Sanitize from '$shared/components/_utilities/server-strings.svelte';
   import EmailIcon from '$shared/components/icons/email-icon.svelte';
   // Import primitives
   import Alert from '$shared/components/primitives/alert/alert.svelte';
