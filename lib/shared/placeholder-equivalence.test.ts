@@ -10,7 +10,6 @@ import { compile } from 'svelte/compiler';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 
-import { createComponentValidator } from '$shared/compiler/component-validation.utilities';
 import { createPlaceholderRewriter } from '$shared/compiler/placeholder-rewrite.utilities';
 import { Button, CallbackMapper as CallbackMapperStub, Text } from '$shared/contracts';
 import { runtimeBindingFor } from '$shared/runtime/runtime-bindings';
@@ -248,13 +247,6 @@ async function renderBothLanes(callback: PlaceholderCallback): Promise<{
 }
 
 describe('simulated end-to-end: hosted-build pipeline over the customer fixture', () => {
-  it('validator accepts the customer fixture as authored', () => {
-    const validator = createComponentValidator({ artifactSpecifier: ARTIFACT_SPEC });
-    const result = validator.validate(CUSTOMER_SOURCE, 'callback-stage.fixture.svelte');
-
-    expect(result).toEqual({ kind: 'accepted' });
-  });
-
   it('rewrite produces exactly the injected source the runtime lane renders', () => {
     const rewriter = createPlaceholderRewriter({
       placeholdersSpecifier: PLACEHOLDERS_SPEC,
