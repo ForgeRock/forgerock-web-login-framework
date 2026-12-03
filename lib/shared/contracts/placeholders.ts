@@ -129,3 +129,5 @@ export const CallbackMapper = CallbackMapperStub;
 export function isPlaceholderName(name: string): name is PlaceholderName {
   return (PLACEHOLDER_NAMES as readonly string[]).includes(name);
 }
+
+export type { CallbackMetadataView } from './prop-contracts';

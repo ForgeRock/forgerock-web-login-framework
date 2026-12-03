@@ -31,10 +31,18 @@
 
   /** The single callback payload this invocation maps, from the step loop. */
   export let callback: PlaceholderCallback;
-  /** Per-callback positional metadata from the framework. */
-  export let callbackMetadata: CallbackMetadataView | undefined = undefined;
-  /** Runs the displayed step through the guarded submission lifecycle. */
-  export let submit: () => Promise<void> = async () => {};
+  /**
+   * Per-callback positional metadata from the framework. Accepted for
+   * contract parity with the runtime mapper; the preview renders static
+   * output, so the prop is external reference only.
+   */
+  export const callbackMetadata: CallbackMetadataView | undefined = undefined;
+  /**
+   * Accepted for contract parity with the runtime mapper (the stage owns
+   * submission); the preview never submits, so the prop is external
+   * reference only.
+   */
+  export const submit: () => Promise<void> = async () => {};
 
   function onChangeView(_event: Event) {
     // Preview renders static output; value collection happens only in the
