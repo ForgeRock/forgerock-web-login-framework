@@ -19,34 +19,7 @@ import type {
 export const authIdTimeoutErrorCode = '110';
 export const constrainedViolationMessage = 'constraint violation';
 
-/**
- * @function convertStringToKey -
- * @param {string} string
- * @returns {string}
- */
-export function convertStringToKey(string?: string | null): string {
-  if (!string) {
-    return '';
-  }
-
-  if (string.toLocaleLowerCase().includes('constraint violation')) {
-    console.error(
-      'Delta Sierra error has occurred. Please communicate this to your system administrator.',
-    );
-    if (string.toLocaleLowerCase().includes('password')) {
-      return 'constraintViolationForPassword';
-    }
-    return 'constraintViolationForValue';
-  }
-
-  const replaceFunction = (_: string, char: string): string => `${char.toLowerCase()}`;
-
-  const normalizedString = string
-    .replace(/^([A-Z])/g, replaceFunction)
-    .replace(/\s([a-z])/g, (_, char) => `${char.toUpperCase()}`);
-  const key = normalizedString.replace(/\W/g, '');
-  return key;
-}
+export { convertStringToKey } from '$shared/i18n.utilities';
 
 /**
  * @function initCheckValidation -

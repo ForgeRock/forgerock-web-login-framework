@@ -53,6 +53,54 @@ export default {
           $core: resolve(__dirname, '../lib/core'),
           '$components/primitives': resolve(__dirname, '../lib/shared/components') + '/primitives',
           '$components/icons': resolve(__dirname, '../lib/shared/components') + '/icons',
+          '$components/compositions/checkbox': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/checkbox',
+          ),
+          '$components/compositions/checkbox/*': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/checkbox/*',
+          ),
+          '$components/compositions/input-floating': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/input-floating',
+          ),
+          '$components/compositions/input-floating/*': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/input-floating/*',
+          ),
+          '$components/compositions/input-stacked': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/input-stacked',
+          ),
+          '$components/compositions/input-stacked/*': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/input-stacked/*',
+          ),
+          '$components/compositions/radio': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/radio',
+          ),
+          '$components/compositions/radio/*': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/radio/*',
+          ),
+          '$components/compositions/select-floating': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/select-floating',
+          ),
+          '$components/compositions/select-floating/*': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/select-floating/*',
+          ),
+          '$components/compositions/select-stacked': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/select-stacked',
+          ),
+          '$components/compositions/select-stacked/*': resolve(
+            __dirname,
+            '../lib/shared/components/compositions/select-stacked/*',
+          ),
           '$components/_utilities/locale-strings.svelte':
             resolve(__dirname, '../lib/shared/components') + '/_utilities/locale-strings.svelte',
           $components: resolve(__dirname, '../lib/core/components'),

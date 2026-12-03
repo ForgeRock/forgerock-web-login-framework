@@ -158,6 +158,38 @@ export function interpolate(
 }
 
 /**
+ * @function convertStringToKey - Normalizes AM form-message text into an i18n
+ * key. Constraint-violation failures map to the dedicated keys the locale
+ * catalog defines; any other message camelCases into a lookup key.
+ *
+ * @param {string} string - The AM form message to normalize.
+ * @returns {string} The i18n key, or an empty string for empty input.
+ */
+export function convertStringToKey(string?: string | null): string {
+  if (!string) {
+    return '';
+  }
+
+  if (string.toLocaleLowerCase().includes('constraint violation')) {
+    console.error(
+      'Delta Sierra error has occurred. Please communicate this to your system administrator.',
+    );
+    if (string.toLocaleLowerCase().includes('password')) {
+      return 'constraintViolationForPassword';
+    }
+    return 'constraintViolationForValue';
+  }
+
+  const replaceFunction = (_: string, char: string): string => `${char.toLowerCase()}`;
+
+  const normalizedString = string
+    .replace(/^([A-Z])/g, replaceFunction)
+    .replace(/\s([a-z])/g, (_, char) => `${char.toUpperCase()}`);
+  const key = normalizedString.replace(/\W/g, '');
+  return key;
+}
+
+/**
  * @function textToKey - Takes a human readable string and returns a key from it.
  * This key is used to look up the string in the translation files.
  *

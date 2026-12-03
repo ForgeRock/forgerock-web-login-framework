@@ -39,6 +39,42 @@ const config = {
       '$components/primitives/*': path.resolve('../../lib/shared/components/primitives/*'),
       '$components/icons': path.resolve('../../lib/shared/components/icons'),
       '$components/icons/*': path.resolve('../../lib/shared/components/icons/*'),
+      '$components/compositions/checkbox': path.resolve(
+        '../../lib/shared/components/compositions/checkbox',
+      ),
+      '$components/compositions/checkbox/*': path.resolve(
+        '../../lib/shared/components/compositions/checkbox/*',
+      ),
+      '$components/compositions/input-floating': path.resolve(
+        '../../lib/shared/components/compositions/input-floating',
+      ),
+      '$components/compositions/input-floating/*': path.resolve(
+        '../../lib/shared/components/compositions/input-floating/*',
+      ),
+      '$components/compositions/input-stacked': path.resolve(
+        '../../lib/shared/components/compositions/input-stacked',
+      ),
+      '$components/compositions/input-stacked/*': path.resolve(
+        '../../lib/shared/components/compositions/input-stacked/*',
+      ),
+      '$components/compositions/radio': path.resolve(
+        '../../lib/shared/components/compositions/radio',
+      ),
+      '$components/compositions/radio/*': path.resolve(
+        '../../lib/shared/components/compositions/radio/*',
+      ),
+      '$components/compositions/select-floating': path.resolve(
+        '../../lib/shared/components/compositions/select-floating',
+      ),
+      '$components/compositions/select-floating/*': path.resolve(
+        '../../lib/shared/components/compositions/select-floating/*',
+      ),
+      '$components/compositions/select-stacked': path.resolve(
+        '../../lib/shared/components/compositions/select-stacked',
+      ),
+      '$components/compositions/select-stacked/*': path.resolve(
+        '../../lib/shared/components/compositions/select-stacked/*',
+      ),
       '$components/_utilities/locale-strings.svelte': path.resolve(
         '../../lib/shared/components/_utilities/locale-strings.svelte',
       ),

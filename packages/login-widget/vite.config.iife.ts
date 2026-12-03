@@ -64,6 +64,40 @@ export default defineConfig({
       $core: resolve('../../lib/core'),
       '$components/primitives': resolve('../../lib/shared/components') + '/primitives',
       '$components/icons': resolve('../../lib/shared/components') + '/icons',
+      '$components/compositions/checkbox': resolve(
+        '../../lib/shared/components/compositions/checkbox',
+      ),
+      '$components/compositions/checkbox/*': resolve(
+        '../../lib/shared/components/compositions/checkbox/*',
+      ),
+      '$components/compositions/input-floating': resolve(
+        '../../lib/shared/components/compositions/input-floating',
+      ),
+      '$components/compositions/input-floating/*': resolve(
+        '../../lib/shared/components/compositions/input-floating/*',
+      ),
+      '$components/compositions/input-stacked': resolve(
+        '../../lib/shared/components/compositions/input-stacked',
+      ),
+      '$components/compositions/input-stacked/*': resolve(
+        '../../lib/shared/components/compositions/input-stacked/*',
+      ),
+      '$components/compositions/radio': resolve('../../lib/shared/components/compositions/radio'),
+      '$components/compositions/radio/*': resolve(
+        '../../lib/shared/components/compositions/radio/*',
+      ),
+      '$components/compositions/select-floating': resolve(
+        '../../lib/shared/components/compositions/select-floating',
+      ),
+      '$components/compositions/select-floating/*': resolve(
+        '../../lib/shared/components/compositions/select-floating/*',
+      ),
+      '$components/compositions/select-stacked': resolve(
+        '../../lib/shared/components/compositions/select-stacked',
+      ),
+      '$components/compositions/select-stacked/*': resolve(
+        '../../lib/shared/components/compositions/select-stacked/*',
+      ),
       '$components/_utilities/locale-strings.svelte':
         resolve('../../lib/shared/components') + '/_utilities/locale-strings.svelte',
       $components: resolve('../../lib/core/components'),

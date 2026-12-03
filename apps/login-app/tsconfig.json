@@ -34,7 +34,37 @@
       "$custom": ["../../experimental/custom"],
       "$custom/*": ["../../experimental/custom/*"],
       "$lib": ["./src/lib"],
-      "$lib/*": ["./src/lib/*"]
+      "$lib/*": ["./src/lib/*"],
+      "$components/compositions/checkbox": ["../../lib/shared/components/compositions/checkbox"],
+      "$components/compositions/checkbox/*": [
+        "../../lib/shared/components/compositions/checkbox/*"
+      ],
+      "$components/compositions/input-floating": [
+        "../../lib/shared/components/compositions/input-floating"
+      ],
+      "$components/compositions/input-floating/*": [
+        "../../lib/shared/components/compositions/input-floating/*"
+      ],
+      "$components/compositions/input-stacked": [
+        "../../lib/shared/components/compositions/input-stacked"
+      ],
+      "$components/compositions/input-stacked/*": [
+        "../../lib/shared/components/compositions/input-stacked/*"
+      ],
+      "$components/compositions/radio": ["../../lib/shared/components/compositions/radio"],
+      "$components/compositions/radio/*": ["../../lib/shared/components/compositions/radio/*"],
+      "$components/compositions/select-floating": [
+        "../../lib/shared/components/compositions/select-floating"
+      ],
+      "$components/compositions/select-floating/*": [
+        "../../lib/shared/components/compositions/select-floating/*"
+      ],
+      "$components/compositions/select-stacked": [
+        "../../lib/shared/components/compositions/select-stacked"
+      ],
+      "$components/compositions/select-stacked/*": [
+        "../../lib/shared/components/compositions/select-stacked/*"
+      ]
     },
     "strict": true,
     "skipLibCheck": true

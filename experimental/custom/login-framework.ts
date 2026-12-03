@@ -16,28 +16,28 @@
 // ─── Compositions ────────────────────────────────────────────────────────────
 
 /** Vertically-stacked label + input. Use for text / password inputs. */
-export { default as Stacked } from '$components/compositions/input-stacked/stacked-label.svelte';
+export { default as Stacked } from '$shared/components/compositions/input-stacked/stacked-label.svelte';
 
 /** Floating label + input. */
-export { default as Floating } from '$components/compositions/input-floating/floating-label.svelte';
+export { default as Floating } from '$shared/components/compositions/input-floating/floating-label.svelte';
 
 /** Animated checkbox (checked state animates). */
-export { default as CheckboxAnimated } from '$components/compositions/checkbox/animated.svelte';
+export { default as CheckboxAnimated } from '$shared/components/compositions/checkbox/animated.svelte';
 
 /** Standard (non-animated) checkbox. */
-export { default as CheckboxStandard } from '$components/compositions/checkbox/standard.svelte';
+export { default as CheckboxStandard } from '$shared/components/compositions/checkbox/standard.svelte';
 
 /** Animated radio button. */
-export { default as RadioAnimated } from '$components/compositions/radio/animated.svelte';
+export { default as RadioAnimated } from '$shared/components/compositions/radio/animated.svelte';
 
 /** Standard (non-animated) radio button. */
-export { default as RadioStandard } from '$components/compositions/radio/standard.svelte';
+export { default as RadioStandard } from '$shared/components/compositions/radio/standard.svelte';
 
 /** Select with a floating label. */
-export { default as SelectFloating } from '$components/compositions/select-floating/floating-label.svelte';
+export { default as SelectFloating } from '$shared/components/compositions/select-floating/floating-label.svelte';
 
 /** Select with a stacked label. */
-export { default as SelectStacked } from '$components/compositions/select-stacked/stacked-label.svelte';
+export { default as SelectStacked } from '$shared/components/compositions/select-stacked/stacked-label.svelte';
 
 // ─── Primitives ──────────────────────────────────────────────────────────────
 
@@ -142,7 +142,7 @@ export { textToKey } from '$shared/i18n.utilities';
  * Converts an arbitrary string to a normalized camelCase key.
  * Useful for building input `name` / `id` attributes from AM-supplied labels.
  */
-export { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
+export { convertStringToKey } from '$shared/i18n.utilities';
 
 /**
  * Scans anchor elements rendered inside a stage and wires their `href` clicks
@@ -224,3 +224,10 @@ export { initialize as initializeLinks } from '$core/links.store';
 
 /** Initialise the widget style store. Call inside a story before rendering a stage. */
 export { initialize as initializeStyles } from '$core/style.store';
+
+/**
+ * Initialise the locale store with the browser locale and any custom string
+ * overrides. The editor sandbox boot calls this before every render so `T`
+ * renders catalog strings.
+ */
+export { initialize as initializeLocale } from '$shared/locale.store';
