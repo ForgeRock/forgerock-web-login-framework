@@ -23,6 +23,10 @@
   import Header from '$custom/header/header.svelte';
   import { deriveJourneyName } from '$journey/_utilities/journey-name.utilities';
   import {
+    getCustomBundle,
+    loadCustomBundle,
+  } from '$journey/_utilities/registry/load-custom-bundle.effects';
+  import {
     autoRestartStore,
     fallbackJourneyStore,
     initialize as initializeJourney,
@@ -43,13 +47,20 @@
     fallbackJourney?: string | null;
     redirectParams?: { goto?: string; gotoOnFail?: string; realm?: string };
     content: Record<string, string>;
+    customComponentsBundleUrl?: string | null;
   };
+
+  // The server resolved the bundle URL; load it for all consumers. Null =
+  // nothing published, core components everywhere.
+  loadCustomBundle(data.customComponentsBundleUrl ?? null);
 
   // The header/footer wrappers are user-owned files (not in this repo) that the
   // Vite plugin seeds on first build from its templates when absent. They mount
   // client-side only: the first journey step latches `wrappersVisible`, and the
   // wrappers then stay mounted through step nulling (start(), completion,
-  // error), journey switches, and the redirect state.
+  // error), journey switches, and the redirect state. The wrapper await blocks
+  // render until the bundle import settles, so the first wrapper mount is on
+  // the final (bundle or static) component.
   let wrappersVisible = false;
   // `browser` excludes the SSR pass explicitly: the wrappers are user code, and
   // even their module-level side effects must never run on the server. The step
@@ -91,6 +102,11 @@
   let legacyResumeInProgress = false;
   let detachLegacyHashListener: (() => void) | null = null;
   let destroyed = false;
+
+  // The bundle import for the wrapper slots: the static wrappers stay mounted
+  // while the promise is pending, then a bundle header/footer replaces them.
+  // A null bundle keeps the static wrappers — no error path.
+  const customBundle = getCustomBundle();
 
   function buildPreservedQuery(): Record<string, string> {
     return buildLoginEntryQuery({
@@ -218,7 +234,13 @@
 <div bind:this={journeyRootEl} class="tw_h-full tw_flex tw_flex-col">
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      <Header {journeyName} />
+      {#await customBundle then bundle}
+        {#if bundle?.header}
+          <svelte:component this={bundle.header.component} {journeyName} />
+        {:else}
+          <Header {journeyName} />
+        {/if}
+      {/await}
     </div>
   {/if}
 
@@ -249,7 +271,13 @@
 
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      <Footer {journeyName} />
+      {#await customBundle then bundle}
+        {#if bundle?.footer}
+          <svelte:component this={bundle.footer.component} {journeyName} />
+        {:else}
+          <Footer {journeyName} />
+        {/if}
+      {/await}
     </div>
   {/if}
 </div>

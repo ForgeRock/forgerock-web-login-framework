@@ -33,8 +33,9 @@
    */
   initializeContent(data.content);
 
-  // Use if not initializing journey in a "context module"
-  onMount(async () => {
+  // The bundle configure lives in the (app) layout; the renderer holds the
+  // first step until it settles, so starting here is safe.
+  onMount(() => {
     journeyStore.start({ journey: 'Registration' });
   });
 
