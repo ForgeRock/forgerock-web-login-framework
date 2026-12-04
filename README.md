@@ -80,16 +80,18 @@ This repository is a [pnpm](https://pnpm.io/) monorepo with the following struct
 forgerock-web-login-framework/
 ├── packages/login-widget/   # @forgerock/login-widget — published to npm
 ├── apps/login-app/          # SvelteKit demo & documentation app
-├── core/                    # Shared stores, components, and utilities
+├── lib/core/                # Framework runtime (stores, journey logic) — not a workspace
+├── lib/shared/              # Shared artifact (contracts, UI surface) — not a workspace
 └── e2e/                     # Playwright end-to-end tests
 ```
 
-| Directory                                         | Description                                                                                                                    | README                                           |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| [`packages/login-widget`](packages/login-widget/) | The published npm package. Contains the widget source, Storybook stories, and Vitest unit tests.                               | [Widget README](packages/login-widget/README.md) |
-| [`apps/login-app`](apps/login-app/)               | A SvelteKit application used for development, documentation, E2E test hosting, and the admin-only Custom Components API.       | [App README](apps/login-app/README.md)           |
-| [`core`](core/)                                   | Shared TypeScript modules (stores, journey logic, OAuth, i18n) consumed via path aliases. Not a workspace — imported directly. | [Core README](core/README.md)                    |
-| [`e2e`](e2e/)                                     | Playwright E2E test suite run across macOS and Ubuntu in CI with 4-shard parallelism.                                          | [E2E README](e2e/README.md)                      |
+| Directory                                         | Description                                                                                                              | README                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| [`packages/login-widget`](packages/login-widget/) | The published npm package. Contains the widget source, Storybook stories, and Vitest unit tests.                         | [Widget README](packages/login-widget/README.md) |
+| [`apps/login-app`](apps/login-app/)               | A SvelteKit application used for development, documentation, E2E test hosting, and the admin-only Custom Components API. | [App README](apps/login-app/README.md)           |
+| [`lib/core`](lib/core/)                           | Framework runtime modules (stores, journey logic, OAuth) consumed via path aliases. Not a workspace — imported directly. | [Core README](lib/core/README.md)                |
+| [`lib/shared`](lib/shared/)                       | Shared artifact for custom components: contract module, placeholder declarations, and the direction-clean UI surface.    | [Shared README](lib/shared/README.md)            |
+| [`e2e`](e2e/)                                     | Playwright E2E test suite run across macOS and Ubuntu in CI with 4-shard parallelism.                                    | [E2E README](e2e/README.md)                      |
 
 ## Development
 

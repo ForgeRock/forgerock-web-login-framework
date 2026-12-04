@@ -97,14 +97,14 @@ export const load: PageServerLoad = async (event) => {
   let localeContent: { default: z.infer<typeof stringsSchema> };
 
   try {
-    localeContent = await import(`$locales/${country}/${lang}/index.json`);
+    localeContent = await import(`$core/locales/${country}/${lang}/index.json`);
   } catch (err) {
     console.error(`User locale content for ${userLocale} was not found.`);
 
     // TODO: Reevaluate use of JS versus JSON without breaking type generation for lib
     // eslint-disable-next-line
     // @ts-ignore
-    localeContent = await import(`$locales/us/en/index.json`);
+    localeContent = await import(`$core/locales/us/en/index.json`);
   }
 
   const redirectParams = storeRedirectParams(event);

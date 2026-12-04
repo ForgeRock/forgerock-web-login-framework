@@ -30,7 +30,7 @@ export const GET: RequestHandler = async (event: RequestEvent) => {
     // Fallback to default US English locale from core
     // eslint-disable-next-line
     // @ts-ignore
-    localeContent = await import(`$locales/us/en/index.json`);
+    localeContent = await import(`$core/locales/us/en/index.json`);
   }
 
   return new Response(JSON.stringify(localeContent.default));

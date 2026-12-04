@@ -14,15 +14,57 @@
     "sourceMap": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "paths": {
-      "$core": ["../core"],
-      "$core/*": ["../core/*"],
-      "$components": ["../core/components"],
-      "$components/*": ["../core/components/*"],
-      "$journey": ["../core/journey"],
-      "$journey/*": ["../core/journey/*"],
-      "$locales": ["../core/locales"],
-      "$locales/*": ["../core/locales/*"],
-      "$login-framework": ["./custom/login-framework.ts"]
+      "$core": ["../lib/core"],
+      "$core/*": ["../lib/core/*"],
+      "$core/_utilities/i18n.utilities": ["../lib/shared/i18n.utilities"],
+      "$core/locale.store": ["../lib/shared/locale.store"],
+      "$core/locales": ["../lib/shared/locales"],
+      "$core/locales/*": ["../lib/shared/locales/*"],
+      "$shared": ["../lib/shared"],
+      "$components/_utilities/locale-strings.svelte": [
+        "../lib/shared/components/_utilities/locale-strings.svelte"
+      ],
+      "$components/_utilities/locale-strings/*": [
+        "../lib/shared/components/_utilities/locale-strings/*"
+      ],
+      "$components/primitives": ["../lib/shared/components/primitives"],
+      "$components/primitives/*": ["../lib/shared/components/primitives/*"],
+      "$components/icons": ["../lib/shared/components/icons"],
+      "$components/icons/*": ["../lib/shared/components/icons/*"],
+      "$components": ["../lib/core/components"],
+      "$components/*": ["../lib/core/components/*"],
+      "$shared/*": ["../lib/shared/*"],
+      "$journey": ["../lib/core/journey"],
+      "$journey/*": ["../lib/core/journey/*"],
+      "$login-framework": ["./custom/login-framework.ts"],
+      "$components/compositions/checkbox": ["../lib/shared/components/compositions/checkbox"],
+      "$components/compositions/checkbox/*": ["../lib/shared/components/compositions/checkbox/*"],
+      "$components/compositions/input-floating": [
+        "../lib/shared/components/compositions/input-floating"
+      ],
+      "$components/compositions/input-floating/*": [
+        "../lib/shared/components/compositions/input-floating/*"
+      ],
+      "$components/compositions/input-stacked": [
+        "../lib/shared/components/compositions/input-stacked"
+      ],
+      "$components/compositions/input-stacked/*": [
+        "../lib/shared/components/compositions/input-stacked/*"
+      ],
+      "$components/compositions/radio": ["../lib/shared/components/compositions/radio"],
+      "$components/compositions/radio/*": ["../lib/shared/components/compositions/radio/*"],
+      "$components/compositions/select-floating": [
+        "../lib/shared/components/compositions/select-floating"
+      ],
+      "$components/compositions/select-floating/*": [
+        "../lib/shared/components/compositions/select-floating/*"
+      ],
+      "$components/compositions/select-stacked": [
+        "../lib/shared/components/compositions/select-stacked"
+      ],
+      "$components/compositions/select-stacked/*": [
+        "../lib/shared/components/compositions/select-stacked/*"
+      ]
     }
   },
   "include": ["**/*.ts", "**/*.svelte"],

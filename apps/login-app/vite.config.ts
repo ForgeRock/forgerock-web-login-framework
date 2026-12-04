@@ -3,7 +3,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
-import { customRegistry } from '../../core/journey/_utilities/registry/vite-plugin';
+import { customRegistry } from '../../lib/core/journey/_utilities/registry/vite-plugin';
 
 import type { UserConfig } from 'vite';
 
@@ -24,7 +24,50 @@ export default defineConfig(
     resolve: {
       alias: {
         '$app-locales': resolve('./src/locales'),
-        $locales: resolve('../../core/locales'),
+        '$core/_utilities/i18n.utilities': resolve('../../lib/shared') + '/i18n.utilities',
+        '$core/locale.store': resolve('../../lib/shared') + '/locale.store',
+        '$core/locales': resolve('../../lib/shared') + '/locales',
+        '$core/locales/*': resolve('../../lib/shared') + '/locales/*',
+        '$components/primitives': resolve('../../lib/shared/components') + '/primitives',
+        '$components/icons': resolve('../../lib/shared/components') + '/icons',
+        '$components/compositions/checkbox': resolve(
+          '../../lib/shared/components/compositions/checkbox',
+        ),
+        '$components/compositions/checkbox/*': resolve(
+          '../../lib/shared/components/compositions/checkbox/*',
+        ),
+        '$components/compositions/input-floating': resolve(
+          '../../lib/shared/components/compositions/input-floating',
+        ),
+        '$components/compositions/input-floating/*': resolve(
+          '../../lib/shared/components/compositions/input-floating/*',
+        ),
+        '$components/compositions/input-stacked': resolve(
+          '../../lib/shared/components/compositions/input-stacked',
+        ),
+        '$components/compositions/input-stacked/*': resolve(
+          '../../lib/shared/components/compositions/input-stacked/*',
+        ),
+        '$components/compositions/radio': resolve('../../lib/shared/components/compositions/radio'),
+        '$components/compositions/radio/*': resolve(
+          '../../lib/shared/components/compositions/radio/*',
+        ),
+        '$components/compositions/select-floating': resolve(
+          '../../lib/shared/components/compositions/select-floating',
+        ),
+        '$components/compositions/select-floating/*': resolve(
+          '../../lib/shared/components/compositions/select-floating/*',
+        ),
+        '$components/compositions/select-stacked': resolve(
+          '../../lib/shared/components/compositions/select-stacked',
+        ),
+        '$components/compositions/select-stacked/*': resolve(
+          '../../lib/shared/components/compositions/select-stacked/*',
+        ),
+        '$components/_utilities/locale-strings.svelte':
+          resolve('../../lib/shared/components') + '/_utilities/locale-strings.svelte',
+        $components: resolve('../../lib/core/components'),
+        $shared: resolve('../../lib/shared'),
         $package: resolve('../../packages/login-widget/dist'),
         '$login-framework': resolve('../../experimental/custom/login-framework.ts'),
         $custom: resolve('../../experimental/custom'),
@@ -39,8 +82,13 @@ export default defineConfig(
         // credentials: true
       },
       fs: {
-        // Allow serving files from the core, widget, and experimental custom-component directories.
-        allow: ['../../core', '../../packages/login-widget', '../../experimental'],
+        // Allow serving files from the core, shared, widget, and experimental custom-component directories.
+        allow: [
+          '../../lib/core',
+          '../../lib/shared',
+          '../../packages/login-widget',
+          '../../experimental',
+        ],
       },
       hmr: {
         // Use if tunneling through Ngrok

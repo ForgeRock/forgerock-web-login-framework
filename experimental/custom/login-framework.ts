@@ -16,72 +16,72 @@
 // ─── Compositions ────────────────────────────────────────────────────────────
 
 /** Vertically-stacked label + input. Use for text / password inputs. */
-export { default as Stacked } from '$components/compositions/input-stacked/stacked-label.svelte';
+export { default as Stacked } from '$shared/components/compositions/input-stacked/stacked-label.svelte';
 
 /** Floating label + input. */
-export { default as Floating } from '$components/compositions/input-floating/floating-label.svelte';
+export { default as Floating } from '$shared/components/compositions/input-floating/floating-label.svelte';
 
 /** Animated checkbox (checked state animates). */
-export { default as CheckboxAnimated } from '$components/compositions/checkbox/animated.svelte';
+export { default as CheckboxAnimated } from '$shared/components/compositions/checkbox/animated.svelte';
 
 /** Standard (non-animated) checkbox. */
-export { default as CheckboxStandard } from '$components/compositions/checkbox/standard.svelte';
+export { default as CheckboxStandard } from '$shared/components/compositions/checkbox/standard.svelte';
 
 /** Animated radio button. */
-export { default as RadioAnimated } from '$components/compositions/radio/animated.svelte';
+export { default as RadioAnimated } from '$shared/components/compositions/radio/animated.svelte';
 
 /** Standard (non-animated) radio button. */
-export { default as RadioStandard } from '$components/compositions/radio/standard.svelte';
+export { default as RadioStandard } from '$shared/components/compositions/radio/standard.svelte';
 
 /** Select with a floating label. */
-export { default as SelectFloating } from '$components/compositions/select-floating/floating-label.svelte';
+export { default as SelectFloating } from '$shared/components/compositions/select-floating/floating-label.svelte';
 
 /** Select with a stacked label. */
-export { default as SelectStacked } from '$components/compositions/select-stacked/stacked-label.svelte';
+export { default as SelectStacked } from '$shared/components/compositions/select-stacked/stacked-label.svelte';
 
 // ─── Primitives ──────────────────────────────────────────────────────────────
 
 /** Bare text input element. */
-export { default as Input } from '$components/primitives/input/input.svelte';
+export { default as Input } from '$shared/components/primitives/input/input.svelte';
 
 /** Form label element. */
-export { default as Label } from '$components/primitives/label/label.svelte';
+export { default as Label } from '$shared/components/primitives/label/label.svelte';
 
 /** Bare checkbox input. */
-export { default as Checkbox } from '$components/primitives/checkbox/checkbox.svelte';
+export { default as Checkbox } from '$shared/components/primitives/checkbox/checkbox.svelte';
 
 /** Bare radio input. */
-export { default as Radio } from '$components/primitives/radio/radio.svelte';
+export { default as Radio } from '$shared/components/primitives/radio/radio.svelte';
 
 /** Bare select (dropdown) element. */
-export { default as Select } from '$components/primitives/select/select.svelte';
+export { default as Select } from '$shared/components/primitives/select/select.svelte';
 
 /** Inline dismissable alert banner (error, warning, info). */
-export { default as Alert } from '$components/primitives/alert/alert.svelte';
+export { default as Alert } from '$shared/components/primitives/alert/alert.svelte';
 
 /** Themed submit / action button. */
-export { default as Button } from '$components/primitives/button/button.svelte';
+export { default as Button } from '$shared/components/primitives/button/button.svelte';
 
 /** Form wrapper that wires up submit handling and ARIA semantics. */
-export { default as Form } from '$components/primitives/form/form.svelte';
+export { default as Form } from '$shared/components/primitives/form/form.svelte';
 
 /** Validation / helper message displayed below an input. */
-export { default as InputMessage } from '$components/primitives/message/input-message.svelte';
+export { default as InputMessage } from '$shared/components/primitives/message/input-message.svelte';
 
 /** Animated loading spinner. */
-export { default as Spinner } from '$components/primitives/spinner/spinner.svelte';
+export { default as Spinner } from '$shared/components/primitives/spinner/spinner.svelte';
 
 /** Anchor / navigation link element. */
-export { default as Link } from '$components/primitives/link/link.svelte';
+export { default as Link } from '$shared/components/primitives/link/link.svelte';
 
 /** Inline text / paragraph element. */
-export { default as Text } from '$components/primitives/text/text.svelte';
+export { default as Text } from '$shared/components/primitives/text/text.svelte';
 
 /** CSS grid layout wrapper. */
-export { default as Grid } from '$components/primitives/grid/grid.svelte';
+export { default as Grid } from '$shared/components/primitives/grid/grid.svelte';
 
 /** Horizontally and vertically centred container. */
-export { default as Centered } from '$components/primitives/box/centered.svelte';
+export { default as Centered } from '$shared/components/primitives/box/centered.svelte';
 
 // ─── Utilities & helpers ─────────────────────────────────────────────────────
 
@@ -91,7 +91,7 @@ export { default as Centered } from '$components/primitives/box/centered.svelte'
  *
  * Usage: <T key="loginTitle">Sign In</T>
  */
-export { default as T } from '$components/_utilities/locale-strings.svelte';
+export { default as T } from '$shared/components/_utilities/locale-strings.svelte';
 
 /**
  * Callback mapper — renders the correct callback component for each callback
@@ -102,25 +102,25 @@ export { default as CallbackMapper } from '$journey/_utilities/callback-mapper.s
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
-export { default as AccountIcon } from '$components/icons/account-icon.svelte';
-export { default as ActionIcon } from '$components/icons/action-icon.svelte';
-export { default as AlertIcon } from '$components/icons/alert-icon.svelte';
-export { default as ClipboardIcon } from '$components/icons/clipboard-icon.svelte';
-export { default as EmailIcon } from '$components/icons/email-icon.svelte';
-export { default as EyeIcon } from '$components/icons/eye-icon.svelte';
-export { default as FingerprintIcon } from '$components/icons/fingerprint-icon.svelte';
-export { default as HomeIcon } from '$components/icons/home-icon.svelte';
-export { default as InfoIcon } from '$components/icons/info-icon.svelte';
-export { default as KeyIcon } from '$components/icons/key-icon.svelte';
-export { default as LeftArrowIcon } from '$components/icons/left-arrow-icon.svelte';
-export { default as LockIcon } from '$components/icons/lock-icon.svelte';
-export { default as MobileIcon } from '$components/icons/mobile-icon.svelte';
-export { default as NewUserIcon } from '$components/icons/new-user-icon.svelte';
-export { default as ShieldCheckIcon } from '$components/icons/shield-check-icon.svelte';
-export { default as ShieldIcon } from '$components/icons/shield-icon.svelte';
-export { default as VerifiedIcon } from '$components/icons/verified-icon.svelte';
-export { default as WarningIcon } from '$components/icons/warning-icon.svelte';
-export { default as XIcon } from '$components/icons/x-icon.svelte';
+export { default as AccountIcon } from '$shared/components/icons/account-icon.svelte';
+export { default as ActionIcon } from '$shared/components/icons/action-icon.svelte';
+export { default as AlertIcon } from '$shared/components/icons/alert-icon.svelte';
+export { default as ClipboardIcon } from '$shared/components/icons/clipboard-icon.svelte';
+export { default as EmailIcon } from '$shared/components/icons/email-icon.svelte';
+export { default as EyeIcon } from '$shared/components/icons/eye-icon.svelte';
+export { default as FingerprintIcon } from '$shared/components/icons/fingerprint-icon.svelte';
+export { default as HomeIcon } from '$shared/components/icons/home-icon.svelte';
+export { default as InfoIcon } from '$shared/components/icons/info-icon.svelte';
+export { default as KeyIcon } from '$shared/components/icons/key-icon.svelte';
+export { default as LeftArrowIcon } from '$shared/components/icons/left-arrow-icon.svelte';
+export { default as LockIcon } from '$shared/components/icons/lock-icon.svelte';
+export { default as MobileIcon } from '$shared/components/icons/mobile-icon.svelte';
+export { default as NewUserIcon } from '$shared/components/icons/new-user-icon.svelte';
+export { default as ShieldCheckIcon } from '$shared/components/icons/shield-check-icon.svelte';
+export { default as ShieldIcon } from '$shared/components/icons/shield-icon.svelte';
+export { default as VerifiedIcon } from '$shared/components/icons/verified-icon.svelte';
+export { default as WarningIcon } from '$shared/components/icons/warning-icon.svelte';
+export { default as XIcon } from '$shared/components/icons/x-icon.svelte';
 
 // ─── Runtime utilities ───────────────────────────────────────────────────────
 
@@ -130,19 +130,19 @@ export { default as XIcon } from '$components/icons/x-icon.svelte';
  *
  * Usage: interpolate('loginTitle', null, 'Sign In')
  */
-export { interpolate } from '$core/_utilities/i18n.utilities';
+export { interpolate } from '$shared/i18n.utilities';
 
 /**
  * Converts a human-readable label string (e.g. "Enter your name") into an
  * i18n key suitable for `interpolate` (e.g. "enterYourName").
  */
-export { textToKey } from '$core/_utilities/i18n.utilities';
+export { textToKey } from '$shared/i18n.utilities';
 
 /**
  * Converts an arbitrary string to a normalized camelCase key.
  * Useful for building input `name` / `id` attributes from AM-supplied labels.
  */
-export { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
+export { convertStringToKey } from '$shared/i18n.utilities';
 
 /**
  * Scans anchor elements rendered inside a stage and wires their `href` clicks
@@ -169,7 +169,7 @@ export type {
 } from '$journey/journey.interfaces';
 
 /** A value that may be undefined — equivalent to `T | undefined`. */
-export type { Maybe } from '$core/interfaces';
+export type { Maybe } from '$shared/interfaces';
 
 /**
  * The resolved widget style object — type of the value emitted by `styleStore`.
@@ -224,3 +224,10 @@ export { initialize as initializeLinks } from '$core/links.store';
 
 /** Initialise the widget style store. Call inside a story before rendering a stage. */
 export { initialize as initializeStyles } from '$core/style.store';
+
+/**
+ * Initialise the locale store with the browser locale and any custom string
+ * overrides. The editor sandbox boot calls this before every render so `T`
+ * renders catalog strings.
+ */
+export { initialize as initializeLocale } from '$shared/locale.store';
