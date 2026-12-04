@@ -107,8 +107,8 @@ export default defineConfig({
   },
   server: {
     fs: {
-      // Allow serving files from the core directory during dev
-      allow: ['../../lib/core'],
+      // Allow serving files from the core and shared directories during dev
+      allow: ['../../lib/core', '../../lib/shared'],
     },
   },
   build: {

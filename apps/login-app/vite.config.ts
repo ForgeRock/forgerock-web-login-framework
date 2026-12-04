@@ -77,8 +77,13 @@ export default defineConfig(
         // credentials: true
       },
       fs: {
-        // Allow serving files from the core, widget, and experimental custom-component directories.
-        allow: ['../../lib/core', '../../packages/login-widget', '../../experimental'],
+        // Allow serving files from the core, shared, widget, and experimental custom-component directories.
+        allow: [
+          '../../lib/core',
+          '../../lib/shared',
+          '../../packages/login-widget',
+          '../../experimental',
+        ],
       },
       hmr: {
         // Use if tunneling through Ngrok

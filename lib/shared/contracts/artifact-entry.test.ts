@@ -81,4 +81,13 @@ describe('artifact entry surface', () => {
       expect(entry[name as keyof typeof entry], `entry export '${name}'`).toBeDefined();
     }
   });
+
+  it('does not re-export the placeholder handle from the bare entry', () => {
+    // The hosted-build rewrite rewrites imports of the placeholders subpath
+    // only; a handle on the bare entry would be a sanctioned-looking import
+    // surface the rewrite never sees, so the handle is importable from the
+    // subpath alone.
+    expect('CallbackMapper' in entry).toBe(false);
+    expect('placeholderContract' in entry).toBe(false);
+  });
 });

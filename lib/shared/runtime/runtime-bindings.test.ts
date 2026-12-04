@@ -55,6 +55,11 @@ function renderBinding(callback: PlaceholderCallback): string {
   return body;
 }
 
+const binding = runtimeBindingFor('CallbackMapper');
+if (binding === undefined) {
+  throw new Error('no runtime binding for CallbackMapper');
+}
+
 describe('runtimeBindingFor', () => {
   it('resolves a binding for every name in the closed placeholder set', () => {
     const unresolved = PLACEHOLDER_NAMES.filter((name) => runtimeBindingFor(name) === undefined);
@@ -116,5 +121,35 @@ describe('runtimeBindingFor', () => {
     const input = body.match(/<input\b[^>]*>/)?.[0];
     expect(input).toBeDefined();
     expect(input).toMatch(/value="jdoe@example\.com"/);
+  });
+
+  it('rehydrates when the callback prop changes to a different callback', () => {
+    // Render twice with two different payloads through the same component
+    // reference: a stage loop reuses mapper instances across steps, so the
+    // hydration must follow the prop, not the first render.
+    const first = render(binding.component as Component, {
+      props: { callback: nameCallback('User Name') },
+    });
+    const second = render(binding.component as Component, {
+      props: { callback: passwordCallback('Password') },
+    });
+
+    expect(first.body).toContain('User Name');
+    expect(first.body).toMatch(/type="text"/);
+    expect(second.body).toContain('Password');
+    expect(second.body).toMatch(/type="password"/);
+  });
+
+  it('renders the fallback sentence for a malformed payload instead of crashing', () => {
+    // A NameCallback payload missing the input array the runtime wrapper
+    // expects: hydration must degrade to the unknown-callback fallback, the
+    // same way the preview stub does, never throw.
+    const body = renderBinding(
+      frozenCallback('NameCallback', {
+        output: [{ name: 'prompt', value: 'User Name' }],
+      }),
+    );
+
+    expect(body).toContain('Unknown callback encountered: NameCallback');
   });
 });

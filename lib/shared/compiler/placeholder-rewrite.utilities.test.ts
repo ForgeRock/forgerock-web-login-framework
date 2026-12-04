@@ -284,6 +284,62 @@ describe('placeholder rewrite pass', () => {
     expect(result.errors[0]?.kind).toBe('unrewritable-import');
   });
 
+  it('rejects same-line consecutive import statements (semicolon-separated)', () => {
+    const rewriter = makeRewriter();
+    const source = [
+      `import { Button } from '@forgerock/shared-artifact'; import { CallbackMapper } from '${ARTIFACT_SPEC}';`,
+    ].join('\n');
+
+    const result = rewriter.rewrite(source);
+
+    expect(result.kind).toBe('rejected');
+    if (result.kind !== 'rejected') {
+      return;
+    }
+    expect(result.errors[0]?.kind).toBe('unsupported-import-form');
+    expect(result.errors[0]?.message).toContain('shares its line');
+  });
+
+  it('rejects an export-from re-export of a placeholder', () => {
+    const rewriter = makeRewriter();
+    const source = `export { CallbackMapper } from '${ARTIFACT_SPEC}';`;
+
+    const result = rewriter.rewrite(source);
+
+    expect(result.kind).toBe('rejected');
+    if (result.kind !== 'rejected') {
+      return;
+    }
+    expect(result.errors[0]?.kind).toBe('unsupported-import-form');
+    expect(result.errors[0]?.message).toContain('Re-exporting placeholders is not supported');
+  });
+
+  it('rejects an export-from statement the pass cannot cleanly match (inline comment)', () => {
+    const rewriter = makeRewriter();
+    const source = `export { /* note */ CallbackMapper } from '${ARTIFACT_SPEC}';`;
+
+    const result = rewriter.rewrite(source);
+
+    expect(result.kind).toBe('rejected');
+    if (result.kind !== 'rejected') {
+      return;
+    }
+    expect(result.errors[0]?.kind).toBe('unrewritable-import');
+  });
+
+  it('leaves export-from statements of other modules untouched', () => {
+    const rewriter = makeRewriter();
+    const source = `export { Button } from '@forgerock/shared-artifact';`;
+
+    const result = rewriter.rewrite(source);
+
+    expect(result.kind).toBe('rewritten');
+    if (result.kind !== 'rewritten') {
+      return;
+    }
+    expect(result.code).toBe(source);
+  });
+
   it('rejects a factory built with an empty placeholders specifier', () => {
     expect(() =>
       createPlaceholderRewriter({

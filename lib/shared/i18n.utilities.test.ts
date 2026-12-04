@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { initialize } from '$shared/locale.store';
-import { getLocale, interpolate, textToKey } from './i18n.utilities';
+import { convertStringToKey, getLocale, interpolate, textToKey } from './i18n.utilities';
 
 describe('Test getLocale utility function', () => {
   it('should convert es-US locale to appropriate directory', () => {
@@ -196,5 +196,37 @@ describe('Test text-to-key function', () => {
     const key = textToKey('alpha_beta_charlie');
     const expected = 'alpha_beta_charlie';
     expect(key).toBe(expected);
+  });
+});
+
+describe('convertStringToKey', () => {
+  it('strips non-alphanumeric characters from the string', () => {
+    expect(convertStringToKey('Hello, World!')).toBe('helloWorld');
+  });
+
+  it('preserves numbers but strips other non-alphanumeric characters', () => {
+    expect(convertStringToKey('Test String: 123')).toBe('testString123');
+  });
+
+  it('capitalizes lowercase characters for camelCase', () => {
+    expect(convertStringToKey('Test string: 123')).toBe('testString123');
+  });
+
+  it('returns the constraint-violation key for password failures', () => {
+    expect(convertStringToKey('Constraint Violation: password too short')).toBe(
+      'constraintViolationForPassword',
+    );
+  });
+
+  it('returns the constraint-violation key for other failures', () => {
+    expect(convertStringToKey('Constraint Violation: bad value')).toBe(
+      'constraintViolationForValue',
+    );
+  });
+
+  it('does not crash on empty, null, or undefined input', () => {
+    expect(convertStringToKey('')).toBe('');
+    expect(convertStringToKey(null)).toBe('');
+    expect(convertStringToKey()).toBe('');
   });
 });

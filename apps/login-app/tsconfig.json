@@ -69,5 +69,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "exclude": ["../../lib/core/locales/**", "src/routes/e2e/**"]
+  "exclude": ["../../lib/shared/locales/**", "src/routes/e2e/**"]
 }

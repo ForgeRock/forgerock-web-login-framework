@@ -42,12 +42,12 @@ const ARTIFACT_ROOT = SHARED_ROOT;
 const RUNTIME_LANE = resolve(SHARED_ROOT, 'runtime');
 const COMPILER_LANE = resolve(SHARED_ROOT, 'compiler');
 
-/** Alias map mirrored from core/tsconfig.json paths. */
+/** Alias map mirrored from the consumer configs' paths. */
 const ALIAS_MAP: Record<string, string> = {
   $core: CORE_ROOT,
   $components: resolve(CORE_ROOT, 'components'),
   $journey: resolve(CORE_ROOT, 'journey'),
-  $locales: resolve(CORE_ROOT, 'locales'),
+  $locales: resolve(SHARED_ROOT, 'locales'),
   $shared: SHARED_ROOT,
 };
 
@@ -65,11 +65,12 @@ const ARTIFACT_CORE_FILE_ALLOWLIST: string[] = [];
 const ARTIFACT_NPM_ALLOWLIST = ['svelte', 'svelte/store', 'svelte/elements', 'xss', 'zod'];
 
 /**
- * npm specifiers allowed inside the runtime lane: journey-client TYPES only —
- * the mapper adapter reads the wire callback shapes without adding a runtime
- * dependency on the journey client.
+ * npm specifiers allowed inside the runtime lane. The type imports come from
+ * the journey client's types subpath (wire callback shapes only); the value
+ * import of the callback factory comes from the journey client's main entry,
+ * a runtime dependency of the binding itself.
  */
-const RUNTIME_NPM_ALLOWLIST = ['@forgerock/journey-client/types'];
+const RUNTIME_NPM_ALLOWLIST = ['@forgerock/journey-client', '@forgerock/journey-client/types'];
 
 function stripComments(text: string): string {
   return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

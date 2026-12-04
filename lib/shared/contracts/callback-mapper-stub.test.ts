@@ -17,23 +17,6 @@ function frozenCallback(type: string, payload: Record<string, unknown>): Placeho
   return Object.freeze({ type, payload: Object.freeze(payload) });
 }
 
-function nameCallback(prompt: string, value = ''): PlaceholderCallback {
-  return frozenCallback('NameCallback', {
-    input: [{ name: 'IDToken1', value }],
-    output: [{ name: 'prompt', value: prompt }],
-  });
-}
-
-function textOutputCallback(message: string, messageType: string): PlaceholderCallback {
-  return frozenCallback('TextOutputCallback', {
-    input: [],
-    output: [
-      { name: 'message', value: message },
-      { name: 'messageType', value: messageType },
-    ],
-  });
-}
-
 function renderStub(callback: PlaceholderCallback) {
   return render(CallbackMapperStub, {
     props: { callback, submit: async () => {} },
@@ -41,65 +24,57 @@ function renderStub(callback: PlaceholderCallback) {
 }
 
 describe('CallbackMapperStub', () => {
-  it('renders a text input for a name callback payload', () => {
-    const { body } = renderStub(nameCallback('User Name'));
-
-    const input = body.match(/<input\b[^>]*>/)?.[0];
-    expect(input).toBeDefined();
-    expect(input).toMatch(/type="text"/);
-    expect(input).toMatch(/value=""/);
-    expect(body).toContain('User Name');
-  });
-
-  it('renders a password input for a password callback payload', () => {
+  it('renders the static placeholder content for any callback', () => {
     const { body } = renderStub(
-      frozenCallback('PasswordCallback', {
-        input: [{ name: 'IDToken2', value: '' }],
-        output: [{ name: 'prompt', value: 'Password' }],
+      frozenCallback('NameCallback', {
+        input: [{ name: 'IDToken1', value: 'jdoe@example.com' }],
+        output: [{ name: 'prompt', value: 'User Name' }],
       }),
     );
 
-    const input = body.match(/<input\b[^>]*>/)?.[0];
-    expect(input).toBeDefined();
-    expect(input).toMatch(/type="password"/);
-    expect(body).toContain('Password');
+    expect(body).toContain('Callback placeholder');
+    expect(body).toContain('NameCallback');
   });
 
-  it('renders a message view for a text output payload', () => {
-    const { body } = renderStub(textOutputCallback('Welcome to the journey', '0'));
+  it('renders the same generic content regardless of the payload', () => {
+    const name = renderStub(
+      frozenCallback('NameCallback', {
+        input: [{ name: 'IDToken1', value: 'jdoe@example.com' }],
+        output: [{ name: 'prompt', value: 'User Name' }],
+      }),
+    ).body;
+    const unknown = renderStub(frozenCallback('RecaptchaCallback', { input: [], output: [] })).body;
+    const malformed = renderStub(frozenCallback('TextOutputCallback', {})).body;
 
-    expect(body).toContain('Welcome to the journey');
+    const generic = (body: string) =>
+      body
+        .replace(/NameCallback|RecaptchaCallback|TextOutputCallback/g, 'TYPE')
+        .replace(/<[^>]*>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    expect(generic(name)).toBe(generic(unknown));
+    expect(generic(name)).toBe(generic(malformed));
   });
 
-  it('renders the unknown-callback fallback for types outside the stub subset', () => {
-    const { body } = renderStub(frozenCallback('RecaptchaCallback', { input: [], output: [] }));
-
-    expect(body).toContain('Unknown callback encountered: RecaptchaCallback');
+  it('never throws for any payload shape', () => {
+    expect(() => renderStub(frozenCallback('TextOutputCallback', {}))).not.toThrow();
+    expect(() => renderStub(frozenCallback('NameCallback', { input: 'garbage' }))).not.toThrow();
   });
 
-  it('renders the fallback for a malformed payload without throwing', () => {
-    const { body } = renderStub(frozenCallback('TextOutputCallback', {}));
-
-    expect(body).toContain('Unknown callback encountered: TextOutputCallback');
-  });
-
-  it('renders no submit control: submission belongs to the stage, as in the runtime', () => {
-    const { body } = renderStub(nameCallback('User Name'));
+  it('renders no submit control: submission belongs to the stage', () => {
+    const { body } = renderStub(frozenCallback('NameCallback', { input: [], output: [] }));
 
     expect(body).not.toMatch(/<button/);
   });
 
-  it('maps one callback per invocation: two invocations render two inputs', () => {
-    const first = renderStub(nameCallback('User Name')).body;
-    const second = renderStub(nameCallback('Email', 'jdoe@example.com')).body;
+  it('renders no input control: the placeholder collects no values', () => {
+    const { body } = renderStub(frozenCallback('NameCallback', { input: [], output: [] }));
 
-    expect((first.match(/<input\b/g) ?? []).length).toBe(1);
-    expect((second.match(/<input\b/g) ?? []).length).toBe(1);
-    expect(second).toContain('jdoe@example.com');
+    expect(body).not.toMatch(/<input/);
   });
 
-  it('never renders journey-internal markup: no runtime data attributes', () => {
-    const { body } = renderStub(nameCallback('User Name'));
+  it('renders no journey-internal markup: no runtime data attributes', () => {
+    const { body } = renderStub(frozenCallback('NameCallback', { input: [], output: [] }));
 
     expect(body).not.toMatch(/data-journey/);
   });

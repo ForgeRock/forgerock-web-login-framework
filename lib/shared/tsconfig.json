@@ -19,8 +19,8 @@
       "$components/*": ["../core/components/*"],
       "$journey": ["../core/journey"],
       "$journey/*": ["../core/journey/*"],
-      "$locales": ["../core/locales"],
-      "$locales/*": ["../core/locales/*"],
+      "$locales": ["./locales"],
+      "$locales/*": ["./locales/*"],
       "$shared": ["."],
       "$shared/*": ["./*"]
     }

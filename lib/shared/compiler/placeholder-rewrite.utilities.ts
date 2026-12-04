@@ -74,6 +74,7 @@ export interface PlaceholderRewriter {
 
 const NAME_ENTRY_RE = /^\s*(type\s+)?([A-Za-z_$][\w$]*)(\s+as\s+([A-Za-z_$][\w$]*))?\s*$/;
 const IMPORT_RE = /(?:^|\n)\s*import\s+(?!type\b)([\s\S]*?)\s*from\s*['"]([^'"]+)['"]/g;
+const EXPORT_FROM_RE = /(?:^|\n)\s*export\s*\{[^}]*\}\s*from\s*['"]([^'"]+)['"]/g;
 
 /** Strip block and line comments so documented examples do not trip the scan. */
 function stripComments(source: string): string {
@@ -125,6 +126,45 @@ export function createPlaceholderRewriter(config: PlaceholderRewriterConfig): Pl
       /** Import statement → rewritten statement, validated first. */
       const replacements = new Map<string, string>();
       const boundNames = new Set<string>();
+
+      // The pass scans statement-per-line: an import of the placeholders
+      // module that shares its line with another statement (same-line
+      // consecutive imports, minified source) would be invisible to the
+      // line-anchored rewrite and survive into the published bundle as an
+      // artifact import. Reject it instead.
+      const sameLineStatements = cleaned
+        .split('\n')
+        .filter((line) => line.includes(placeholdersSpecifier))
+        .filter((line) => /;\s*(import|export)\b/.test(line))
+        .map((line) => line.trim());
+      for (const line of sameLineStatements) {
+        errors.push({
+          kind: 'unsupported-import-form',
+          message: `The statement '${line}' shares its line with another statement. Placeholders must be imported one statement per line: the hosted build rewrites whole import statements only.`,
+        });
+      }
+
+      // The rewrite handles import statements only; a re-export from the
+      // placeholders module is a sanctioned-looking surface the runtime
+      // substitution cannot express, so it is rejected rather than silently
+      // left pointing at the preview stub.
+      for (const match of cleaned.matchAll(EXPORT_FROM_RE)) {
+        if (match[1] !== placeholdersSpecifier) {
+          continue;
+        }
+        const statement = match[0].trim();
+        if (!source.includes(statement)) {
+          errors.push({
+            kind: 'unrewritable-import',
+            message: `The re-export statement '${statement}' cannot be processed safely (unexpected internal spelling, e.g. an inline comment). Import the placeholder and re-export it from your own module instead.`,
+          });
+          continue;
+        }
+        errors.push({
+          kind: 'unsupported-import-form',
+          message: `Re-exporting placeholders is not supported: '${statement}'. Import the placeholder instead; the hosted build rewrites import statements only.`,
+        });
+      }
 
       for (const match of cleaned.matchAll(IMPORT_RE)) {
         const statement = match[0].trim();

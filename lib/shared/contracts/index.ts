@@ -33,16 +33,13 @@ export type {
 } from './prop-contracts';
 
 // ─── Closed placeholder set ──────────────────────────────────────────────────
+// The placeholder handles themselves are importable only from the
+// placeholders subpath: the hosted-build rewrite pass rewrites imports of
+// that specifier, so a handle re-exported from the bare entry would be a
+// sanctioned-looking surface the rewrite never sees.
 
-export {
-  CallbackMapper,
-  PLACEHOLDER_NAMES,
-  compiledPlaceholderContract,
-  isPlaceholderName,
-  placeholderContract,
-} from './placeholders';
+export { PLACEHOLDER_NAMES, compiledPlaceholderContract, isPlaceholderName } from './placeholders';
 export type {
-  CallbackMapperContract,
   CallbackMapperProps,
   CompiledPlaceholderContract,
   PlaceholderCallback,
@@ -58,12 +55,6 @@ export type {
 
 export { previewStubFor } from './preview-stubs';
 export type { PreviewStub } from './preview-stubs';
-export type {
-  CallbackPayloadView,
-  MessageView,
-  TextInputView,
-  UnknownView,
-} from './callback-payload.utilities';
 
 // ─── Direction-clean primitives ──────────────────────────────────────────────
 /**

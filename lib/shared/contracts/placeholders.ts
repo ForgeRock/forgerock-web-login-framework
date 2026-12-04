@@ -42,15 +42,6 @@ export type CallbackMapperProps = CallbackContext<PlaceholderCallback> & {
 };
 
 /**
- * Accepted-children contract for `CallbackMapper`: a component using the
- * placeholder renders one mapped callback per step callback. The stub honors
- * the same contract for preview equivalence.
- */
-export interface CallbackMapperContract {
-  readonly props: CallbackMapperProps;
-}
-
-/**
  * The compiled form of one placeholder's prop contract: the prop names the
  * component must declare and the optional ones it may declare. The compiler
  * derives its prop-contract validation from this, so the contract the editor
@@ -63,27 +54,20 @@ export interface CompiledPlaceholderContract {
   readonly optionalProps: readonly string[];
 }
 
-const CALLBACK_MAPPER_REQUIRED_PROPS = ['callback', 'submit'] as const;
-const CALLBACK_MAPPER_OPTIONAL_PROPS = ['callbackMetadata'] as const;
-
 /**
- * Contract lookup for a declared placeholder, undefined when unknown. The
- * compiled shape is what the compiler validates against; the prop types above
- * stay the author-facing documentation of the same contract.
+ * The prop lists are pinned to `CallbackMapperProps` by type assertion: a
+ * required prop added to the type without joining this list is a compile
+ * error, so the compiled contract cannot drift from the author-facing
+ * prop types it validates against.
  */
-export function placeholderContract(name: string): CallbackMapperContract | undefined {
-  if (!isPlaceholderName(name)) {
-    return undefined;
-  }
-  // A single placeholder today; the switch keeps the shape extensible without
-  // becoming a generic record that would allow untyped additions.
-  switch (name) {
-    case 'CallbackMapper':
-      return { props: {} as CallbackMapperProps };
-    default:
-      return undefined;
-  }
-}
+const CALLBACK_MAPPER_REQUIRED_PROPS = ['callback', 'submit'] as const satisfies readonly Exclude<
+  keyof CallbackMapperProps,
+  'callbackMetadata'
+>[];
+const CALLBACK_MAPPER_OPTIONAL_PROPS = ['callbackMetadata'] as const satisfies readonly (keyof Pick<
+  CallbackMapperProps,
+  'callbackMetadata'
+>)[];
 
 /**
  * Compiled prop contract for a declared placeholder, undefined when unknown.
