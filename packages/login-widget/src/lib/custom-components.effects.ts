@@ -19,24 +19,26 @@ type CustomComponentsConfig = z.infer<typeof customComponentsConfigSchema>;
 const MANIFEST_TIMEOUT_MS = 2000;
 
 /**
- * @function configureWidgetCustomBundle - Derives the bundle URL and hands it to the core loader
+ * @function configureWidgetCustomBundle - Derives the bundle URL and loads the bundle
  * @param {object} customComponents - The validated `customComponents` option
  * @example configureWidgetCustomBundle({ manifest: 'https://app.example.com/api/components/manifest' })
  *
  * Widget-side URL derivation: the widget runs in the host's browser with no
  * filesystem, so a `manifest` option is fetched here (the URL is typically the
  * login app's public manifest endpoint); a direct `url` is handed over as-is.
+ * Resolves only after the bundle import settles, so a host that awaits
+ * `configure()` can read the module-level `customBundle` synchronously.
  */
 export async function configureWidgetCustomBundle(
   customComponents: CustomComponentsConfig,
 ): Promise<void> {
   if (customComponents.url) {
-    loadCustomBundle(customComponents.url);
+    await loadCustomBundle(customComponents.url);
     return;
   }
   // The schema guarantees exactly one of url/manifest is set.
   const bundleUrl = await resolveBundleUrlFromManifest(customComponents.manifest ?? '');
-  loadCustomBundle(bundleUrl);
+  await loadCustomBundle(bundleUrl);
 }
 
 /**

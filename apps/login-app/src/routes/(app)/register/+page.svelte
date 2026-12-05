@@ -13,6 +13,7 @@
   import { goto } from '$app/navigation';
   import Box from '$components/primitives/box/centered.svelte';
   import { initialize as initializeContent } from '$core/locale.store';
+  import { loadCustomBundle } from '$journey/_utilities/registry/load-custom-bundle.effects';
   import { initialize as initializeJourney } from '$journey/journey.store';
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';
@@ -33,9 +34,11 @@
    */
   initializeContent(data.content);
 
-  // The bundle configure lives in the (app) layout; the renderer holds the
-  // first step until it settles, so starting here is safe.
-  onMount(() => {
+  // Load the bundle before the journey starts, so the step renders read a
+  // settled module-level customBundle. Null = nothing published, core
+  // components everywhere.
+  onMount(async () => {
+    await loadCustomBundle(data.customComponentsBundleUrl ?? null);
     journeyStore.start({ journey: 'Registration' });
   });
 

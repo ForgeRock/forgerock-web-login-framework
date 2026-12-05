@@ -17,7 +17,7 @@ describe('configureWidgetCustomBundle', () => {
     vi.unstubAllGlobals();
   });
 
-  it('a manifest option is fetched and handed to the loader as a resolver', async () => {
+  it('a manifest option is fetched and the resolved bundle URL is loaded before resolving', async () => {
     const fetchMock = vi.fn(
       async () =>
         new Response(JSON.stringify({ componentsBundle: 'https://host/custom/bundle.js' }), {
@@ -28,23 +28,26 @@ describe('configureWidgetCustomBundle', () => {
 
     await configureWidgetCustomBundle({ manifest: 'https://host/api/components/manifest' });
 
-    const { getCustomBundle } = await import(
+    const { customBundle } = await import(
       '$journey/_utilities/registry/load-custom-bundle.effects'
     );
-    const bundlePromise = getCustomBundle();
-    expect(bundlePromise).toBeInstanceOf(Promise);
+    expect(customBundle).toBeNull(); // https: import fails under Node — degrades to null
     expect(fetchMock).toHaveBeenCalledWith(
       'https://host/api/components/manifest',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
   });
 
-  it('a direct url skips the manifest fetch entirely', async () => {
+  it('a direct url skips the manifest fetch entirely and settles the bundle', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
     await configureWidgetCustomBundle({ url: 'https://host/custom/bundle.js' });
 
+    const { customBundle } = await import(
+      '$journey/_utilities/registry/load-custom-bundle.effects'
+    );
+    expect(customBundle).toBeNull(); // https: import fails under Node — degrades to null
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

@@ -16,7 +16,7 @@
   import Spinner from '$components/primitives/spinner/spinner.svelte';
   import { setupPasskeyAutofill } from '$core/journey/stages/_effects/webauthn.effects';
   import { mapStepToStage } from '$journey/_utilities/map-stage.utilities';
-  import { getCustomBundle } from '$journey/_utilities/registry/load-custom-bundle.effects';
+  import { customBundle } from '$journey/_utilities/registry/load-custom-bundle.effects';
   import { stack } from '$journey/journey.store';
 
   import type { SvelteComponent } from 'svelte';
@@ -42,12 +42,6 @@
   }
 
   let alertNeedsFocus = false;
-
-  // The bundle promise is configured once by the host (app page or widget
-  // configure); this component only awaits it. A null bundle renders core
-  // stages — the module cache makes repeat resolutions cheap, and a failed
-  // load resolves null instead of throwing, so there is no error path here.
-  const customBundle = getCustomBundle();
 
   const passkeyAutofill = journeyStore ? setupPasskeyAutofill(journeyStore) : null;
 
@@ -79,44 +73,32 @@
     <div class="tw_text-center tw_w-full tw_py-4">
       <Spinner colorClass="tw_text-primary-light" layoutClasses="tw_h-28 tw_w-28" />
     </div>
-  {:else}
-    {#await customBundle}
-      <!--
-        A Custom Component bundle is still importing: hold the first step render
-        until it settles, so the form mounts once, on its final component.
-      -->
-      <div class="tw_text-center tw_w-full tw_py-4">
-        <Spinner colorClass="tw_text-primary-light" layoutClasses="tw_h-28 tw_w-28" />
-      </div>
-    {:then bundle}
-      {#if $journeyStore.step?.type === 'Step'}
-        <svelte:component
-          this={mapStepToStage(
-            $journeyStore.step,
-            externalStages,
-            bundle?.stages ?? {},
-          ) as typeof SvelteComponent}
-          bind:formEl
-          {componentStyle}
-          form={{
-            icon: displayIcon,
-            message: $journeyStore.error?.message || '',
-            status: $journeyStore.error?.code ? 'error' : 'ok',
-            submit: submitForm,
-          }}
-          journey={{
-            loading: $journeyStore.loading,
-            pop: journeyStore.pop,
-            push: journeyStore.push,
-            stack,
-            redirect: journeyStore.redirect,
-            restart: journeyStore.restart,
-          }}
-          metadata={$journeyStore.metadata}
-          step={$journeyStore.step}
-        />
-      {/if}
-    {/await}
+  {:else if $journeyStore.step?.type === 'Step'}
+    <svelte:component
+      this={mapStepToStage(
+        $journeyStore.step,
+        externalStages,
+        customBundle?.stages ?? {},
+      ) as typeof SvelteComponent}
+      bind:formEl
+      {componentStyle}
+      form={{
+        icon: displayIcon,
+        message: $journeyStore.error?.message || '',
+        status: $journeyStore.error?.code ? 'error' : 'ok',
+        submit: submitForm,
+      }}
+      journey={{
+        loading: $journeyStore.loading,
+        pop: journeyStore.pop,
+        push: journeyStore.push,
+        stack,
+        redirect: journeyStore.redirect,
+        restart: journeyStore.restart,
+      }}
+      metadata={$journeyStore.metadata}
+      step={$journeyStore.step}
+    />
   {/if}
 {:else if $journeyStore && $journeyStore.successful}
   <div class="tw_text-center tw_w-full tw_py-4">

@@ -23,7 +23,7 @@
   import Header from '$custom/header/header.svelte';
   import { deriveJourneyName } from '$journey/_utilities/journey-name.utilities';
   import {
-    getCustomBundle,
+    customBundle,
     loadCustomBundle,
   } from '$journey/_utilities/registry/load-custom-bundle.effects';
   import {
@@ -50,9 +50,9 @@
     customComponentsBundleUrl?: string | null;
   };
 
-  // The server resolved the bundle URL; load it for all consumers. Null =
-  // nothing published, core components everywhere.
-  loadCustomBundle(data.customComponentsBundleUrl ?? null);
+  // The server resolved the bundle URL; the client loads it in onMount below,
+  // before the journey starts, so bundle-dependent renders read a settled
+  // value. Null = nothing published, core components everywhere.
 
   // The header/footer wrappers are user-owned files (not in this repo) that the
   // Vite plugin seeds on first build from its templates when absent. They mount
@@ -103,11 +103,6 @@
   let detachLegacyHashListener: (() => void) | null = null;
   let destroyed = false;
 
-  // The bundle import for the wrapper slots: the static wrappers stay mounted
-  // while the promise is pending, then a bundle header/footer replaces them.
-  // A null bundle keeps the static wrappers — no error path.
-  const customBundle = getCustomBundle();
-
   function buildPreservedQuery(): Record<string, string> {
     return buildLoginEntryQuery({
       goto: data.redirectParams?.goto,
@@ -142,6 +137,10 @@
   // `#/service/FRForgotUsername`). Resume takes precedence; hash only
   // drives the start path. No window reads outside onMount/onDestroy.
   onMount(async () => {
+    // Load the bundle before the journey starts: wrappers and steps render
+    // only after runInitialEntry, so they read a settled customBundle.
+    await loadCustomBundle(data.customComponentsBundleUrl ?? null);
+
     if (suspendedIdParam) {
       legacyResumeInProgress = true;
     }
@@ -234,13 +233,11 @@
 <div bind:this={journeyRootEl} class="tw_h-full tw_flex tw_flex-col">
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      {#await customBundle then bundle}
-        {#if bundle?.header}
-          <svelte:component this={bundle.header.component} {journeyName} />
-        {:else}
-          <Header {journeyName} />
-        {/if}
-      {/await}
+      {#if customBundle?.header}
+        <svelte:component this={customBundle.header.component} {journeyName} />
+      {:else}
+        <Header {journeyName} />
+      {/if}
     </div>
   {/if}
 
@@ -271,13 +268,11 @@
 
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      {#await customBundle then bundle}
-        {#if bundle?.footer}
-          <svelte:component this={bundle.footer.component} {journeyName} />
-        {:else}
-          <Footer {journeyName} />
-        {/if}
-      {/await}
+      {#if customBundle?.footer}
+        <svelte:component this={customBundle.footer.component} {journeyName} />
+      {:else}
+        <Footer {journeyName} />
+      {/if}
     </div>
   {/if}
 </div>

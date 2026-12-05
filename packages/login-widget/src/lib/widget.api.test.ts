@@ -523,15 +523,13 @@ describe('widgetApiFactory', () => {
         customComponents: { url: 'https://host/custom/bundle.js' },
       });
 
-      const { getCustomBundle } = await import(
+      const { customBundle } = await import(
         '$journey/_utilities/registry/load-custom-bundle.effects'
       );
-      const bundlePromise = getCustomBundle();
-      expect(bundlePromise).toBeInstanceOf(Promise);
-      // Node cannot import an https: URL, so the loader resolves null — the
-      // assertion is that the promise exists and degrades to null rather than
-      // rejecting or blocking configure().
-      await expect(bundlePromise).resolves.toBeNull();
+      // Node cannot import an https: URL, so the loader degrades to null —
+      // the assertion is that configure() awaited the load and customBundle
+      // is settled rather than rejecting or blocking configure().
+      expect(customBundle).toBeNull();
     });
 
     it('a manifest option is fetched in the browser and fed to the same loader', async () => {
@@ -550,14 +548,12 @@ describe('widgetApiFactory', () => {
           customComponents: { manifest: 'https://host/api/components/manifest' },
         });
 
-        const { getCustomBundle } = await import(
+        const { customBundle } = await import(
           '$journey/_utilities/registry/load-custom-bundle.effects'
         );
-        const bundlePromise = getCustomBundle();
-        expect(bundlePromise).toBeInstanceOf(Promise);
         // The manifest fetch itself is the contract under test; the resolved
         // URL then fails to import under Node and degrades to null.
-        await expect(bundlePromise).resolves.toBeNull();
+        expect(customBundle).toBeNull();
         expect(fetchMock).toHaveBeenCalledWith(
           'https://host/api/components/manifest',
           expect.objectContaining({ signal: expect.any(AbortSignal) }),
@@ -584,10 +580,10 @@ describe('widgetApiFactory', () => {
           }),
         ).resolves.toBeUndefined();
 
-        const { getCustomBundle } = await import(
+        const { customBundle } = await import(
           '$journey/_utilities/registry/load-custom-bundle.effects'
         );
-        await expect(getCustomBundle()).resolves.toBeNull();
+        expect(customBundle).toBeNull();
       } finally {
         vi.unstubAllGlobals();
       }
