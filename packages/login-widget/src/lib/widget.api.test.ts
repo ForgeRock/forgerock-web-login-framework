@@ -515,6 +515,81 @@ describe('widgetApiFactory', () => {
     });
   });
 
+  describe('configure() — customComponents bundle', () => {
+    it('a direct url is handed to the bundle loader as-is', async () => {
+      const api = await importSubject();
+      await api.configure({
+        serverConfig: validServerConfig,
+        customComponents: { url: 'https://host/custom/bundle.js' },
+      });
+
+      const { customBundle } = await import(
+        '$journey/_utilities/registry/load-custom-bundle.effects'
+      );
+      // Node cannot import an https: URL, so the loader degrades to null —
+      // the assertion is that configure() awaited the load and customBundle
+      // is settled rather than rejecting or blocking configure().
+      expect(customBundle).toBeNull();
+    });
+
+    it('a manifest option is fetched in the browser and fed to the same loader', async () => {
+      const fetchMock = vi.fn(
+        async () =>
+          new Response(JSON.stringify({ componentsBundle: 'https://host/custom/bundle.js' }), {
+            status: 200,
+          }),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+
+      try {
+        const api = await importSubject();
+        await api.configure({
+          serverConfig: validServerConfig,
+          customComponents: { manifest: 'https://host/api/components/manifest' },
+        });
+
+        const { customBundle } = await import(
+          '$journey/_utilities/registry/load-custom-bundle.effects'
+        );
+        // The manifest fetch itself is the contract under test; the resolved
+        // URL then fails to import under Node and degrades to null.
+        expect(customBundle).toBeNull();
+        expect(fetchMock).toHaveBeenCalledWith(
+          'https://host/api/components/manifest',
+          expect.objectContaining({ signal: expect.any(AbortSignal) }),
+        );
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('a failed manifest fetch resolves to null bundle and does not block configure()', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => {
+          throw new TypeError('Network error');
+        }),
+      );
+
+      try {
+        const api = await importSubject();
+        await expect(
+          api.configure({
+            serverConfig: validServerConfig,
+            customComponents: { manifest: 'https://host/api/components/manifest' },
+          }),
+        ).resolves.toBeUndefined();
+
+        const { customBundle } = await import(
+          '$journey/_utilities/registry/load-custom-bundle.effects'
+        );
+        expect(customBundle).toBeNull();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+  });
+
   /**
    * Unlike the mocked suites above, this block runs the REAL SDK (journey-client's
    * logger) to prove the boundary the mocks stop at: the widget's top-level

@@ -12,7 +12,11 @@
 
   import type { ThemeObject } from '$core/style.store';
 
-  export let data: { idmTheme?: ThemeObject; backgroundImageUrl?: string };
+  export let data: {
+    bundleImportMap?: Record<string, string> | null;
+    idmTheme?: ThemeObject;
+    backgroundImageUrl?: string;
+  };
 
   $: themeStyle = [
     ...(data.idmTheme ? buildThemeVarsEntries(data.idmTheme) : []),
@@ -22,9 +26,19 @@
   ]
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
+
+  // Svelte renders <script> tag contents in markup as literal text, so the
+  // import map element is emitted as a string through {@html} below.
+  $: bundleImportMapElement = data.bundleImportMap
+    ? `<script type="importmap">${JSON.stringify({ imports: data.bundleImportMap })}<${'/'}script>`
+    : '';
 </script>
 
 <svelte:head>
+  {#if data.bundleImportMap}
+    {@html bundleImportMapElement}
+  {/if}
+
   <!--
     Let's preload the main font-file to ensure we can render quickly
    -->

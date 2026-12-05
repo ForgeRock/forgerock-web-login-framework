@@ -23,6 +23,10 @@
   import Header from '$custom/header/header.svelte';
   import { deriveJourneyName } from '$journey/_utilities/journey-name.utilities';
   import {
+    customBundle,
+    loadCustomBundle,
+  } from '$journey/_utilities/registry/load-custom-bundle.effects';
+  import {
     autoRestartStore,
     fallbackJourneyStore,
     initialize as initializeJourney,
@@ -43,13 +47,20 @@
     fallbackJourney?: string | null;
     redirectParams?: { goto?: string; gotoOnFail?: string; realm?: string };
     content: Record<string, string>;
+    customComponentsBundleUrl?: string | null;
   };
+
+  // The server resolved the bundle URL; the client loads it in onMount below,
+  // before the journey starts, so bundle-dependent renders read a settled
+  // value. Null = nothing published, core components everywhere.
 
   // The header/footer wrappers are user-owned files (not in this repo) that the
   // Vite plugin seeds on first build from its templates when absent. They mount
   // client-side only: the first journey step latches `wrappersVisible`, and the
   // wrappers then stay mounted through step nulling (start(), completion,
-  // error), journey switches, and the redirect state.
+  // error), journey switches, and the redirect state. The wrapper await blocks
+  // render until the bundle import settles, so the first wrapper mount is on
+  // the final (bundle or static) component.
   let wrappersVisible = false;
   // `browser` excludes the SSR pass explicitly: the wrappers are user code, and
   // even their module-level side effects must never run on the server. The step
@@ -126,6 +137,10 @@
   // `#/service/FRForgotUsername`). Resume takes precedence; hash only
   // drives the start path. No window reads outside onMount/onDestroy.
   onMount(async () => {
+    // Load the bundle before the journey starts: wrappers and steps render
+    // only after runInitialEntry, so they read a settled customBundle.
+    await loadCustomBundle(data.customComponentsBundleUrl ?? null);
+
     if (suspendedIdParam) {
       legacyResumeInProgress = true;
     }
@@ -218,7 +233,11 @@
 <div bind:this={journeyRootEl} class="tw_h-full tw_flex tw_flex-col">
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      <Header {journeyName} />
+      {#if customBundle?.header}
+        <svelte:component this={customBundle.header.component} {journeyName} />
+      {:else}
+        <Header {journeyName} />
+      {/if}
     </div>
   {/if}
 
@@ -249,7 +268,11 @@
 
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      <Footer {journeyName} />
+      {#if customBundle?.footer}
+        <svelte:component this={customBundle.footer.component} {journeyName} />
+      {:else}
+        <Footer {journeyName} />
+      {/if}
     </div>
   {/if}
 </div>
