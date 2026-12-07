@@ -26,6 +26,7 @@
   let authIndexValueParam = $page.url.searchParams.get('authIndexValue');
   let journeyParam = $page.url.searchParams.get('journey');
   let recaptchaParam = $page.url.searchParams.get('recaptchaAction');
+  const wellknownParam = $page.url.searchParams.get('wellknown');
   const captchaModeRaw = $page.url.searchParams.get('captchaMode');
   const captchaModeParam =
     captchaModeRaw === 'visible' || captchaModeRaw === 'invisible' ? captchaModeRaw : null;
@@ -63,6 +64,7 @@
     await configure({
       serverConfig: {
         wellknown:
+          wellknownParam ??
           'https://openam-sdks.forgeblocks.com/am/oauth2/alpha/.well-known/openid-configuration',
       },
       oidcClient: {

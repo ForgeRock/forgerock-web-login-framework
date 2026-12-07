@@ -24,6 +24,7 @@ const selfSubmittingCallbacks = [
   callbackType.SelectIdPCallback,
   callbackType.PingOneProtectInitializeCallback,
   callbackType.PingOneProtectEvaluationCallback,
+  callbackType.PingOneRecognizeCallback,
 ] as const;
 
 export type SelfSubmittingCallbacks = (typeof selfSubmittingCallbacks)[number];

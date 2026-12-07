@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 interface PackageManifest {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
+  scripts?: Record<string, string>;
 }
 
 const packageManifest = JSON.parse(

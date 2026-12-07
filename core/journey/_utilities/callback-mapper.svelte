@@ -28,6 +28,7 @@
   import Metadata from '$journey/callbacks/metadata/metadata.svelte';
   import Password from '$journey/callbacks/password/password.svelte';
   import ValidatedCreatePassword from '$journey/callbacks/password/validated-create-password.svelte';
+  import PingOneRecognize from '$journey/callbacks/ping-one-recognize/ping-one-recognize.svelte';
   import PingProtectEvaluation from '$journey/callbacks/ping-protect-evaluation/ping-protect-evaluation.svelte';
   import PingProtectInitialize from '$journey/callbacks/ping-protect-initialize/ping-protect-initialize.svelte';
   import PollingWait from '$journey/callbacks/polling-wait/polling-wait.svelte';
@@ -57,6 +58,7 @@
     PasswordCallback,
     PingOneProtectEvaluationCallback,
     PingOneProtectInitializeCallback,
+    PingOneRecognizeCallback,
     PollingWaitCallback,
     ReCaptchaCallback,
     ReCaptchaEnterpriseCallback,
@@ -118,6 +120,7 @@
   let _RecaptchaEnterpriseCallback: ReCaptchaEnterpriseCallback;
   let _PingProtectEvaluation: PingOneProtectEvaluationCallback;
   let _PingProtectInitialize: PingOneProtectInitializeCallback;
+  let _PingOneRecognize: PingOneRecognizeCallback;
   let _BaseCallback: BaseCallback;
 
   $: {
@@ -192,6 +195,9 @@
         break;
       case callbackType.PingOneProtectInitializeCallback:
         _PingProtectInitialize = props.callback as PingOneProtectInitializeCallback;
+        break;
+      case callbackType.PingOneRecognizeCallback:
+        _PingOneRecognize = props.callback as PingOneRecognizeCallback;
         break;
       default:
         _BaseCallback = props.callback as BaseCallback;
@@ -343,6 +349,12 @@
     callback: _PingProtectInitialize,
   }}
   <PingProtectInitialize {...newProps} />
+{:else if cbType === callbackType.PingOneRecognizeCallback}
+  {@const newProps = {
+    ...props,
+    callback: _PingOneRecognize,
+  }}
+  <PingOneRecognize {...newProps} />
 {:else}
   {@const newProps = {
     ...props,
