@@ -43,7 +43,6 @@
   import Name from '$journey/callbacks/username/name.svelte';
   import ValidatedCreateUsername from '$journey/callbacks/username/validated-create-username.svelte';
   import { customCallbackRegistry } from './registry/custom-registry';
-  import { customBundle } from './registry/load-custom-bundle.effects';
 
   import type {
     AttributeInputCallback,
@@ -74,6 +73,7 @@
   import type { z } from 'zod';
 
   import type { CustomRegistryEntry } from './registry/custom-registry';
+  import type { CustomComponentBundle } from './registry/registry.interfaces';
   import type { Maybe } from '$core/interfaces';
   import type { styleSchema } from '$core/style.store';
   import type {
@@ -89,6 +89,7 @@
     stepMetadata: Maybe<StepMetadata>;
     style: z.infer<typeof styleSchema>;
   };
+  export let customBundle: CustomComponentBundle | null = null;
   export let props:
     | Props
     | (Props & { recoveryCodes: Array<string> })

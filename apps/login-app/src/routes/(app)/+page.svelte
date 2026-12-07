@@ -22,10 +22,7 @@
   import Footer from '$custom/footer/footer.svelte';
   import Header from '$custom/header/header.svelte';
   import { deriveJourneyName } from '$journey/_utilities/journey-name.utilities';
-  import {
-    customBundle,
-    loadCustomBundle,
-  } from '$journey/_utilities/registry/load-custom-bundle.effects';
+  import { loadCustomBundle } from '$journey/_utilities/registry/load-custom-bundle.effects';
   import {
     autoRestartStore,
     fallbackJourneyStore,
@@ -40,6 +37,7 @@
     runInitialEntry,
   } from './login-entry.effects';
 
+  import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
   import type { JourneyStore } from '$journey/journey.interfaces';
 
   export let data: {
@@ -49,6 +47,8 @@
     content: Record<string, string>;
     customComponentsBundleUrl?: string | null;
   };
+
+  let customBundle: CustomComponentBundle | null = null;
 
   // The server resolved the bundle URL; the client loads it in onMount below,
   // before the journey starts, so bundle-dependent renders read a settled
@@ -138,8 +138,8 @@
   // drives the start path. No window reads outside onMount/onDestroy.
   onMount(async () => {
     // Load the bundle before the journey starts: wrappers and steps render
-    // only after runInitialEntry, so they read a settled customBundle.
-    await loadCustomBundle(data.customComponentsBundleUrl ?? null);
+    // only after runInitialEntry.
+    customBundle = await loadCustomBundle(data.customComponentsBundleUrl ?? null);
 
     if (suspendedIdParam) {
       legacyResumeInProgress = true;
@@ -259,6 +259,7 @@
         <Journey
           componentStyle="app"
           displayIcon={true}
+          {customBundle}
           {journeyStore}
           externalStages={loginAppStages}
         />

@@ -9,29 +9,34 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { customBundle, loadCustomBundle } from './load-custom-bundle.effects';
+import { loadCustomBundle } from './load-custom-bundle.effects';
 
-describe('loadCustomBundle / customBundle', () => {
+describe('loadCustomBundle', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('the bundle is null before any load call', () => {
-    expect(customBundle).toBeNull();
+  it('returns the validated bundle data', async () => {
+    const source =
+      'export const header = { component: function Header() {}, acceptedProps: ["journeyName"] };';
+    const url = `data:text/javascript,${encodeURIComponent(source)}`;
+
+    const bundle = await loadCustomBundle(url);
+
+    expect(bundle?.header?.acceptedProps).toEqual(['journeyName']);
+    expect(bundle?.header?.component).toBeTypeOf('function');
   });
 
-  it('a null URL keeps the bundle null — core components everywhere', async () => {
-    await loadCustomBundle(null);
-
-    expect(customBundle).toBeNull();
+  it('a null URL returns null — core components everywhere', async () => {
+    await expect(loadCustomBundle(null)).resolves.toBeNull();
   });
 
   it('an unloadable URL degrades to null and logs, instead of throwing', async () => {
     // https: URLs cannot be imported under Node — exercises the catch path.
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    await loadCustomBundle('https://host/custom/bundle.js');
+    const bundle = await loadCustomBundle('https://host/custom/bundle.js');
 
-    expect(customBundle).toBeNull();
+    expect(bundle).toBeNull();
     expect(errorSpy).toHaveBeenCalled();
   });
 });

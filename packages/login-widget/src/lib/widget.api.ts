@@ -45,6 +45,7 @@ import type {
 import type { OAuthStore, OAuthTokenStoreValue } from '$core/oauth/oauth.store';
 import type { OidcClientStore } from '$core/oidc/oidc.store';
 import type { UserStore, UserStoreValue } from '$core/user/user.store';
+import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
 import type { JourneyStore, JourneyStoreValue } from '$journey/journey.interfaces';
 
 /**
@@ -53,12 +54,13 @@ import type { JourneyStore, JourneyStoreValue } from '$journey/journey.interface
  * @returns {object} - The widget API
  * @property {object} componentApi - The component API for either inline or modal
  * @property {function} configure - Async; configures the widget and constructs its clients
- * @property {function} getStores - Returns the stores: journeyStore, oauthStore, userStore
+ * @property {function} getStores - Returns the stores and the configured custom bundle
  * @property {object} journey - the journey API
  * @property {object} protect - the PingOne Protect API
  * @property {object} user - the user API
  */
 export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>) {
+  let customBundle: CustomComponentBundle | null = null;
   let journeyStore: JourneyStore;
   let oauthStore: OAuthStore;
   let userStore: UserStore;
@@ -66,6 +68,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
 
   function getStores() {
     return {
+      customBundle,
       journeyStore,
       oauthStore,
       userStore,
@@ -92,7 +95,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     const customComponents =
       options.customComponents && customComponentsConfigSchema.parse(options.customComponents);
     if (customComponents) {
-      await configureWidgetCustomBundle(customComponents);
+      customBundle = await configureWidgetCustomBundle(customComponents);
     }
 
     // initialize journey client

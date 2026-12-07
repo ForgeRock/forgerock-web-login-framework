@@ -18,10 +18,13 @@
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';
 
+  import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
   import type { JourneyStore } from '$journey/journey.interfaces';
 
   /** @type {import('./$types').PageData} */
   export let data;
+
+  let customBundle: CustomComponentBundle | null = null;
 
   const journeyStore: JourneyStore = initializeJourney({
     serverConfig: {
@@ -34,11 +37,8 @@
    */
   initializeContent(data.content);
 
-  // Load the bundle before the journey starts, so the step renders read a
-  // settled module-level customBundle. Null = nothing published, core
-  // components everywhere.
   onMount(async () => {
-    await loadCustomBundle(data.customComponentsBundleUrl ?? null);
+    customBundle = await loadCustomBundle(data.customComponentsBundleUrl ?? null);
     journeyStore.start({ journey: 'Registration' });
   });
 
@@ -50,5 +50,11 @@
 </script>
 
 <Box>
-  <Journey componentStyle="app" displayIcon={true} {journeyStore} externalStages={loginAppStages} />
+  <Journey
+    componentStyle="app"
+    displayIcon={true}
+    {customBundle}
+    {journeyStore}
+    externalStages={loginAppStages}
+  />
 </Box>

@@ -16,14 +16,15 @@
   import Spinner from '$components/primitives/spinner/spinner.svelte';
   import { setupPasskeyAutofill } from '$core/journey/stages/_effects/webauthn.effects';
   import { mapStepToStage } from '$journey/_utilities/map-stage.utilities';
-  import { customBundle } from '$journey/_utilities/registry/load-custom-bundle.effects';
   import { stack } from '$journey/journey.store';
 
   import type { SvelteComponent } from 'svelte';
 
+  import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
   import type { JourneyStore, StageRegistryEntry } from '$journey/journey.interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
+  export let customBundle: CustomComponentBundle | null = null;
   export let displayIcon: boolean;
   export let formEl: HTMLFormElement | null = null;
   export let journeyStore: JourneyStore;
@@ -82,6 +83,7 @@
       ) as typeof SvelteComponent}
       bind:formEl
       {componentStyle}
+      {customBundle}
       form={{
         icon: displayIcon,
         message: $journeyStore.error?.message || '',

@@ -11,18 +11,15 @@ import { z } from 'zod';
 
 import type { CustomComponentBundle, CustomRegistryEntry } from './registry.interfaces';
 
-export let customBundle: CustomComponentBundle | null = null;
-
 /**
- * Loads the custom component bundle. Must be awaited before any component
- * reads `customBundle` (module reads aren't reactive). Never throws: a failed
- * import or invalid export shape sets null, keeping consumers on core components.
+ * Loads and validates the custom component bundle. Never throws: a failed import
+ * or invalid export shape returns null, keeping consumers on core components.
  *
- *   url = 'https://host.example.com/custom/bundle.js'  →  customBundle = the validated
+ *   url = 'https://host.example.com/custom/bundle.js'  →  returns the validated
  *   export shape, e.g. { stages: { DefaultLogin: { component: Login, ... } } }; null on failure
  */
-export async function loadCustomBundle(url: string | null): Promise<void> {
-  customBundle = url ? await importBundle(url) : null;
+export async function loadCustomBundle(url: string | null): Promise<CustomComponentBundle | null> {
+  return url ? importBundle(url) : null;
 }
 
 /**

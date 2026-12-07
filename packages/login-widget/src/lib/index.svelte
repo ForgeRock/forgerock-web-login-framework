@@ -35,7 +35,7 @@
 
   export let type: 'modal' | 'inline' = 'modal';
 
-  const { journeyStore } = api.getStores();
+  const { customBundle, journeyStore } = api.getStores();
 
   // Variables that reference the Svelte component and the DOM elements
   let dialogComp: SvelteComponent;
@@ -70,6 +70,7 @@
         bind:formEl
         componentStyle="modal"
         displayIcon={$styleStore?.stage?.icon ?? !$styleStore?.logo}
+        {customBundle}
         {journeyStore}
       />
     </Dialog>
@@ -81,6 +82,7 @@
       bind:formEl
       componentStyle="inline"
       displayIcon={$styleStore?.stage?.icon ?? true}
+      {customBundle}
       {journeyStore}
     />
   </div>

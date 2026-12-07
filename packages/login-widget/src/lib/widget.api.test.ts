@@ -523,12 +523,10 @@ describe('widgetApiFactory', () => {
         customComponents: { url: 'https://host/custom/bundle.js' },
       });
 
-      const { customBundle } = await import(
-        '$journey/_utilities/registry/load-custom-bundle.effects'
-      );
+      const { customBundle } = api.getStores();
       // Node cannot import an https: URL, so the loader degrades to null —
-      // the assertion is that configure() awaited the load and customBundle
-      // is settled rather than rejecting or blocking configure().
+      // the assertion is that configure() awaited the load and settled the
+      // bundle rather than rejecting or blocking configure().
       expect(customBundle).toBeNull();
     });
 
@@ -548,9 +546,7 @@ describe('widgetApiFactory', () => {
           customComponents: { manifest: 'https://host/api/components/manifest' },
         });
 
-        const { customBundle } = await import(
-          '$journey/_utilities/registry/load-custom-bundle.effects'
-        );
+        const { customBundle } = api.getStores();
         // The manifest fetch itself is the contract under test; the resolved
         // URL then fails to import under Node and degrades to null.
         expect(customBundle).toBeNull();
@@ -580,9 +576,7 @@ describe('widgetApiFactory', () => {
           }),
         ).resolves.toBeUndefined();
 
-        const { customBundle } = await import(
-          '$journey/_utilities/registry/load-custom-bundle.effects'
-        );
+        const { customBundle } = api.getStores();
         expect(customBundle).toBeNull();
       } finally {
         vi.unstubAllGlobals();
