@@ -12,7 +12,7 @@
 
   import { goto } from '$app/navigation';
   import Box from '$components/primitives/box/centered.svelte';
-  import { initialize as initializeContent } from '$core/locale.store';
+  import { initialize as initializeContent } from '$internal/locale.store';
   import { initialize as initializeJourney } from '$journey/journey.store';
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';

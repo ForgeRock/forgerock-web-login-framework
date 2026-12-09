@@ -10,10 +10,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('$env/dynamic/private', () => ({ env: { FR_IDM_THEME_TIMEOUT_MS: undefined } }));
-import type * as StyleStore from '$core/style.store';
+import type * as StyleStore from '$internal/style.store';
 
-vi.mock('$core/style.store', async () => {
-  const actual = await vi.importActual<typeof StyleStore>('$core/style.store');
+vi.mock('$internal/style.store', async () => {
+  const actual = await vi.importActual<typeof StyleStore>('$internal/style.store');
   return actual;
 });
 

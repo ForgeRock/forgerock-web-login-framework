@@ -9,7 +9,7 @@
 
 import { z } from 'zod';
 
-import { AM_COOKIE_NAME, AM_DOMAIN_PATH, JSON_REALM_PATH } from '$core/constants';
+import { AM_COOKIE_NAME, AM_DOMAIN_PATH, JSON_REALM_PATH } from '$internal/constants';
 import { log } from '$server/logger.effects';
 
 import type { Cookies } from '@sveltejs/kit';

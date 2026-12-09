@@ -7,8 +7,8 @@
  *
  **/
 
-import { type ThemeObject, themeSchema, urlRegex } from '$core/style.store';
 import { env } from '$env/dynamic/private';
+import { type ThemeObject, themeSchema, urlRegex } from '$internal/style.store';
 
 interface IdmThemeEntry {
   _id?: string;

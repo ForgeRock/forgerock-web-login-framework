@@ -25,36 +25,36 @@ A **pnpm** monorepo (`pnpm@10.6.0`). Workspaces: `packages/*`, `apps/*`, `e2e`,
 - `packages/login-widget` — `@forgerock/login-widget`, the published npm package
 - `apps/login-app` — SvelteKit dev/docs host app
 - `e2e` — Playwright E2E test workspace
-- `lib/core/` — framework runtime: stores, journey logic, OAuth (**not** a
+- `lib/internal/` — framework runtime: stores, journey logic, OAuth (**not** a
   workspace)
-- `lib/shared/` — shared artifact for custom components: contract module,
+- `lib/public/` — public artifact for custom components: contract module,
   placeholder declarations, UI primitives/icons/compositions, i18n chain,
   locales (**not** a workspace)
 
 ### The `lib/` Directories
 
-`lib/core/` and `lib/shared/` are intentionally **not** workspaces — neither
+`lib/internal/` and `lib/public/` are intentionally **not** workspaces — neither
 has a `package.json` or a build step of its own. Both are imported via path
 aliases and compiled as part of each consumer's build. The dependency
-direction is one-way: core may import from shared (where the editor-facing
-surface overlaps), shared never imports from core.
+direction is one-way: internal may import from public (where the editor-facing
+surface overlaps), public never imports from internal.
 
-**Path aliases** (defined in `lib/core/tsconfig.json` and
-`lib/shared/tsconfig.json`, mirrored in each consumer's Vite config):
+**Path aliases** (defined in `lib/internal/tsconfig.json` and
+`lib/public/tsconfig.json`, mirrored in each consumer's Vite config):
 
-| Alias         | Resolves To            |
-| ------------- | ---------------------- |
-| `$core`       | `lib/core/`            |
-| `$components` | `lib/core/components/` |
-| `$journey`    | `lib/core/journey/`    |
-| `$shared`     | `lib/shared/`          |
+| Alias         | Resolves To                |
+| ------------- | -------------------------- |
+| `$internal`   | `lib/internal/`            |
+| `$components` | `lib/internal/components/` |
+| `$journey`    | `lib/internal/journey/`    |
+| `$public`     | `lib/public/`              |
 
-Selected `$core/*` and `$components/*` subpaths (the editor-facing surface
-that moved into the shared artifact) are re-pointed into `lib/shared/` in
+Selected `$internal/*` and `$components/*` subpaths (the editor-facing surface
+that moved into the public artifact) are re-pointed into `lib/public/` in
 each consumer's config; check the consumer's `tsconfig.json` paths for the
 current mapping.
 
-**Dependency hoisting:** `lib/core/`'s runtime deps (e.g.
+**Dependency hoisting:** `lib/internal/`'s runtime deps (e.g.
 `@forgerock/protect`, `xss`, `zod`, `qrcode`) are declared in
 `packages/login-widget/package.json`. Some also appear as root devDependencies
 or in the declaring workspace of whichever app compiles `lib/` (for example
@@ -66,7 +66,7 @@ declare it in every workspace that compiles the importing code.**
 ### Public API
 
 `widgetApiFactory` (`packages/login-widget/src/lib/widget.api.ts`) wraps the
-`lib/core/` stores into the exported public functions: `configure` (async — must be
+`lib/internal/` stores into the exported public functions: `configure` (async — must be
 awaited at boot before any other API call), `journey`, `user`, `component`, and
 `protect`. `index.svelte` re-exports these from its module context.
 
@@ -139,8 +139,8 @@ secrets) for the Component API e2e tests — never needed in a local `.env`.
 
 ## Tests and Stories
 
-- **Unit tests** live alongside source in `lib/core/` and `lib/shared/` (e.g.
-  `lib/shared/i18n.utilities.test.ts`). Vitest config is at
+- **Unit tests** live alongside source in `lib/internal/` and `lib/public/` (e.g.
+  `lib/public/i18n.utilities.test.ts`). Vitest config is at
   `packages/login-widget/vitest.config.ts` — it includes the `lib/` test
   globs and resolves the same path aliases.
 - **Storybook stories** also live alongside source in `lib/` as `*.stories.js`
@@ -169,42 +169,42 @@ secrets) for the Component API e2e tests — never needed in a local `.env`.
 
 ## Architecture Overview
 
-State and logic live in `lib/core/` as **singleton Svelte stores** — there is no
+State and logic live in `lib/internal/` as **singleton Svelte stores** — there is no
 Redux/RTK and no network-client layer here (network calls are delegated to
 `@forgerock/journey-client` and `@forgerock/oidc-client`, which are bundled into
 the published output). The widget composes UI on top of those stores, and
 `packages/login-widget` packages the result for publishing.
 
 Dependencies flow in one direction — UI and the published package depend on
-`lib/core/`, and core may import the editor-facing surface from `lib/shared/`,
+`lib/internal/`, and internal may import the editor-facing surface from `lib/public/`,
 never the reverse:
 
 ```
-packages/login-widget  ──►  lib/core/  ──►  @forgerock/journey-client
-apps/login-app         ──►  lib/core/  ──►  @forgerock/oidc-client
-lib/core/              ──►  lib/shared/ (editor-facing surface only)
+packages/login-widget  ──►  lib/internal/  ──►  @forgerock/journey-client
+apps/login-app         ──►  lib/internal/  ──►  @forgerock/oidc-client
+lib/internal/              ──►  lib/public/ (editor-facing surface only)
                                          (bundled runtime deps)
 ```
 
-**Store layer**: one singleton store per concern. `lib/core/` holds
+**Store layer**: one singleton store per concern. `lib/internal/` holds
 `style.store.ts`, `links.store.ts`, `component.store.ts`,
 `oidc/oidc.store.ts`, `oauth/oauth.store.ts`, `user/user.store.ts`,
-`journey/journey.store.ts`, `journey/config.store.ts`; `lib/shared/` holds
+`journey/journey.store.ts`, `journey/config.store.ts`; `lib/public/` holds
 `locale.store.ts` (the i18n chain moved there). Stores own state;
 everything else derives from them.
 
-**Journey layer** (`lib/core/journey/`): the authentication flow. Strict internal
+**Journey layer** (`lib/internal/journey/`): the authentication flow. Strict internal
 hierarchy — `_utilities/` (lowest) → `stages/` and `callbacks/`. **Callbacks
 must never import from `stages/`.** Shared logic belongs in
-`lib/core/journey/_utilities/`. There is one directory per AM callback type under
+`lib/internal/journey/_utilities/`. There is one directory per AM callback type under
 `callbacks/` (22 of them: `password`, `kba`, `choice`, `device-profile`,
 `ping-protect-evaluation`, `recaptcha-enterprise`, `select-idp`, …).
 
-**Component layer**: `lib/shared/components/` holds the editor-facing surface
+**Component layer**: `lib/public/components/` holds the editor-facing surface
 (`primitives/` — atomic elements `button`, `input`, `label`, `spinner`, …;
 `icons/`; and the custom-component compositions `checkbox`, `input-floating`,
 `input-stacked`, `radio`, `select-floating`, `select-stacked`), while
-`lib/core/components/` keeps the journey-runtime compositions (e.g. `dialog`).
+`lib/internal/components/` keeps the journey-runtime compositions (e.g. `dialog`).
 Compositions build on primitives.
 
 **Package layer** (`packages/login-widget`): the published artifact. `widget.api.ts`
@@ -228,13 +228,13 @@ swap point if storage ever moves off the filesystem.
 ## Project Structure
 
 ```
-lib/core/                      # Framework runtime — NOT a workspace, compiled per consumer
+lib/internal/                      # Framework runtime — NOT a workspace, compiled per consumer
 ├── *.store.ts                 # Singleton Svelte stores (style, links, component)
 ├── *.config.ts                # Config parsers (captcha.config.ts)
 ├── _utilities/                # Pure cross-cutting helpers
 ├── _effects/                  # Cross-cutting side-effects (theme.effects.ts)
 ├── components/
-│   └── compositions/          # Core-resident compositions (dialog)
+│   └── compositions/          # Internal-resident compositions (dialog)
 ├── journey/                   # Authentication flow
 │   ├── journey.store.ts       # Flow state + orchestration
 │   ├── config.store.ts
@@ -252,7 +252,7 @@ lib/core/                      # Framework runtime — NOT a workspace, compiled
 ├── user/user.store.ts
 └── server/                    # Server-side utilities
 
-lib/shared/                    # Shared artifact — NOT a workspace, compiled per consumer
+lib/public/                    # Public artifact — NOT a workspace, compiled per consumer
 ├── contracts/                 # Prop contracts, placeholder set, public entry (index.ts)
 ├── compiler/                  # Hosted-build rewrite pass (placeholders → runtime bindings)
 ├── runtime/                   # Runtime bindings + fallback contract (host-side)
@@ -268,7 +268,7 @@ lib/shared/                    # Shared artifact — NOT a workspace, compiled p
 
 packages/login-widget/         # @forgerock/login-widget — published package
 ├── src/lib/index.svelte       # Entry point; module context exports the public API
-├── src/lib/widget.api.ts      # widgetApiFactory — wraps core stores into the public API
+├── src/lib/widget.api.ts      # widgetApiFactory — wraps internal stores into the public API
 ├── vite.config.ts             # ES build → dist/index.js + dist/widget.css
 ├── vite.config.iife.ts        # IIFE build → dist/widget.iife.js
 ├── vitest.config.ts           # includes the lib/ test globs
@@ -302,7 +302,7 @@ Tests and stories are colocated with the source they cover.
 - `*.interfaces.ts` files have no runtime code — `type` and `interface` only.
 - Stores are singletons; derive computed values from store state rather than
   copying it.
-- `lib/core/journey/callbacks/` must never import from `lib/core/journey/stages/` —
-  shared logic lives in `lib/core/journey/_utilities/`.
-- `lib/shared/` never imports from `lib/core/` — the artifact stays
-  journey-free (enforced by `lib/shared/contracts/artifact-closure.test.ts`).
+- `lib/internal/journey/callbacks/` must never import from `lib/internal/journey/stages/` —
+  shared logic lives in `lib/internal/journey/_utilities/`.
+- `lib/public/` never imports from `lib/internal/` — the artifact stays
+  journey-free (enforced by `lib/public/contracts/artifact-closure.test.ts`).

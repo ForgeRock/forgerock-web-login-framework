@@ -8,8 +8,8 @@ export function normalizeSeparators(p: string): string {
  * Handles kebab-case, spaces, and preserves existing word boundaries in PascalCase input.
  * Examples: "my-login-stage" → "MyLoginStage", "My Login Stage" → "MyLoginStage", "DefaultLogin" → "DefaultLogin"
  *
- * Intentionally duplicated from lib/core/journey/_utilities/registry/registry.ts — tools/cli cannot
- * depend on lib/core (build-time vs. runtime boundary), so each package owns its own copy.
+ * Intentionally duplicated from lib/internal/journey/_utilities/registry/registry.ts — tools/cli cannot
+ * depend on lib/internal (build-time vs. runtime boundary), so each package owns its own copy.
  */
 export function toPascalCase(str: string): string {
   return str

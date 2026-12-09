@@ -181,7 +181,7 @@ describe('copyWrapperFiles — fill-if-absent wrapper backfill from the CLI wrap
 
   // The copy source is the CLI's own shipped templates (templates/wrapper/),
   // mirroring the callback/stage scaffold templates. The CLI never reads the
-  // framework's core/ tree: build-time vs. runtime boundary.
+  // framework's internal/ tree: build-time vs. runtime boundary.
   const seedWrapperTemplates = () =>
     Effect.gen(function* () {
       yield* Effect.promise(() => mkdir(join(templatesDir, 'wrapper'), { recursive: true }));
@@ -279,8 +279,8 @@ describe('init scaffold + update guard coverage', () => {
 
   it('wrapper backfill pairs one CLI-shipped template per element', () => {
     // The copy source is the CLI's own templates/wrapper/ dir (shipped in
-    // dist like the callback/stage templates), one per element, never a core/
-    // path: tools/cli cannot depend on core/.
+    // dist like the callback/stage templates), one per element, never a internal/
+    // path: tools/cli cannot depend on internal/.
     expect([...WRAPPER_TEMPLATE_ELEMENTS]).toEqual(['header', 'footer']);
     expect([...CUSTOM_WRAPPER_FILES]).toEqual([
       'experimental/custom/header/header.svelte',

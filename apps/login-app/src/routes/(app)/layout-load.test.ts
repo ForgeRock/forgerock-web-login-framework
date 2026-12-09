@@ -14,17 +14,17 @@ import type { z } from 'zod';
 vi.mock('$journey/config.store', () => ({
   initialize: vi.fn(() => ({})),
 }));
-vi.mock('$core/links.store', () => ({
+vi.mock('$internal/links.store', () => ({
   initialize: vi.fn(),
 }));
 
 // The module under test imports `../../app.css`, which is fine in Vitest but
 // the layout's real load also reads SvelteKit `data`; we drive the pure logic
 // by calling `load` directly.
-import { styleStore } from '$core/style.store';
+import { styleStore } from '$internal/style.store';
 import { load } from './+layout';
 
-import type { styleSchema } from '$core/style.store';
+import type { styleSchema } from '$internal/style.store';
 
 describe('(app)/+layout.ts load', () => {
   it('does not copy the base idmTheme height into the logo config', () => {

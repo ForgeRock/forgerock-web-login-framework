@@ -1,8 +1,8 @@
 module.exports = {
   content: [
     './src/**/*.{html,js,svelte,ts}',
-    '../../lib/core/**/*.{html,js,svelte,ts}',
-    '../../lib/shared/**/*.{html,js,svelte,ts}',
+    '../../lib/internal/**/*.{html,js,svelte,ts}',
+    '../../lib/public/**/*.{html,js,svelte,ts}',
     '../../packages/login-widget/src/**/*.{html,js,svelte,ts}',
     '../../experimental/custom/**/*.{html,js,svelte,ts}',
   ],

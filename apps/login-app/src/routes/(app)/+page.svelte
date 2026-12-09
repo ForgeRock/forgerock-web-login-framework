@@ -15,12 +15,12 @@
   import { replaceState } from '$app/navigation';
   import { page } from '$app/stores';
   import Box from '$components/primitives/box/centered.svelte';
-  import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
-  import { resolvePageTheme } from '$core/_utilities/theme.utilities';
-  import { initialize as initializeContent } from '$core/locale.store';
-  import { styleStore } from '$core/style.store';
   import Footer from '$custom/footer/footer.svelte';
   import Header from '$custom/header/header.svelte';
+  import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
+  import { resolvePageTheme } from '$internal/_utilities/theme.utilities';
+  import { initialize as initializeContent } from '$internal/locale.store';
+  import { styleStore } from '$internal/style.store';
   import { deriveJourneyName } from '$journey/_utilities/journey-name.utilities';
   import {
     autoRestartStore,
@@ -60,7 +60,7 @@
   }
   // Store subscription at the boundary: journeyName derives reactively from the
   // latest stack entry ('' = AM default journey). journey.svelte applies the
-  // same step gate (core/journey/journey.svelte), so SSR never renders wrappers.
+  // same step gate (internal/journey/journey.svelte), so SSR never renders wrappers.
   $: journeyName = deriveJourneyName($stack);
 
   const authIndexValue = $page.url.searchParams.get('authIndexValue');

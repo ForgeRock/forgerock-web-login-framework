@@ -2,14 +2,14 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { mergeConfig } from 'vite';
 
-import { customRegistry } from '../lib/core/journey/_utilities/registry/vite-plugin.ts';
+import { customRegistry } from '../lib/internal/journey/_utilities/registry/vite-plugin.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default {
   stories: [
-    '../lib/core/**/*.stories.@(js|jsx|ts|tsx|svelte)',
-    '../lib/shared/**/*.stories.@(js|jsx|ts|tsx|svelte)',
+    '../lib/internal/**/*.stories.@(js|jsx|ts|tsx|svelte)',
+    '../lib/public/**/*.stories.@(js|jsx|ts|tsx|svelte)',
     '../experimental/custom/**/*.stories.@(js|jsx|ts|tsx|svelte)',
     '../apps/login-app/src/lib/**/*.stories.@(js|jsx|ts|tsx|svelte)',
   ],
@@ -45,67 +45,67 @@ export default {
       plugins: extraPlugins,
       resolve: {
         alias: {
-          '$core/_utilities/i18n.utilities':
-            resolve(__dirname, '../lib/shared') + '/i18n.utilities',
-          '$core/locale.store': resolve(__dirname, '../lib/shared') + '/locale.store',
-          '$core/locales': resolve(__dirname, '../lib/shared') + '/locales',
-          '$core/locales/*': resolve(__dirname, '../lib/shared') + '/locales/*',
-          $core: resolve(__dirname, '../lib/core'),
-          '$components/primitives': resolve(__dirname, '../lib/shared/components') + '/primitives',
-          '$components/icons': resolve(__dirname, '../lib/shared/components') + '/icons',
+          '$internal/_utilities/i18n.utilities':
+            resolve(__dirname, '../lib/public') + '/i18n.utilities',
+          '$internal/locale.store': resolve(__dirname, '../lib/public') + '/locale.store',
+          '$internal/locales': resolve(__dirname, '../lib/public') + '/locales',
+          '$internal/locales/*': resolve(__dirname, '../lib/public') + '/locales/*',
+          $internal: resolve(__dirname, '../lib/internal'),
+          '$components/primitives': resolve(__dirname, '../lib/public/components') + '/primitives',
+          '$components/icons': resolve(__dirname, '../lib/public/components') + '/icons',
           '$components/compositions/checkbox': resolve(
             __dirname,
-            '../lib/shared/components/compositions/checkbox',
+            '../lib/public/components/compositions/checkbox',
           ),
           '$components/compositions/checkbox/*': resolve(
             __dirname,
-            '../lib/shared/components/compositions/checkbox/*',
+            '../lib/public/components/compositions/checkbox/*',
           ),
           '$components/compositions/input-floating': resolve(
             __dirname,
-            '../lib/shared/components/compositions/input-floating',
+            '../lib/public/components/compositions/input-floating',
           ),
           '$components/compositions/input-floating/*': resolve(
             __dirname,
-            '../lib/shared/components/compositions/input-floating/*',
+            '../lib/public/components/compositions/input-floating/*',
           ),
           '$components/compositions/input-stacked': resolve(
             __dirname,
-            '../lib/shared/components/compositions/input-stacked',
+            '../lib/public/components/compositions/input-stacked',
           ),
           '$components/compositions/input-stacked/*': resolve(
             __dirname,
-            '../lib/shared/components/compositions/input-stacked/*',
+            '../lib/public/components/compositions/input-stacked/*',
           ),
           '$components/compositions/radio': resolve(
             __dirname,
-            '../lib/shared/components/compositions/radio',
+            '../lib/public/components/compositions/radio',
           ),
           '$components/compositions/radio/*': resolve(
             __dirname,
-            '../lib/shared/components/compositions/radio/*',
+            '../lib/public/components/compositions/radio/*',
           ),
           '$components/compositions/select-floating': resolve(
             __dirname,
-            '../lib/shared/components/compositions/select-floating',
+            '../lib/public/components/compositions/select-floating',
           ),
           '$components/compositions/select-floating/*': resolve(
             __dirname,
-            '../lib/shared/components/compositions/select-floating/*',
+            '../lib/public/components/compositions/select-floating/*',
           ),
           '$components/compositions/select-stacked': resolve(
             __dirname,
-            '../lib/shared/components/compositions/select-stacked',
+            '../lib/public/components/compositions/select-stacked',
           ),
           '$components/compositions/select-stacked/*': resolve(
             __dirname,
-            '../lib/shared/components/compositions/select-stacked/*',
+            '../lib/public/components/compositions/select-stacked/*',
           ),
           '$components/_utilities/locale-strings.svelte':
-            resolve(__dirname, '../lib/shared/components') + '/_utilities/locale-strings.svelte',
-          $components: resolve(__dirname, '../lib/core/components'),
-          $journey: resolve(__dirname, '../lib/core/journey'),
-          $shared: resolve(__dirname, '../lib/shared'),
+            resolve(__dirname, '../lib/public/components') + '/_utilities/locale-strings.svelte',
+          $components: resolve(__dirname, '../lib/internal/components'),
+          $journey: resolve(__dirname, '../lib/internal/journey'),
+          $public: resolve(__dirname, '../lib/public'),
           '$login-framework': resolve(__dirname, '../experimental/custom/login-framework.ts'),
           $custom: resolve(__dirname, '../experimental/custom'),
           '$custom/*': resolve(__dirname, '../experimental/custom/*'),

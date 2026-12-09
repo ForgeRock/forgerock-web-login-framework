@@ -1,19 +1,19 @@
 /**
  *
- * Copyright © 2025 Ping Identity Corporation. All right reserved.
+ * Copyright © 2025 - 2026 Ping Identity Corporation. All right reserved.
  *
  * This software may be modified and distributed under the terms
  * of the MIT license. See the LICENSE file for details.
  *
  **/
 
-import { getLocale } from '$core/_utilities/i18n.utilities';
+import { getLocale } from '$internal/_utilities/i18n.utilities';
 
 import type { RequestEvent } from '@sveltejs/kit';
 import type { z } from 'zod';
 
 import type { RequestHandler } from './$types';
-import type { stringsSchema } from '$core/locale.store';
+import type { stringsSchema } from '$internal/locale.store';
 
 export const GET: RequestHandler = async (event: RequestEvent) => {
   const userLocale = event.request.headers.get('accept-language') || 'en-US';
@@ -30,7 +30,7 @@ export const GET: RequestHandler = async (event: RequestEvent) => {
     // Fallback to default US English locale from core
     // eslint-disable-next-line
     // @ts-ignore
-    localeContent = await import(`$core/locales/us/en/index.json`);
+    localeContent = await import(`$internal/locales/us/en/index.json`);
   }
 
   return new Response(JSON.stringify(localeContent.default));

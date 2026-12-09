@@ -9,8 +9,8 @@
 
 import { z } from 'zod';
 
-import { AM_DOMAIN_PATH } from '$core/constants';
 import { env } from '$env/dynamic/private';
+import { AM_DOMAIN_PATH } from '$internal/constants';
 import { log } from '$server/logger.effects';
 import {
   amFetchRequest,

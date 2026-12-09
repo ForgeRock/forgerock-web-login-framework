@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const mockEnv = vi.hoisted(() => {
   const env = {} as Record<string, string | undefined>;
-  // $core/constants throws at import time when these are missing
+  // $internal/constants throws at import time when these are missing
   env.FR_AM_URL = 'https://am.example.com/am';
   env.FR_AM_COOKIE_NAME = 'iPlanetDirectoryPro';
   env.FR_REALM_PATH = 'alpha';
@@ -19,7 +19,7 @@ const mockEnv = vi.hoisted(() => {
 });
 
 vi.mock('$env/dynamic/private', () => ({ env: mockEnv }));
-// $core/constants reads kit's build state on import
+// $internal/constants reads kit's build state on import
 vi.mock('$app/environment', () => ({ building: false }));
 
 import { load } from './+layout.server';

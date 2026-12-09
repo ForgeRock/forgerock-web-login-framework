@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "paths": {
+      "$internal": ["../internal"],
+      "$internal/*": ["../internal/*"],
+      "$components": ["../internal/components"],
+      "$components/*": ["../internal/components/*"],
+      "$journey": ["../internal/journey"],
+      "$journey/*": ["../internal/journey/*"],
+      "$locales": ["./locales"],
+      "$locales/*": ["./locales/*"],
+      "$public": ["."],
+      "$public/*": ["./*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.svelte"],
+  "exclude": ["node_modules", "**/*.test.ts", "**/*.stories.ts", "**/*.stories.js"]
+}

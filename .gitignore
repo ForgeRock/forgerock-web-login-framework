@@ -29,12 +29,12 @@ blob-report/
 package-lock.json
 yarn.lock
 
-# Generated type declarations (lib/core/ and lib/shared/ have no compiled JS — TS reads .ts source directly)
-lib/core/**/*.d.ts
-lib/shared/**/*.d.ts
+# Generated type declarations (lib/internal/ and lib/public/ have no compiled JS — TS reads .ts source directly)
+lib/internal/**/*.d.ts
+lib/public/**/*.d.ts
 
 # Auto-generated custom component registry (produced by the login-framework Vite plugin)
-lib/core/journey/_utilities/registry/custom-registry.ts
+lib/internal/journey/_utilities/registry/custom-registry.ts
 
 # Custom component implementations (developer-authored; gitignored so customer forks don't conflict)
 # The stage/ and callback/ folders themselves (with .gitkeep) remain tracked as scaffolding references.

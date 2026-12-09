@@ -117,7 +117,7 @@ describe('initProject — wrapper files + scaffold dirs', () => {
     await mkdir(join(sourceDir, 'experimental', 'custom', 'callbacks'), { recursive: true });
     await mkdir(join(sourceDir, 'experimental', 'custom', 'stages'), { recursive: true });
     // Wrapper content comes from the CLI's own templates/wrapper/ dir (resolved
-    // inside the CLI, not from the framework source tree) — no core/ stub needed.
+    // inside the CLI, not from the framework source tree) — no internal/ stub needed.
   };
 
   it('scaffolds callbacks/stages .gitkeep dirs, places wrapper files from CLI templates, skips headers/footers', async () => {

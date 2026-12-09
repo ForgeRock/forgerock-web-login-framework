@@ -1,6 +1,6 @@
 import { themes } from 'storybook/theming';
 
-import { initialize } from '../lib/shared/locale.store';
+import { initialize } from '../lib/public/locale.store';
 
 import '../packages/login-widget/src/app.css';
 

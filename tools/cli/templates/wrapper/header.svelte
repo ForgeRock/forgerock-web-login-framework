@@ -34,7 +34,7 @@
   /**
    * Import everything you need from '$login-framework' — the
    * framework's centralized exports for custom components. No need to reach
-   * into internal aliases like $core, $components, or $journey directly.
+   * into internal aliases like $internal, $components, or $journey directly.
    *
    * Available exports (see experimental/custom/login-framework.ts for the full list).
    */

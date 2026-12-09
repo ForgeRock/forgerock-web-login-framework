@@ -9,7 +9,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// core/constants.ts (imported transitively through sessions.ts) throws at
+// internal/constants.ts (imported transitively through sessions.ts) throws at
 // module load when these are missing, so the mock factory must provide them;
 // the per-test values below then drive discoveryUrl().
 const mockEnv = vi.hoisted(

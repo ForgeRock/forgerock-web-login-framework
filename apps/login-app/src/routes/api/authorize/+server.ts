@@ -7,7 +7,7 @@
  *
  **/
 
-import { AM_DOMAIN_PATH } from '$core/constants';
+import { AM_DOMAIN_PATH } from '$internal/constants';
 import {
   fetchAm,
   getAmCookie,

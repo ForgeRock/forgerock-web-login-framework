@@ -8,8 +8,8 @@
  **/
 
 import '../../app.css';
-import { initialize as initializeLinks } from '$core/links.store';
-import { initialize as initializeStyles } from '$core/style.store';
+import { initialize as initializeLinks } from '$internal/links.store';
+import { initialize as initializeStyles } from '$internal/style.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
 
 import type { LayoutLoad } from './$types';

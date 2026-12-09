@@ -19,9 +19,9 @@ import type {
   JourneyOptionsStart as JourneyApiOptionsStart,
   WidgetConfigOptions as WidgetApiConfigOptions,
 } from './interfaces';
-import type { ComponentStoreValue } from '$core/component.store';
-import type { OAuthTokenStoreValue as OAuthTokenStoreEventValue } from '$core/oauth/oauth.store';
-import type { UserStoreValue as UserStoreEventValue } from '$core/user/user.store';
+import type { ComponentStoreValue } from '$internal/component.store';
+import type { OAuthTokenStoreValue as OAuthTokenStoreEventValue } from '$internal/oauth/oauth.store';
+import type { UserStoreValue as UserStoreEventValue } from '$internal/user/user.store';
 import type { JourneyStoreValue as JourneyStoreEventValue } from '$journey/journey.interfaces';
 
 const _api = widgetApiFactory(componentApi());
