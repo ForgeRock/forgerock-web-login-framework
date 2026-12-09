@@ -84,6 +84,5 @@ describe('artifact entry surface', () => {
 
   it('re-exports the real CallbackMapper from the bare entry', () => {
     expect(entry.CallbackMapper).toBeDefined();
-    expect('placeholderContract' in entry).toBe(false);
   });
 });

@@ -105,6 +105,12 @@ export interface StageProps {
   readonly step: JourneyStepView;
 }
 
+/** Minimal callback shape: its AM type discriminator and immutable wire payload. */
+export interface CallbackView {
+  readonly type: string;
+  readonly payload: Readonly<Record<string, unknown>>;
+}
+
 /**
  * Context passed to a callback override.
  *

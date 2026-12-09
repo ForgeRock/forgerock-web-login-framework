@@ -22,12 +22,12 @@
 
   import type { BaseCallback, Callback } from '@forgerock/journey-client/types';
 
-  import type { CallbackMetadataView, PlaceholderCallback } from '$public/contracts/placeholders';
+  import type { CallbackMetadataView, CallbackView } from '$public/contracts/prop-contracts';
   import type { Maybe } from '$public/interfaces';
   import type { CallbackMetadata, SelfSubmitFunction } from '$public/journey/journey.interfaces';
 
   /** The single callback payload this invocation maps, from the step loop. */
-  export let callback: PlaceholderCallback;
+  export let callback: CallbackView;
   /** Per-callback positional metadata from the framework. */
   export let callbackMetadata: CallbackMetadataView | undefined = undefined;
   /** Runs the displayed step through the guarded submission lifecycle. */
@@ -41,7 +41,7 @@
   let hydratedCallback: BaseCallback | undefined = undefined;
   let hydrationFailed = false;
   $: hydrate(callback);
-  function hydrate(current: PlaceholderCallback) {
+  function hydrate(current: CallbackView) {
     try {
       hydratedCallback = hasRequiredCallbackPayload(current.type, current.payload)
         ? createCallback({ ...current.payload, type: current.type } as Callback)

@@ -20,6 +20,7 @@
 export type {
   CallbackContext,
   CallbackMetadataView,
+  CallbackView,
   ComponentStyle,
   FormStatus,
   JourneyControls,
@@ -30,33 +31,10 @@ export type {
   StageProps,
 } from './prop-contracts';
 
-// ─── Closed placeholder set ──────────────────────────────────────────────────
-// The placeholder handles themselves are importable only from the
-// placeholders subpath: the hosted-build rewrite pass rewrites imports of
-// that specifier, so a handle re-exported from the bare entry would be a
-// sanctioned-looking surface the rewrite never sees.
-
-export { PLACEHOLDER_NAMES, compiledPlaceholderContract, isPlaceholderName } from './placeholders';
-export type {
-  CallbackMapperProps,
-  CompiledPlaceholderContract,
-  PlaceholderCallback,
-  PlaceholderName,
-} from './placeholders';
-
 // ─── Real callback rendering ─────────────────────────────────────────────────
 
 /** Renders the built-in or custom callback component for one AM callback payload. */
 export { default as CallbackMapper } from '../journey/callback-mapper.svelte';
-
-// ─── Preview components ──────────────────────────────────────────────────────
-/**
- * Resolves the same real callback components for preview and runtime. The
- * lookup remains part of the placeholder compatibility surface.
- */
-
-export { previewStubFor } from './preview-stubs';
-export type { PreviewStub } from './preview-stubs';
 
 // ─── Direction-clean primitives ──────────────────────────────────────────────
 /**

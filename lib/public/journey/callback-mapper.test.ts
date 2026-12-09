@@ -15,7 +15,7 @@ import RuntimeCallbackMapper from '$public/journey/_utilities/callback-mapper.sv
 
 import type { Callback } from '@forgerock/journey-client/types';
 
-import type { PlaceholderCallback } from '$public/contracts/placeholders';
+import type { CallbackView } from '$public/contracts/prop-contracts';
 
 const NAME_CALLBACK = {
   type: callbackType.NameCallback,
@@ -74,7 +74,7 @@ interface VisibleOutput {
   readonly buttonCount: number;
 }
 
-function adapterFixture(callback: Callback): PlaceholderCallback {
+function adapterFixture(callback: Callback): CallbackView {
   const { type, ...payload } = callback;
   return Object.freeze({ type, payload: Object.freeze(payload) });
 }

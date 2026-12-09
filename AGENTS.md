@@ -28,8 +28,8 @@ A **pnpm** monorepo (`pnpm@10.6.0`). Workspaces: `packages/*`, `apps/*`, `e2e`,
 - `lib/internal/` — framework runtime: stores, journey logic, OAuth (**not** a
   workspace)
 - `lib/public/` — public artifact for custom components: contract module,
-  real callback mapper/renderers, placeholder declarations, shared stores, UI
-  primitives/icons/compositions, i18n chain, locales (**not** a workspace)
+  real callback mapper/renderers, shared stores, UI primitives/icons/compositions,
+  i18n chain, locales (**not** a workspace)
 
 ### The `lib/` Directories
 
@@ -249,7 +249,7 @@ lib/internal/                      # Framework runtime — NOT a workspace, comp
 └── server/                    # Server-side utilities
 
 lib/public/                    # Public artifact — NOT a workspace, compiled per consumer
-├── contracts/                 # Prop contracts, placeholder set, real mapper entry (index.ts)
+├── contracts/                 # Prop contracts and real mapper entry (index.ts)
 ├── journey/
 │   ├── callback-mapper.svelte # Real preview/runtime callback adapter
 │   ├── _utilities/            # Raw mapper, step fixtures, generated registry host lane
@@ -257,8 +257,6 @@ lib/public/                    # Public artifact — NOT a workspace, compiled p
 │   └── callbacks/             # Real callback renderers with colocated tests/stories
 │       ├── _utilities/
 │       └── _effects/
-├── compiler/                  # Hosted-build rewrite pass (placeholders → runtime bindings)
-├── runtime/                   # Runtime bindings + fallback contract (host-side)
 ├── components/
 │   ├── primitives/            # Atomic UI elements (editor-facing surface)
 │   ├── compositions/          # Custom-component compositions (checkbox, select-stacked, …)

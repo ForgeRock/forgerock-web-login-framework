@@ -6,6 +6,7 @@
  *
  **/
 
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -13,27 +14,68 @@ import { describe, expect, it } from 'vitest';
 /**
  * Closure test for the public artifact.
  *
- * The artifact is everything under `public/` except the runtime, compiler,
- * and generated custom-component registry lanes. It includes real callback
- * rendering and every dependency those renderers require. Every reachable
- * built-in module must remain under public/, with no public-to-internal edge.
+ * The artifact is everything under `public/` except the generated
+ * custom-component registry lane. It includes real callback rendering and
+ * every dependency those renderers require. Every reachable built-in module
+ * must remain under public/, with no public-to-internal edge.
  *
  * The generated registry is host code: populated entries import customer
  * components outside the artifact. It is excluded explicitly rather than
- * weakening the closure rule for built-in modules. The runtime and compiler
- * lanes sit beside the artifact and are bounded independently.
+ * weakening the closure rule for built-in modules.
  */
 
 const REPO_ROOT = resolve(__dirname, '../..');
 const INTERNAL_ROOT = resolve(REPO_ROOT, 'internal');
 const PUBLIC_ROOT = resolve(REPO_ROOT, 'public');
 const ARTIFACT_ROOT = PUBLIC_ROOT;
-const RUNTIME_LANE = resolve(PUBLIC_ROOT, 'runtime');
-const COMPILER_LANE = resolve(PUBLIC_ROOT, 'compiler');
 const GENERATED_HOST_REGISTRY = resolve(
   PUBLIC_ROOT,
   'journey/_utilities/registry/custom-registry.ts',
 );
+const WORKSPACE_ROOT = resolve(REPO_ROOT, '..');
+
+const REMOVED_MODULE_PATHS = [
+  ['contracts', 'placeholders.ts'].join('/'),
+  ['contracts', ['callback-mapper', 'stub.svelte'].join('-')].join('/'),
+  ['contracts', ['callback-mapper', 'stub.test.ts'].join('-')].join('/'),
+  ['contracts', ['preview', 'stubs.ts'].join('-')].join('/'),
+  ['contracts', ['preview', 'stubs.test.ts'].join('-')].join('/'),
+  ['compiler', ['placeholder', 'rewrite.utilities.ts'].join('-')].join('/'),
+  ['compiler', ['placeholder', 'rewrite.utilities.test.ts'].join('-')].join('/'),
+  ['runtime', ['runtime', 'bindings.ts'].join('-')].join('/'),
+  ['runtime', ['runtime', 'bindings.test.ts'].join('-')].join('/'),
+  ['runtime', ['override', 'fallback.utilities.ts'].join('-')].join('/'),
+  ['runtime', ['override', 'fallback.utilities.test.ts'].join('-')].join('/'),
+  ['placeholder', 'equivalence.test.ts'].join('-'),
+  ['runtime', ['callback-mapper', 'binding.svelte'].join('-')].join('/'),
+  'compiler',
+  'runtime',
+];
+
+const REMOVED_REFERENCE_TOKENS = [
+  ['contracts', 'placeholders'].join('/'),
+  ['.', 'placeholders'].join('/'),
+  ['@forgerock/shared-artifact', 'placeholders'].join('/'),
+  ['callback-mapper', 'stub'].join('-'),
+  ['preview', 'stubs'].join('-'),
+  ['placeholder', 'rewrite'].join('-'),
+  ['callback-mapper', 'binding'].join('-'),
+  ['runtime', 'bindings'].join('-'),
+  ['override', 'fallback'].join('-'),
+  ['placeholder', 'equivalence'].join('-'),
+  ['Placeholder', 'Callback'].join(''),
+  ['CallbackMapper', 'Props'].join(''),
+  ['CompiledPlaceholder', 'Contract'].join(''),
+  ['Placeholder', 'Name'].join(''),
+  ['PLACEHOLDER', 'NAMES'].join('_'),
+  ['compiledPlaceholder', 'Contract'].join(''),
+  ['isPlaceholder', 'Name'].join(''),
+  ['previewStub', 'For'].join(''),
+  ['Preview', 'Stub'].join(''),
+  ['runtimeBinding', 'For'].join(''),
+  ['resolveOverride', 'ForRender'].join(''),
+  ['createPlaceholder', 'Rewriter'].join(''),
+];
 
 /** Alias map mirrored from the consumer configs' paths. */
 const ALIAS_MAP: Record<string, string> = {
@@ -64,12 +106,6 @@ const ARTIFACT_NPM_ALLOWLIST = [
   'xss',
   'zod',
 ];
-
-/**
- * npm specifiers allowed inside the runtime lane. Callback wiring may use the
- * journey client's runtime entry and wire callback types.
- */
-const RUNTIME_NPM_ALLOWLIST = ['@forgerock/journey-client', '@forgerock/journey-client/types'];
 
 function stripComments(text: string): string {
   return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
@@ -118,6 +154,29 @@ function exists(path: string): boolean {
   } catch {
     return false;
   }
+}
+
+function pathExists(path: string): boolean {
+  try {
+    statSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function trackedTextFiles(): string[] {
+  return execFileSync('git', ['ls-files'], {
+    cwd: WORKSPACE_ROOT,
+    encoding: 'utf8',
+  })
+    .split('\n')
+    .filter(
+      (path) =>
+        path !== '' &&
+        /\.(?:cjs|css|html|js|json|md|mjs|svelte|ts|yaml|yml)$/.test(path) &&
+        pathExists(resolve(WORKSPACE_ROOT, path)),
+    );
 }
 
 /**
@@ -184,18 +243,9 @@ function isDirectory(path: string): boolean {
   }
 }
 
-/**
- * Closure seeds for the artifact: everything under public/ except the
- * runtime and compiler lanes, which are separate graph members bounded in
- * their own describe block.
- */
+/** Closure seeds: every built-in module under public/. */
 function artifactSeedFiles(): string[] {
-  return filesUnder(PUBLIC_ROOT).filter(
-    (file) =>
-      !file.startsWith(RUNTIME_LANE) &&
-      !file.startsWith(COMPILER_LANE) &&
-      file !== GENERATED_HOST_REGISTRY,
-  );
+  return filesUnder(PUBLIC_ROOT).filter((file) => file !== GENERATED_HOST_REGISTRY);
 }
 
 describe('public artifact closure', () => {
@@ -217,6 +267,30 @@ describe('public artifact closure', () => {
     expect(exists(resolve(PUBLIC_ROOT, 'journey/callbacks/username/name.svelte'))).toBe(true);
     expect(exists(resolve(INTERNAL_ROOT, 'journey/_utilities/callback-mapper.svelte'))).toBe(false);
     expect(exists(resolve(INTERNAL_ROOT, 'journey/callbacks/username/name.svelte'))).toBe(false);
+  });
+
+  it('contains no retired callback placeholder modules or directories', () => {
+    const remainingPaths = REMOVED_MODULE_PATHS.filter((path) =>
+      pathExists(resolve(PUBLIC_ROOT, path)),
+    );
+
+    expect(remainingPaths, 'retired placeholder paths still exist').toEqual([]);
+  });
+
+  it('contains no retired callback placeholder references in tracked text files', () => {
+    const violations = trackedTextFiles().flatMap((path) => {
+      const text = readFileSync(resolve(WORKSPACE_ROOT, path), 'utf8');
+      return REMOVED_REFERENCE_TOKENS.filter((token) => text.includes(token)).map(
+        (token) => `${path}: ${token}`,
+      );
+    });
+    const staleDocumentation = ['README.md', 'AGENTS.md', 'lib/public/README.md'].filter((path) =>
+      /placeholder/i.test(readFileSync(resolve(WORKSPACE_ROOT, path), 'utf8')),
+    );
+
+    expect([...violations, ...staleDocumentation], 'retired placeholder references remain').toEqual(
+      [],
+    );
   });
 
   it('artifact entries contain no wildcard re-exports (contract parity rule)', () => {
@@ -290,65 +364,5 @@ describe('public artifact closure', () => {
       violations,
       'public/ still imports internal aliases; the editor surface must live physically in public/',
     ).toEqual([]);
-  });
-
-  it('no file in the artifact closure imports public/runtime or public/compiler (dependency direction)', () => {
-    const closure = runtimeClosure(artifactSeedFiles());
-    const offenders = [...closure].filter(
-      (file) => file.startsWith(RUNTIME_LANE) || file.startsWith(COMPILER_LANE),
-    );
-    expect(
-      offenders,
-      'artifact reaches the runtime/compiler lanes — the lanes depend on the artifact, never the reverse',
-    ).toEqual([]);
-  });
-});
-
-describe('runtime lane closure', () => {
-  it('runtime lane does not import internal/journey', () => {
-    const violations: string[] = [];
-    for (const file of filesUnder(RUNTIME_LANE)) {
-      const specs = runtimeSpecifiersOf(readFileSync(file, 'utf8'));
-      for (const spec of specs) {
-        const target = resolveSpecifier(spec, file);
-        if (target?.startsWith(resolve(INTERNAL_ROOT, 'journey'))) {
-          violations.push(`${file} -> ${spec}`);
-        }
-      }
-    }
-    expect(violations, 'runtime files reach journey internals').toEqual([]);
-  });
-
-  it('runtime lane npm imports are journey-client types only', () => {
-    const violations: string[] = [];
-    for (const file of filesUnder(RUNTIME_LANE)) {
-      const specs = runtimeSpecifiersOf(readFileSync(file, 'utf8'));
-      for (const spec of specs) {
-        const allowlisted = RUNTIME_NPM_ALLOWLIST.includes(spec) || spec.startsWith('svelte');
-        if (!allowlisted && resolveSpecifier(spec, file) === null) {
-          violations.push(`${file} -> ${spec}`);
-        }
-      }
-    }
-    expect(
-      violations,
-      'runtime lane imports a runtime npm dependency outside journey-client/types',
-    ).toEqual([]);
-  });
-
-  it('runtime lane never imports the compiler lane', () => {
-    const violations: string[] = [];
-    for (const file of filesUnder(RUNTIME_LANE)) {
-      const text = stripComments(readFileSync(file, 'utf8'));
-      for (const spec of [...text.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].map(
-        (match) => match[1],
-      )) {
-        const target = resolveSpecifier(spec, file);
-        if (target?.startsWith(COMPILER_LANE)) {
-          violations.push(`${file} -> ${spec}`);
-        }
-      }
-    }
-    expect(violations, 'runtime lane imports from the compiler lane').toEqual([]);
   });
 });

@@ -17,18 +17,15 @@ whichever consumer imports it.
 
 ```
 public/
-├── contracts/          # Prop contracts, placeholder declarations, public entry (index.ts)
+├── contracts/          # Prop contracts and public entry (index.ts)
 │   ├── index.ts        # The pinned entry surface custom components import from
-│   ├── prop-contracts.ts
-│   └── placeholders.ts # The closed placeholder declaration set
+│   └── prop-contracts.ts
 ├── journey/
 │   ├── callback-mapper.svelte       # Real preview/runtime callback adapter
 │   ├── _utilities/
 │   │   ├── callback-mapper.svelte   # Raw mapper used by journey stages
 │   │   └── registry/               # Generated custom registry host lane
 │   └── callbacks/                  # Real callback renderers, tests, stories, mocks
-├── compiler/           # Hosted-build rewrite pass (placeholder imports → runtime bindings)
-├── runtime/            # Runtime bindings + fallback contract (host-side)
 ├── components/         # Primitives, icons, compositions, locale-strings
 ├── protect/            # Protect store required by Ping Protect callbacks
 ├── i18n.utilities.ts   # i18n helpers (interpolate, textToKey, convertStringToKey)
@@ -42,14 +39,12 @@ public/
 ## Callback rendering
 
 The `CallbackMapper` export from `contracts/index.ts` is the real callback
-adapter. Preview resolution and runtime bindings use that same adapter, which
-hydrates AM payloads with journey-client and delegates to the raw mapper and
-callbacks under `journey/`. Preview fixtures mock journey step data only.
+adapter. It hydrates AM payloads with journey-client and delegates to the raw
+mapper and callbacks under `journey/`. Preview and runtime use that same
+adapter, and preview fixtures mock journey step data only.
 
-The closed placeholder declaration API and its compiler/runtime lanes remain
-available separately from the curated real mapper entry. The generated custom
-registry is host code because populated entries import customer components
-outside the artifact.
+The generated custom registry is host code because populated entries import
+customer components outside the artifact.
 
 ## Path aliases
 
