@@ -138,4 +138,4 @@ Commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore
 
 ---
 
-&copy; Copyright 2022-2025 Ping Identity Corporation. All Rights Reserved.
+&copy; Copyright 2022-2026 Ping Identity Corporation. All Rights Reserved.
