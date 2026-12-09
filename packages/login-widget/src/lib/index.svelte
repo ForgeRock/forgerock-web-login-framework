@@ -35,7 +35,7 @@
 
   export let type: 'modal' | 'inline' = 'modal';
 
-  const { customBundle, journeyStore } = api.getStores();
+  const { customBundle, journeyStore } = api.getDependencies();
 
   // Variables that reference the Svelte component and the DOM elements
   let dialogComp: SvelteComponent;

@@ -97,7 +97,7 @@ describe('widgetApiFactory', () => {
     it('exposes the expected top-level API members', async () => {
       const api = await importSubject();
       expect(Object.keys(api).sort()).toEqual(
-        ['component', 'configure', 'getStores', 'journey', 'protect', 'user'].sort(),
+        ['component', 'configure', 'getDependencies', 'journey', 'protect', 'user'].sort(),
       );
     });
   });
@@ -360,7 +360,7 @@ describe('widgetApiFactory', () => {
       const api = await importSubject();
       // await configure() guarantees the OIDC client is constructed before logout.
       await api.configure({ serverConfig: validServerConfig, oidcClient: validOidcClient });
-      const { oauthStore, userStore, journeyStore } = api.getStores();
+      const { oauthStore, userStore, journeyStore } = api.getDependencies();
 
       await api.user.logout();
 
@@ -384,7 +384,7 @@ describe('widgetApiFactory', () => {
       );
       const api = await importSubject();
       await api.configure({ serverConfig: validServerConfig, oidcClient: validOidcClient });
-      const { oauthStore, userStore, journeyStore } = api.getStores();
+      const { oauthStore, userStore, journeyStore } = api.getDependencies();
 
       await expect(api.user.logout()).rejects.toThrow('terminate failed');
 
@@ -495,7 +495,7 @@ describe('widgetApiFactory', () => {
     it('exposes a usable journeyStore — its initial value is observable via subscribe', async () => {
       const api = await importSubject();
       await api.configure({ serverConfig: validServerConfig });
-      const { journeyStore } = api.getStores();
+      const { journeyStore } = api.getDependencies();
 
       const value = readStore(journeyStore);
       expect(value).toMatchObject({
@@ -510,7 +510,7 @@ describe('widgetApiFactory', () => {
     it('journeyStore.reset() does not throw — the regression that broke user.logout()', async () => {
       const api = await importSubject();
       await api.configure({ serverConfig: validServerConfig });
-      const { journeyStore } = api.getStores();
+      const { journeyStore } = api.getDependencies();
       expect(() => journeyStore.reset()).not.toThrow();
     });
   });
@@ -523,7 +523,7 @@ describe('widgetApiFactory', () => {
         customComponents: { url: 'https://host/custom/bundle.js' },
       });
 
-      const { customBundle } = api.getStores();
+      const { customBundle } = api.getDependencies();
       // Node cannot import an https: URL, so the loader degrades to null —
       // the assertion is that configure() awaited the load and settled the
       // bundle rather than rejecting or blocking configure().
@@ -546,7 +546,7 @@ describe('widgetApiFactory', () => {
           customComponents: { manifest: 'https://host/api/components/manifest' },
         });
 
-        const { customBundle } = api.getStores();
+        const { customBundle } = api.getDependencies();
         // The manifest fetch itself is the contract under test; the resolved
         // URL then fails to import under Node and degrades to null.
         expect(customBundle).toBeNull();
@@ -576,7 +576,7 @@ describe('widgetApiFactory', () => {
           }),
         ).resolves.toBeUndefined();
 
-        const { customBundle } = api.getStores();
+        const { customBundle } = api.getDependencies();
         expect(customBundle).toBeNull();
       } finally {
         vi.unstubAllGlobals();

@@ -54,7 +54,7 @@ import type { JourneyStore, JourneyStoreValue } from '$journey/journey.interface
  * @returns {object} - The widget API
  * @property {object} componentApi - The component API for either inline or modal
  * @property {function} configure - Async; configures the widget and constructs its clients
- * @property {function} getStores - Returns the stores and the configured custom bundle
+ * @property {function} getDependencies - Returns the stores and the configured custom bundle
  * @property {object} journey - the journey API
  * @property {object} protect - the PingOne Protect API
  * @property {object} user - the user API
@@ -66,7 +66,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
   let userStore: UserStore;
   let oidcClientStore: OidcClientStore | undefined;
 
-  function getStores() {
+  function getDependencies() {
     return {
       customBundle,
       journeyStore,
@@ -309,7 +309,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
   return {
     component: componentApi,
     configure,
-    getStores,
+    getDependencies,
     journey,
     protect: {
       start: protectStore.start,
