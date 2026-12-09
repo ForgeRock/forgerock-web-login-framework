@@ -26,7 +26,7 @@
     JourneyStep,
   } from '@forgerock/journey-client/types';
 
-  import type { StageFormObject, StageJourneyObject } from '$journey/journey.interfaces';
+  import type { StageFormObject, StageJourneyObject } from '$public/journey/journey.interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
   export let form: StageFormObject;

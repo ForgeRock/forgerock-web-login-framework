@@ -28,7 +28,7 @@ const STALE_REGISTRY_NOTE =
   'regenerates on the next successful scan.';
 
 /**
- * Regenerates `internal/journey/_utilities/registry/custom-registry.ts` by scanning
+ * Regenerates `public/journey/_utilities/registry/custom-registry.ts` by scanning
  * `experimental/custom/{stages,callbacks}/` for `@component`-annotated
  * Svelte files, and seeds the page header/footer wrapper files into
  * `experimental/custom/{header,footer}/` when absent. Both run at

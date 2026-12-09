@@ -9,18 +9,18 @@
 
 <script lang="ts">
   import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
-  import { initialize as initializeLinks } from '$internal/links.store';
-  import { initialize as initializeStyles } from '$internal/style.store';
   import { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/metadata.utilities';
   import { initCheckValidation } from '$journey/stages/_utilities/step.utilities';
   import Generic from '$journey/stages/generic.svelte';
   import Centered from '$public/components/primitives/box/centered.svelte';
+  import { initialize as initializeLinks } from '$public/links.store';
+  import { initialize as initializeStyles } from '$public/style.store';
 
   import type { JourneyStep } from '@forgerock/journey-client/types';
   import type { z } from 'zod';
 
-  import type { partialStyleSchema } from '$internal/style.store';
-  import type { StageFormObject, StageJourneyObject } from '$journey/journey.interfaces';
+  import type { StageFormObject, StageJourneyObject } from '$public/journey/journey.interfaces';
+  import type { partialStyleSchema } from '$public/style.store';
 
   export let form: StageFormObject;
   export let journey: StageJourneyObject;

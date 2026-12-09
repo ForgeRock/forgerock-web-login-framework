@@ -11,7 +11,7 @@
   import { configuredJourneysStore } from '$journey/config.store';
   import { interpolate } from '$public/i18n.utilities';
 
-  import type { StageJourneyObject } from '$journey/journey.interfaces';
+  import type { StageJourneyObject } from '$public/journey/journey.interfaces';
 
   export let journey: StageJourneyObject;
 

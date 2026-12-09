@@ -16,13 +16,13 @@
   import Form from '$components/primitives/form/form.svelte';
   import Text from '$components/primitives/text/text.svelte';
   import { interpolate } from '$internal/_utilities/i18n.utilities';
-  import { styleStore } from '$internal/style.store';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
+  import { styleStore } from '$public/style.store';
 
   import type { TextOutputCallback } from '@forgerock/journey-client/types';
   import type { JourneyStep } from '@forgerock/journey-client/types';
 
-  import type { StageFormObject, StageJourneyObject } from '$journey/journey.interfaces';
+  import type { StageFormObject, StageJourneyObject } from '$public/journey/journey.interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
   export let form: StageFormObject;

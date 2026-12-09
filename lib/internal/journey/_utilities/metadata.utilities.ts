@@ -20,7 +20,7 @@ import {
 import type { BaseCallback, JourneyStep } from '@forgerock/journey-client/types';
 import type { FullAutoFill } from 'svelte/elements';
 
-import type { CallbackMetadata } from '$journey/journey.interfaces';
+import type { CallbackMetadata } from '$public/journey/journey.interfaces';
 
 const captchaCallbackTypes = new Set(['ReCaptchaCallback', 'ReCaptchaEnterpriseCallback']);
 

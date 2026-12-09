@@ -20,7 +20,7 @@
 
   import type { SvelteComponent } from 'svelte';
 
-  import type { JourneyStore, StageRegistryEntry } from '$journey/journey.interfaces';
+  import type { JourneyStore, StageRegistryEntry } from '$public/journey/journey.interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
   export let displayIcon: boolean;

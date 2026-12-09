@@ -416,7 +416,7 @@ export const seedMissingWrappers = (projectDir: string) =>
 /**
  * Scans `experimental/custom/{stages,callbacks}/` for `@component`-annotated
  * Svelte files and writes
- * `internal/journey/_utilities/registry/custom-registry.ts`.
+ * `public/journey/_utilities/registry/custom-registry.ts`.
  *
  * All I/O runs in-process via the platform `FileSystem` service — no subprocess
  * spawning. Validation errors across multiple components are collected and
@@ -429,14 +429,7 @@ export const runRegistryScript = (projectDir: string) =>
     const path = yield* Path.Path;
     const stageDir = path.join(projectDir, 'experimental', 'custom', 'stages');
     const callbackDir = path.join(projectDir, 'experimental', 'custom', 'callbacks');
-    const registryDir = path.join(
-      projectDir,
-      'lib',
-      'internal',
-      'journey',
-      '_utilities',
-      'registry',
-    );
+    const registryDir = path.join(projectDir, 'lib', 'public', 'journey', '_utilities', 'registry');
     const registryPath = path.join(registryDir, 'custom-registry.ts');
 
     // Validate mode across the directory scans: a stage scan error must not

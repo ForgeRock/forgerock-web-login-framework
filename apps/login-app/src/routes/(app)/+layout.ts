@@ -8,9 +8,9 @@
  **/
 
 import '../../app.css';
-import { initialize as initializeLinks } from '$internal/links.store';
-import { initialize as initializeStyles } from '$internal/style.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
+import { initialize as initializeLinks } from '$public/links.store';
+import { initialize as initializeStyles } from '$public/style.store';
 
 import type { LayoutLoad } from './$types';
 

@@ -8,19 +8,21 @@
 
 import { describe, expect, it } from 'vitest';
 
+import RealCallbackMapper from '$public/journey/callback-mapper.svelte';
 import { PLACEHOLDER_NAMES } from './placeholders';
 import { previewStubFor } from './preview-stubs';
 
 describe('previewStubFor', () => {
-  it('resolves a stub for every name in the closed placeholder set', () => {
+  it('resolves a real component for every declared placeholder', () => {
     const unresolved = PLACEHOLDER_NAMES.filter((name) => previewStubFor(name) === undefined);
-    expect(unresolved, `placeholder(s) without a preview stub: ${unresolved.join(', ')}`).toEqual(
-      [],
-    );
+    expect(
+      unresolved,
+      `placeholder(s) without a real preview component: ${unresolved.join(', ')}`,
+    ).toEqual([]);
   });
 
-  it('resolves the CallbackMapper stub component', () => {
-    expect(previewStubFor('CallbackMapper')).toBeDefined();
+  it('resolves the real CallbackMapper component', () => {
+    expect(previewStubFor('CallbackMapper')?.component).toBe(RealCallbackMapper);
   });
 
   it('returns undefined for a name outside the closed set', () => {

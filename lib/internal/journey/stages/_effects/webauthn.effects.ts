@@ -11,7 +11,7 @@ import { WebAuthn } from '@forgerock/journey-client/webauthn';
 
 import { isPasskeyAutofillStep } from '../_utilities/webauthn.utilities';
 
-import type { JourneyStore, StepTypes } from '$journey/journey.interfaces';
+import type { JourneyStore, StepTypes } from '$public/journey/journey.interfaces';
 
 /**
  * @function setupPasskeyAutofill - subscribes to journey changes and attempts passkey autofill on eligible steps

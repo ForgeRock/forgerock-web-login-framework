@@ -10,7 +10,7 @@
 <script lang="ts">
   import { buildThemeVarsEntries } from '$internal/_utilities/theme.utilities';
 
-  import type { ThemeObject } from '$internal/style.store';
+  import type { ThemeObject } from '$public/style.store';
 
   export let data: { idmTheme?: ThemeObject; backgroundImageUrl?: string };
 

@@ -40,8 +40,13 @@ import type {
 } from '@forgerock/journey-client/types';
 import type { Writable } from 'svelte/store';
 
-import type { JourneyStore, JourneyStoreValue, StackStore, StepTypes } from './journey.interfaces';
 import type { Maybe } from '$public/interfaces';
+import type {
+  JourneyStore,
+  JourneyStoreValue,
+  StackStore,
+  StepTypes,
+} from '$public/journey/journey.interfaces';
 
 /**
  * Configure Journey Client

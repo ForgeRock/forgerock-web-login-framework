@@ -7,34 +7,30 @@
  **/
 
 /**
- * The placeholder-to-stub resolution table for the editor sandbox.
+ * The preview component resolution table for the editor sandbox.
  *
- * One preview stub per declared placeholder: the sandbox looks a placeholder
- * name up here and binds customer components to the returned component for
- * preview. The table is keyed by the closed placeholder union, so adding a
- * placeholder name without adding its stub is a type error, and an unknown
- * name has no entry to find.
+ * The sandbox binds each declared placeholder name to its real component.
+ * The closed union keeps lookup exhaustive, and unknown names have no entry.
  */
 
-import CallbackMapperStub from './callback-mapper-stub.svelte';
+import CallbackMapper from '$public/journey/callback-mapper.svelte';
 import { isPlaceholderName } from './placeholders';
 
 import type { PlaceholderName } from './placeholders';
 
 interface PreviewStub {
-  readonly component: typeof CallbackMapperStub;
+  readonly component: typeof CallbackMapper;
 }
 
 /**
- * The closed stub registry, typed so every placeholder name must have an
- * entry. A component value stands in for each placeholder; the shape is
- * uniform on purpose so the sandbox binds without branching.
+ * The closed preview registry, typed so every placeholder name must have an
+ * entry. The uniform shape lets the sandbox bind without branching.
  */
 const PREVIEW_STUBS: Readonly<Record<PlaceholderName, PreviewStub>> = {
-  CallbackMapper: { component: CallbackMapperStub },
+  CallbackMapper: { component: CallbackMapper },
 };
 
-/** The preview stub for a declared placeholder, undefined when unknown. */
+/** The real preview component for a declared placeholder, undefined when unknown. */
 export function previewStubFor(name: string): PreviewStub | undefined {
   if (!isPlaceholderName(name)) {
     return undefined;

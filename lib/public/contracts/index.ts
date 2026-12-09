@@ -10,11 +10,9 @@
  * Shared artifact entry.
  *
  * The artifact is the small, versioned, hostable module that customer
- * components and the editor import: the prop contracts, the closed placeholder
- * declarations, and the direction-clean primitives re-exports. It must never
- * reach journey internals — placeholders declare what a component may use,
- * and the runtime binds the real implementations (asserted by the artifact
- * closure test).
+ * components and the editor import: prop contracts, real callback rendering,
+ * and direction-clean UI primitives. Its complete import closure stays under
+ * public/, as asserted by the artifact closure test.
  */
 
 // ─── Prop contracts ──────────────────────────────────────────────────────────
@@ -46,11 +44,15 @@ export type {
   PlaceholderName,
 } from './placeholders';
 
-// ─── Preview stubs ───────────────────────────────────────────────────────────
+// ─── Real callback rendering ─────────────────────────────────────────────────
+
+/** Renders the built-in or custom callback component for one AM callback payload. */
+export { default as CallbackMapper } from '../journey/callback-mapper.svelte';
+
+// ─── Preview components ──────────────────────────────────────────────────────
 /**
- * The placeholder-to-stub resolution the editor sandbox binds for preview.
- * Part of the artifact's public surface: the sandbox imports this lookup, the
- * hosted build replaces the binding with the runtime implementations.
+ * Resolves the same real callback components for preview and runtime. The
+ * lookup remains part of the placeholder compatibility surface.
  */
 
 export { previewStubFor } from './preview-stubs';

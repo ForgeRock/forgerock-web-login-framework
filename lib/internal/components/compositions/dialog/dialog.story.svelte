@@ -10,15 +10,15 @@
 <script lang="ts">
   import Input from '$components/compositions/input-floating/floating-label.svelte';
   import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
-  import { initialize } from '$internal/style.store';
   /* eslint @typescript-eslint/no-empty-function: "off" */
   import Button from '$public/components/primitives/button/button.svelte';
   import Form from '$public/components/primitives/form/form.svelte';
+  import { initialize } from '$public/style.store';
   import Dialog from './dialog.svelte';
 
   import type { z } from 'zod';
 
-  import type { logoSchema } from '$internal/style.store';
+  import type { logoSchema } from '$public/style.store';
 
   // TODO: Export controls for changing dialog context
   export let forceOpen: boolean;

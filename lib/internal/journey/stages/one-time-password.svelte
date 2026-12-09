@@ -11,8 +11,6 @@
   import { callbackType } from '@forgerock/journey-client';
   import { afterUpdate } from 'svelte';
 
-  import { styleStore as style } from '$internal/style.store';
-  import CallbackMapper from '$journey/_utilities/callback-mapper.svelte';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
   import T from '$public/components/_utilities/locale-strings.svelte';
   import KeyIcon from '$public/components/icons/key-icon.svelte';
@@ -22,6 +20,8 @@
   import Form from '$public/components/primitives/form/form.svelte';
   // i18n
   import { interpolate } from '$public/i18n.utilities';
+  import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
+  import { styleStore as style } from '$public/style.store';
 
   import type {
     BaseCallback,
@@ -29,14 +29,14 @@
     JourneyStep,
   } from '@forgerock/journey-client/types';
 
+  import type { Maybe } from '$public/interfaces';
   // Types
   import type {
     CallbackMetadata,
     StageFormObject,
     StageJourneyObject,
     StepMetadata,
-  } from '$journey/journey.interfaces';
-  import type { Maybe } from '$public/interfaces';
+  } from '$public/journey/journey.interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
   export let form: StageFormObject;

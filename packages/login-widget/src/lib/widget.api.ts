@@ -13,15 +13,15 @@ import { logErrorAndThrow } from '$internal/_utilities/errors.utilities';
 import { captchaConfigSchema } from '$internal/captcha.config';
 // Import the stores for initialization
 import { componentStore } from '$internal/component.store';
-import { initialize as initializeLinks } from '$internal/links.store';
 import { initialize as initializeContent } from '$internal/locale.store';
 import { initialize as initializeOauth } from '$internal/oauth/oauth.store';
 import { createOidcClientStore } from '$internal/oidc/oidc.store';
-import { protectStore } from '$internal/protect/protect.store';
-import { initialize as initializeStyle } from '$internal/style.store';
 import { initialize as initializeUser } from '$internal/user/user.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
 import { getJourneyClient, initialize as initializeJourney } from '$journey/journey.store';
+import { initialize as initializeLinks } from '$public/links.store';
+import { protectStore } from '$public/protect/protect.store';
+import { initialize as initializeStyle } from '$public/style.store';
 import {
   loggerConfigSchema,
   middlewareSchema,
@@ -43,7 +43,7 @@ import type {
 import type { OAuthStore, OAuthTokenStoreValue } from '$internal/oauth/oauth.store';
 import type { OidcClientStore } from '$internal/oidc/oidc.store';
 import type { UserStore, UserStoreValue } from '$internal/user/user.store';
-import type { JourneyStore, JourneyStoreValue } from '$journey/journey.interfaces';
+import type { JourneyStore, JourneyStoreValue } from '$public/journey/journey.interfaces';
 
 /**
  * @function widgetApiFactory - Creates the widget API

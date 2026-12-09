@@ -7,7 +7,7 @@
  *
  **/
 
-import type { LogoObject, StyleObject, ThemeObject } from '$internal/style.store';
+import type { LogoObject, StyleObject, ThemeObject } from '$public/style.store';
 
 /**
  * Resolves a Page Node `themeId` against a widget-supplied theme catalog.

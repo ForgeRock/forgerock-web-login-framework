@@ -17,7 +17,7 @@
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';
 
-  import type { JourneyStore } from '$journey/journey.interfaces';
+  import type { JourneyStore } from '$public/journey/journey.interfaces';
 
   /** @type {import('./$types').PageData} */
   export let data;

@@ -26,7 +26,7 @@
   // Types
   import type { JourneyStep } from '@forgerock/journey-client/types';
 
-  import type { StageFormObject } from '$journey/journey.interfaces';
+  import type { StageFormObject } from '$public/journey/journey.interfaces';
 
   // TODO: refactor the map stage to component utility to allow passing in FRWebAuthn
   export let allowWebAuthn = true;

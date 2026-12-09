@@ -9,7 +9,7 @@
 
 import { buildLogoVarsEntries, buildThemeVarsEntries } from '$internal/_utilities/theme.utilities';
 
-import type { LogoObject, ThemeObject } from '$internal/style.store';
+import type { LogoObject, ThemeObject } from '$public/style.store';
 
 /**
  * Applies IDM theme values as CSS custom properties on a root element.

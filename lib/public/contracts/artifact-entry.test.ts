@@ -82,12 +82,8 @@ describe('artifact entry surface', () => {
     }
   });
 
-  it('does not re-export the placeholder handle from the bare entry', () => {
-    // The hosted-build rewrite rewrites imports of the placeholders subpath
-    // only; a handle on the bare entry would be a sanctioned-looking import
-    // surface the rewrite never sees, so the handle is importable from the
-    // subpath alone.
-    expect('CallbackMapper' in entry).toBe(false);
+  it('re-exports the real CallbackMapper from the bare entry', () => {
+    expect(entry.CallbackMapper).toBeDefined();
     expect('placeholderContract' in entry).toBe(false);
   });
 });

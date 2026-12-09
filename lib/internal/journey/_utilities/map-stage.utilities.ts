@@ -20,12 +20,16 @@ import QrCode from '$journey/stages/qr-code.svelte';
 import RecoveryCodesStage from '$journey/stages/recovery-codes.svelte';
 import Registration from '$journey/stages/registration.svelte';
 import WebAuthnStage from '$journey/stages/webauthn.svelte';
+import { customStageRegistry } from '$public/journey/_utilities/registry/custom-registry';
 import { isMixedLoginWebAuthnStep } from '../stages/_utilities/webauthn.utilities';
-import { customStageRegistry } from './registry/custom-registry';
 
 import type { SuspendedTextOutputCallback } from '@forgerock/journey-client/types';
 
-import type { StageComponent, StageRegistryEntry, StepTypes } from '$journey/journey.interfaces';
+import type {
+  StageComponent,
+  StageRegistryEntry,
+  StepTypes,
+} from '$public/journey/journey.interfaces';
 
 /**
  * @function mapStepToStage - Maps the current step to the proper stage component.

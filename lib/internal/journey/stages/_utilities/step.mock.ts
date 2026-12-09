@@ -9,7 +9,7 @@
 
 import { callbackType } from '@forgerock/journey-client';
 
-import { createJourneyStep } from '$journey/_utilities/step.mock';
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
 
 export const previousRegistrationStep = createJourneyStep({
   authId: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9',

@@ -19,7 +19,7 @@
  */
 
 import { isPlaceholderName } from '$public/contracts/placeholders';
-import CallbackMapperBinding from './callback-mapper-binding.svelte';
+import CallbackMapperBinding from '$public/journey/callback-mapper.svelte';
 
 import type { PlaceholderName } from '$public/contracts/placeholders';
 

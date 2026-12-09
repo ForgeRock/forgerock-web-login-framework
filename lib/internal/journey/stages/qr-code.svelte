@@ -12,10 +12,6 @@
   import { QRCode } from '@forgerock/journey-client/qr-code';
   import { afterUpdate, onMount } from 'svelte';
 
-  import { styleStore as style } from '$internal/style.store';
-  import CallbackMapper from '$journey/_utilities/callback-mapper.svelte';
-  // Import callback components
-  import PollingWait from '$journey/callbacks/polling-wait/polling-wait.svelte';
   import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
   import T from '$public/components/_utilities/locale-strings.svelte';
   import ClipboardIcon from '$public/components/icons/clipboard-icon.svelte';
@@ -28,6 +24,10 @@
   import Spinner from '$public/components/primitives/spinner/spinner.svelte';
   // i18n
   import { interpolate } from '$public/i18n.utilities';
+  import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
+  // Import callback components
+  import PollingWait from '$public/journey/callbacks/polling-wait/polling-wait.svelte';
+  import { styleStore as style } from '$public/style.store';
 
   import type {
     BaseCallback,
@@ -36,14 +36,14 @@
     PollingWaitCallback,
   } from '@forgerock/journey-client/types';
 
+  import type { Maybe } from '$public/interfaces';
   // Types
   import type {
     CallbackMetadata,
     StageFormObject,
     StageJourneyObject,
     StepMetadata,
-  } from '$journey/journey.interfaces';
-  import type { Maybe } from '$public/interfaces';
+  } from '$public/journey/journey.interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
   export let form: StageFormObject;

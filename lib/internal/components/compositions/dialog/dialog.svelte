@@ -9,9 +9,9 @@
 
 <script lang="ts">
   import { closeComponent } from '$internal/component.store';
-  import { styleStore } from '$internal/style.store';
   import T from '$public/components/_utilities/locale-strings.svelte';
   import XIcon from '$public/components/icons/x-icon.svelte';
+  import { styleStore } from '$public/style.store';
 
   import type { ComponentStoreValue } from '$internal/component.store';
 

@@ -15,7 +15,7 @@ import type {
   SelectIdPCallback,
 } from '@forgerock/journey-client/types';
 
-import type { CallbackMetadata } from '$journey/journey.interfaces';
+import type { CallbackMetadata } from '$public/journey/journey.interfaces';
 
 const selfSubmittingCallbacks = [
   callbackType.ConfirmationCallback,

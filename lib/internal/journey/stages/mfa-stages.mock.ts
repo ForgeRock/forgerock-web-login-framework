@@ -9,7 +9,7 @@
 
 import { callbackType } from '@forgerock/journey-client';
 
-import { createJourneyStep } from '../_utilities/step.mock';
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
 import { usernamePasswordStep } from './step.mock';
 
 import type { JourneyStep, Step } from '@forgerock/journey-client/types';

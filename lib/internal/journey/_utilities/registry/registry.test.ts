@@ -411,7 +411,7 @@ describe('runRegistryScript', () => {
 
   const readRegistry = async () =>
     readFile(
-      join(tmpDir, 'lib', 'internal', 'journey', '_utilities', 'registry', 'custom-registry.ts'),
+      join(tmpDir, 'lib', 'public', 'journey', '_utilities', 'registry', 'custom-registry.ts'),
       'utf8',
     );
 
@@ -603,7 +603,7 @@ describe('customRegistry vite plugin', () => {
   };
 
   const registryPath = () =>
-    join(tmpDir, 'lib', 'internal', 'journey', '_utilities', 'registry', 'custom-registry.ts');
+    join(tmpDir, 'lib', 'public', 'journey', '_utilities', 'registry', 'custom-registry.ts');
 
   /** Writes the wrapper templates the plugin's seeding step reads. */
   const writePluginTemplates = async () => {

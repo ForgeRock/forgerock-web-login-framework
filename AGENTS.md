@@ -28,8 +28,8 @@ A **pnpm** monorepo (`pnpm@10.6.0`). Workspaces: `packages/*`, `apps/*`, `e2e`,
 - `lib/internal/` — framework runtime: stores, journey logic, OAuth (**not** a
   workspace)
 - `lib/public/` — public artifact for custom components: contract module,
-  placeholder declarations, UI primitives/icons/compositions, i18n chain,
-  locales (**not** a workspace)
+  real callback mapper/renderers, placeholder declarations, shared stores, UI
+  primitives/icons/compositions, i18n chain, locales (**not** a workspace)
 
 ### The `lib/` Directories
 
@@ -65,10 +65,10 @@ declare it in every workspace that compiles the importing code.**
 
 ### Public API
 
-`widgetApiFactory` (`packages/login-widget/src/lib/widget.api.ts`) wraps the
-`lib/internal/` stores into the exported public functions: `configure` (async — must be
-awaited at boot before any other API call), `journey`, `user`, `component`, and
-`protect`. `index.svelte` re-exports these from its module context.
+`widgetApiFactory` (`packages/login-widget/src/lib/widget.api.ts`) wraps framework
+stores from `lib/internal/` and `lib/public/` into the exported public functions:
+`configure` (async, must be awaited at boot before any other API call), `journey`,
+`user`, `component`, and `protect`. `index.svelte` re-exports these from its module context.
 
 ## Widget Build
 
@@ -169,36 +169,36 @@ secrets) for the Component API e2e tests — never needed in a local `.env`.
 
 ## Architecture Overview
 
-State and logic live in `lib/internal/` as **singleton Svelte stores** — there is no
-Redux/RTK and no network-client layer here (network calls are delegated to
-`@forgerock/journey-client` and `@forgerock/oidc-client`, which are bundled into
-the published output). The widget composes UI on top of those stores, and
-`packages/login-widget` packages the result for publishing.
+State stores live in `lib/internal/` or `lib/public/` according to their author-facing
+surface. There is no Redux/RTK and no network-client layer here; network calls are
+delegated to `@forgerock/journey-client` and `@forgerock/oidc-client`, which are
+bundled into the published output. The widget composes UI on top of those stores,
+and `packages/login-widget` packages the result for publishing.
 
-Dependencies flow in one direction — UI and the published package depend on
-`lib/internal/`, and internal may import the editor-facing surface from `lib/public/`,
-never the reverse:
+Dependencies flow in one direction. UI and the published package use both framework
+roots as needed, while internal may import from public and public never imports from
+internal:
 
 ```
 packages/login-widget  ──►  lib/internal/  ──►  @forgerock/journey-client
 apps/login-app         ──►  lib/internal/  ──►  @forgerock/oidc-client
-lib/internal/              ──►  lib/public/ (editor-facing surface only)
+packages/login-widget  ──►  lib/public/
+apps/login-app         ──►  lib/public/
+lib/internal/          ──►  lib/public/ (component, callback, and shared-store surface)
                                          (bundled runtime deps)
 ```
 
 **Store layer**: one singleton store per concern. `lib/internal/` holds
-`style.store.ts`, `links.store.ts`, `component.store.ts`,
-`oidc/oidc.store.ts`, `oauth/oauth.store.ts`, `user/user.store.ts`,
-`journey/journey.store.ts`, `journey/config.store.ts`; `lib/public/` holds
-`locale.store.ts` (the i18n chain moved there). Stores own state;
-everything else derives from them.
+`component.store.ts`, `oidc/oidc.store.ts`, `oauth/oauth.store.ts`,
+`user/user.store.ts`, `journey/journey.store.ts`, and `journey/config.store.ts`.
+`lib/public/` holds `locale.store.ts`, `style.store.ts`, `links.store.ts`, and
+`protect/protect.store.ts`. Stores own state; everything else derives from them.
 
-**Journey layer** (`lib/internal/journey/`): the authentication flow. Strict internal
-hierarchy — `_utilities/` (lowest) → `stages/` and `callbacks/`. **Callbacks
-must never import from `stages/`.** Shared logic belongs in
-`lib/internal/journey/_utilities/`. There is one directory per AM callback type under
-`callbacks/` (22 of them: `password`, `kba`, `choice`, `device-profile`,
-`ping-protect-evaluation`, `recaptcha-enterprise`, `select-idp`, …).
+**Journey layer**: orchestration, journey stores, shared journey helpers, and authored
+stages live in `lib/internal/journey/`. The real mapper and its 22 callback renderer
+directories live in `lib/public/journey/`. **Callbacks must never import from
+`stages/`.** Helpers required by public callbacks live under
+`lib/public/journey/callbacks/_utilities/` or `lib/public/journey/_utilities/`.
 
 **Component layer**: `lib/public/components/` holds the editor-facing surface
 (`primitives/` — atomic elements `button`, `input`, `label`, `spinner`, …;
@@ -229,22 +229,18 @@ swap point if storage ever moves off the filesystem.
 
 ```
 lib/internal/                      # Framework runtime — NOT a workspace, compiled per consumer
-├── *.store.ts                 # Singleton Svelte stores (style, links, component)
+├── *.store.ts                 # Internal singleton Svelte stores (component, journey, auth)
 ├── *.config.ts                # Config parsers (captcha.config.ts)
 ├── _utilities/                # Pure cross-cutting helpers
 ├── _effects/                  # Cross-cutting side-effects (theme.effects.ts)
 ├── components/
 │   └── compositions/          # Internal-resident compositions (dialog)
-├── journey/                   # Authentication flow
+├── journey/                   # Authentication flow orchestration
 │   ├── journey.store.ts       # Flow state + orchestration
 │   ├── config.store.ts
 │   ├── journey.svelte         # Flow component
-│   ├── journey.interfaces.ts
-│   ├── _utilities/            # Shared journey helpers (lowest layer)
-│   ├── stages/                # Step groupings (login, otp, qr-code, …)
-│   │   ├── _utilities/
-│   │   └── _effects/
-│   └── callbacks/             # One directory per AM callback type (22)
+│   ├── _utilities/            # Shared journey helpers and stage routing
+│   └── stages/                # Step groupings (login, otp, qr-code, …)
 │       ├── _utilities/
 │       └── _effects/
 ├── oidc/oidc.store.ts         # createOidcClientStore — shared OIDC client
@@ -253,7 +249,14 @@ lib/internal/                      # Framework runtime — NOT a workspace, comp
 └── server/                    # Server-side utilities
 
 lib/public/                    # Public artifact — NOT a workspace, compiled per consumer
-├── contracts/                 # Prop contracts, placeholder set, public entry (index.ts)
+├── contracts/                 # Prop contracts, placeholder set, real mapper entry (index.ts)
+├── journey/
+│   ├── callback-mapper.svelte # Real preview/runtime callback adapter
+│   ├── _utilities/            # Raw mapper, step fixtures, generated registry host lane
+│   ├── journey.interfaces.ts  # Shared journey/callback type contracts
+│   └── callbacks/             # Real callback renderers with colocated tests/stories
+│       ├── _utilities/
+│       └── _effects/
 ├── compiler/                  # Hosted-build rewrite pass (placeholders → runtime bindings)
 ├── runtime/                   # Runtime bindings + fallback contract (host-side)
 ├── components/
@@ -261,8 +264,11 @@ lib/public/                    # Public artifact — NOT a workspace, compiled p
 │   ├── compositions/          # Custom-component compositions (checkbox, select-stacked, …)
 │   ├── icons/
 │   └── _utilities/            # locale-strings, server-strings
+├── protect/protect.store.ts   # Protect store required by public callbacks
 ├── i18n.utilities.ts          # i18n helpers (interpolate, textToKey, convertStringToKey)
 ├── locale.store.ts            # Locale/content configuration store
+├── links.store.ts             # Links configuration store
+├── style.store.ts             # Styling configuration store
 ├── interfaces.ts              # Shared type contracts
 └── locales/                   # i18n message catalogs
 
@@ -302,7 +308,8 @@ Tests and stories are colocated with the source they cover.
 - `*.interfaces.ts` files have no runtime code — `type` and `interface` only.
 - Stores are singletons; derive computed values from store state rather than
   copying it.
-- `lib/internal/journey/callbacks/` must never import from `lib/internal/journey/stages/` —
-  shared logic lives in `lib/internal/journey/_utilities/`.
-- `lib/public/` never imports from `lib/internal/` — the artifact stays
-  journey-free (enforced by `lib/public/contracts/artifact-closure.test.ts`).
+- `lib/public/journey/callbacks/` must never import from `lib/internal/journey/stages/`.
+  Shared callback logic lives in `lib/public/journey/callbacks/_utilities/` or
+  `lib/public/journey/_utilities/`.
+- `lib/public/` never imports from `lib/internal/` (enforced by
+  `lib/public/contracts/artifact-closure.test.ts`).

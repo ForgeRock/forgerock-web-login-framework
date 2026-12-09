@@ -67,13 +67,9 @@ if (copiedCount === 0) {
 const internalFilesToCopy = [
   'captcha.config.d.ts',
   'component.store.d.ts',
-  'links.store.d.ts',
-  'style.store.d.ts',
   'oidc/oidc.store.d.ts',
   'oauth/oauth.store.d.ts',
   'user/user.store.d.ts',
-  'protect/protect.store.d.ts',
-  'journey/journey.interfaces.d.ts',
   'journey/config.store.d.ts',
 ];
 
@@ -106,11 +102,18 @@ console.log(
 );
 
 // --- Public type files referenced by widget types ---
-// The public artifact holds the i18n chain (locale store, interfaces); widget
-// types import them via $public/ aliases. They get copied into dist/public/
-// to match the alias rewriting in processTypes.mjs.
+// Public declarations cover i18n, shared interfaces, and relocated stores.
+// Widget types import them via $public/ aliases, so they are copied into
+// dist/public/ to match the alias rewriting in processTypes.mjs.
 
-const publicFilesToCopy = ['locale.store.d.ts', 'interfaces.d.ts'];
+const publicFilesToCopy = [
+  'interfaces.d.ts',
+  'journey/journey.interfaces.d.ts',
+  'links.store.d.ts',
+  'locale.store.d.ts',
+  'protect/protect.store.d.ts',
+  'style.store.d.ts',
+];
 
 const publicDir = join(repoRoot, 'lib', 'public');
 let publicCopiedCount = 0;

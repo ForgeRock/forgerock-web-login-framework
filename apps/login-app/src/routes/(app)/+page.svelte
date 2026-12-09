@@ -20,7 +20,6 @@
   import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
   import { resolvePageTheme } from '$internal/_utilities/theme.utilities';
   import { initialize as initializeContent } from '$internal/locale.store';
-  import { styleStore } from '$internal/style.store';
   import { deriveJourneyName } from '$journey/_utilities/journey-name.utilities';
   import {
     autoRestartStore,
@@ -30,13 +29,14 @@
   } from '$journey/journey.store';
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';
+  import { styleStore } from '$public/style.store';
   import {
     attachLegacyHashListener,
     buildLoginEntryQuery,
     runInitialEntry,
   } from './login-entry.effects';
 
-  import type { JourneyStore } from '$journey/journey.interfaces';
+  import type { JourneyStore } from '$public/journey/journey.interfaces';
 
   export let data: {
     wellknown: string;

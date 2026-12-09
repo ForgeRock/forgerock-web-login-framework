@@ -22,7 +22,7 @@ import type {
 import type { ComponentStoreValue } from '$internal/component.store';
 import type { OAuthTokenStoreValue as OAuthTokenStoreEventValue } from '$internal/oauth/oauth.store';
 import type { UserStoreValue as UserStoreEventValue } from '$internal/user/user.store';
-import type { JourneyStoreValue as JourneyStoreEventValue } from '$journey/journey.interfaces';
+import type { JourneyStoreValue as JourneyStoreEventValue } from '$public/journey/journey.interfaces';
 
 const _api = widgetApiFactory(componentApi());
 

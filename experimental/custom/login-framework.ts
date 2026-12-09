@@ -98,7 +98,7 @@ export { default as T } from '$public/components/_utilities/locale-strings.svelt
  * in the current step. Use this inside custom stage components so you don't
  * have to handle individual callback types yourself.
  */
-export { default as CallbackMapper } from '$journey/_utilities/callback-mapper.svelte';
+export { default as CallbackMapper } from '$public/journey/_utilities/callback-mapper.svelte';
 
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
@@ -151,7 +151,7 @@ export { convertStringToKey } from '$public/i18n.utilities';
 export { captureLinks } from '$journey/stages/_utilities/stage.utilities';
 
 /** Svelte readable store that holds the current resolved widget style object. */
-export { styleStore } from '$internal/style.store';
+export { styleStore } from '$public/style.store';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -166,7 +166,7 @@ export type {
   StageFormObject,
   /** Shape of the `journey` prop passed to every stage component. */
   StageJourneyObject,
-} from '$journey/journey.interfaces';
+} from '$public/journey/journey.interfaces';
 
 /** A value that may be undefined — equivalent to `T | undefined`. */
 export type { Maybe } from '$public/interfaces';
@@ -178,7 +178,7 @@ export type { Maybe } from '$public/interfaces';
  *
  * Usage: export let style: StyleObject = {};
  */
-export type { StyleObject } from '$internal/style.store';
+export type { StyleObject } from '$public/style.store';
 
 /** Base type for any AM callback. Use as the prop type when authoring a custom callback. */
 export type { BaseCallback } from '@forgerock/journey-client/types';
@@ -205,7 +205,7 @@ export interface CustomWrapperProps {
  * Builds a `JourneyStep` from a raw AM `Step` payload. Use inside `.mock.ts`
  * files to produce the `step` value passed to a custom callback or stage story.
  */
-export { createJourneyStep } from '$journey/_utilities/step.mock';
+export { createJourneyStep } from '$public/journey/_utilities/step.mock';
 
 /**
  * Builds the per-callback metadata array a stage component expects. Pair with
@@ -220,10 +220,10 @@ export { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/me
 export { initCheckValidation } from '$journey/stages/_utilities/step.utilities';
 
 /** Initialise the in-page links store. Call inside a story before rendering a stage. */
-export { initialize as initializeLinks } from '$internal/links.store';
+export { initialize as initializeLinks } from '$public/links.store';
 
 /** Initialise the widget style store. Call inside a story before rendering a stage. */
-export { initialize as initializeStyles } from '$internal/style.store';
+export { initialize as initializeStyles } from '$public/style.store';
 
 /**
  * Initialise the locale store with the browser locale and any custom string

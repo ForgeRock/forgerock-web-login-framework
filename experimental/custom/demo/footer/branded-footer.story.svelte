@@ -8,7 +8,7 @@
 
 <script lang="ts">
   import Centered from '$components/primitives/box/centered.svelte';
-  import { initialize as initializeStyles } from '$internal/style.store';
+  import { initialize as initializeStyles } from '$public/style.store';
   import BrandedFooter from './branded-footer.svelte';
 
   /**

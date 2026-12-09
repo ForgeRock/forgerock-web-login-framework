@@ -10,8 +10,8 @@
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { writable } from 'svelte/store';
 
-import { createJourneyStep } from '$journey/_utilities/step.mock';
 import { initialize } from '$journey/config.store';
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
 import {
   adminRegInvalidInviteStep,
   adminRegOtpErrorStep,

@@ -13,26 +13,15 @@ import { describe, expect, it } from 'vitest';
 /**
  * Closure test for the public artifact.
  *
- * The artifact is everything under `public/` except the runtime and compiler
- * lanes: the contracts module (prop contracts, the closed placeholder set),
- * the physically moved editor surface (primitives, icons, the i18n chain,
- * locale-strings, interfaces), and the preview stubs. The artifact is the
- * small, hostable module. It must never reach journey internals: a placeholder
- * declares what a component may use, and the runtime binds the real
- * implementations, so the mapper itself stays out of the artifact.
+ * The artifact is everything under `public/` except the runtime, compiler,
+ * and generated custom-component registry lanes. It includes real callback
+ * rendering and every dependency those renderers require. Every reachable
+ * built-in module must remain under public/, with no public-to-internal edge.
  *
- * These assertions make every artifact change a loud, reviewed event. Rather
- * than diffing against a pinned manifest file, the closure is bounded
- * structurally: every module reachable from the artifact must live inside
- * the artifact, and `internal/journey/` must stay out of the artifact's graph
- * entirely. The zero-internal-alias rule keeps the artifact physically
- * self-contained and hostable with stable URLs.
- *
- * The runtime lane (`public/runtime/`) is the one sanctioned journey
- * touchpoint. It stands in for the host's module graph and is not part of
- * the artifact. Its reach is bounded in its own describe block. The compiler
- * lane (`public/compiler/`) sits beside the artifact but is not importable
- * from it.
+ * The generated registry is host code: populated entries import customer
+ * components outside the artifact. It is excluded explicitly rather than
+ * weakening the closure rule for built-in modules. The runtime and compiler
+ * lanes sit beside the artifact and are bounded independently.
  */
 
 const REPO_ROOT = resolve(__dirname, '../..');
@@ -41,6 +30,10 @@ const PUBLIC_ROOT = resolve(REPO_ROOT, 'public');
 const ARTIFACT_ROOT = PUBLIC_ROOT;
 const RUNTIME_LANE = resolve(PUBLIC_ROOT, 'runtime');
 const COMPILER_LANE = resolve(PUBLIC_ROOT, 'compiler');
+const GENERATED_HOST_REGISTRY = resolve(
+  PUBLIC_ROOT,
+  'journey/_utilities/registry/custom-registry.ts',
+);
 
 /** Alias map mirrored from the consumer configs' paths. */
 const ALIAS_MAP: Record<string, string> = {
@@ -53,8 +46,8 @@ const ALIAS_MAP: Record<string, string> = {
 
 /**
  * Internal modules the artifact may reach. The artifact is physically
- * self-contained, with contracts, components, and the i18n chain under
- * `public/`, so nothing in internal is reachable at runtime. Deliberate empty
+ * self-contained, with contracts, real callback rendering, UI components,
+ * stores, and the i18n chain under public/. Deliberate empty
  * list: a new internal reach means editing this list, which makes the change
  * reviewed. Story and test files are excluded from the runtime sweep as
  * repo-internal; they must not become a route for internal reaches to return.
@@ -62,13 +55,19 @@ const ALIAS_MAP: Record<string, string> = {
 const ARTIFACT_INTERNAL_FILE_ALLOWLIST: string[] = [];
 
 /** npm specifiers allowed inside the artifact's runtime graph. */
-const ARTIFACT_NPM_ALLOWLIST = ['svelte', 'svelte/store', 'svelte/elements', 'xss', 'zod'];
+const ARTIFACT_NPM_ALLOWLIST = [
+  '@forgerock/journey-client',
+  '@forgerock/protect',
+  'svelte',
+  'svelte/store',
+  'svelte/elements',
+  'xss',
+  'zod',
+];
 
 /**
- * npm specifiers allowed inside the runtime lane. The type imports come from
- * the journey client's types subpath (wire callback shapes only); the value
- * import of the callback factory comes from the journey client's main entry,
- * a runtime dependency of the binding itself.
+ * npm specifiers allowed inside the runtime lane. Callback wiring may use the
+ * journey client's runtime entry and wire callback types.
  */
 const RUNTIME_NPM_ALLOWLIST = ['@forgerock/journey-client', '@forgerock/journey-client/types'];
 
@@ -139,7 +138,7 @@ function runtimeClosure(rootFiles: string[]): Set<string> {
     const text = readFileSync(current, 'utf8');
     for (const match of text.matchAll(edgeRe)) {
       const target = resolveSpecifier(match[1], current);
-      if (target) {
+      if (target && target !== GENERATED_HOST_REGISTRY) {
         queue.push(target);
       }
     }
@@ -192,7 +191,10 @@ function isDirectory(path: string): boolean {
  */
 function artifactSeedFiles(): string[] {
   return filesUnder(PUBLIC_ROOT).filter(
-    (file) => !file.startsWith(RUNTIME_LANE) && !file.startsWith(COMPILER_LANE),
+    (file) =>
+      !file.startsWith(RUNTIME_LANE) &&
+      !file.startsWith(COMPILER_LANE) &&
+      file !== GENERATED_HOST_REGISTRY,
   );
 }
 
@@ -207,6 +209,14 @@ describe('public artifact closure', () => {
     expect(ALIAS_MAP).not.toHaveProperty('$shared');
     expect(ALIAS_MAP.$internal).toBe(INTERNAL_ROOT);
     expect(ALIAS_MAP.$public).toBe(PUBLIC_ROOT);
+  });
+
+  it('hosts the real mapper and callback components under public/', () => {
+    expect(exists(resolve(PUBLIC_ROOT, 'journey/_utilities/callback-mapper.svelte'))).toBe(true);
+    expect(exists(resolve(PUBLIC_ROOT, 'journey/callback-mapper.svelte'))).toBe(true);
+    expect(exists(resolve(PUBLIC_ROOT, 'journey/callbacks/username/name.svelte'))).toBe(true);
+    expect(exists(resolve(INTERNAL_ROOT, 'journey/_utilities/callback-mapper.svelte'))).toBe(false);
+    expect(exists(resolve(INTERNAL_ROOT, 'journey/callbacks/username/name.svelte'))).toBe(false);
   });
 
   it('artifact entries contain no wildcard re-exports (contract parity rule)', () => {
@@ -226,7 +236,7 @@ describe('public artifact closure', () => {
     );
     expect(
       journeyFiles,
-      'artifact closure reaches journey internals — the placeholder must not drag the mapper in',
+      'artifact closure reaches journey internals; move required dependencies into public/',
     ).toEqual([]);
   });
 
@@ -266,10 +276,10 @@ describe('public artifact closure', () => {
     const internalAliases = ['$internal', '$components', '$journey', '$locales'];
     const violations: string[] = [];
     for (const file of filesUnder(PUBLIC_ROOT)) {
-      if (file.startsWith(RUNTIME_LANE) || file.startsWith(COMPILER_LANE)) {
-        continue;
-      }
-      const specs = runtimeSpecifiersOf(readFileSync(file, 'utf8'));
+      const text = stripComments(readFileSync(file, 'utf8'));
+      const specs = [...text.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].map(
+        (match) => match[1],
+      );
       for (const spec of specs) {
         if (internalAliases.some((alias) => spec === alias || spec.startsWith(`${alias}/`))) {
           violations.push(`${file} -> ${spec}`);
@@ -294,14 +304,10 @@ describe('public artifact closure', () => {
   });
 });
 
-describe('runtime lane closure (the one sanctioned journey touchpoint)', () => {
-  it('runtime lane imports internal/journey ONLY via the declared callback-mapper binding', () => {
-    const sanctioned = resolve(PUBLIC_ROOT, 'runtime/callback-mapper-binding.svelte');
+describe('runtime lane closure', () => {
+  it('runtime lane does not import internal/journey', () => {
     const violations: string[] = [];
     for (const file of filesUnder(RUNTIME_LANE)) {
-      if (file === sanctioned) {
-        continue;
-      }
       const specs = runtimeSpecifiersOf(readFileSync(file, 'utf8'));
       for (const spec of specs) {
         const target = resolveSpecifier(spec, file);
@@ -310,7 +316,7 @@ describe('runtime lane closure (the one sanctioned journey touchpoint)', () => {
         }
       }
     }
-    expect(violations, 'runtime files outside the binding reach journey internals').toEqual([]);
+    expect(violations, 'runtime files reach journey internals').toEqual([]);
   });
 
   it('runtime lane npm imports are journey-client types only', () => {

@@ -10,8 +10,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { createPasskeyAutofillStep } from '$journey/stages/mfa-stages.mock';
+import { createJourneyStep, step1, step2 } from '$public/journey/_utilities/step.mock';
 import { buildCallbackMetadata, buildStepMetadata } from './metadata.utilities';
-import { createJourneyStep, step1, step2 } from './step.mock';
 
 describe('Test metadata builder function for callbacks', () => {
   it('should have metadata without stage attributes', () => {

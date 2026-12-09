@@ -140,16 +140,22 @@ describe('runtimeBindingFor', () => {
     expect(second.body).toMatch(/type="password"/);
   });
 
-  it('renders the fallback sentence for a malformed payload instead of crashing', () => {
-    // A NameCallback payload missing the input array the runtime wrapper
-    // expects: hydration must degrade to the unknown-callback fallback, the
-    // same way the preview stub does, never throw.
-    const body = renderBinding(
-      frozenCallback('NameCallback', {
+  it.each([
+    {
+      name: 'missing input',
+      callback: frozenCallback('NameCallback', {
         output: [{ name: 'prompt', value: 'User Name' }],
       }),
-    );
+      type: 'NameCallback',
+    },
+    {
+      name: 'missing output',
+      callback: frozenCallback('TextOutputCallback', {}),
+      type: 'TextOutputCallback',
+    },
+  ])('renders the fallback sentence for $name instead of crashing', ({ callback, type }) => {
+    const body = renderBinding(callback);
 
-    expect(body).toContain('Unknown callback encountered: NameCallback');
+    expect(body).toContain(`Unknown callback encountered: ${type}`);
   });
 });

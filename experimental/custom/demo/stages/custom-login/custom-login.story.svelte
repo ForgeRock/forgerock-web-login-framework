@@ -4,15 +4,15 @@
 
 <script lang="ts">
   import Centered from '$components/primitives/box/centered.svelte';
-  import { initialize as initializeLinks } from '$internal/links.store';
-  import { initialize as initializeStyles } from '$internal/style.store';
   import { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/metadata.utilities';
   import { initCheckValidation } from '$journey/stages/_utilities/step.utilities';
+  import { initialize as initializeLinks } from '$public/links.store';
+  import { initialize as initializeStyles } from '$public/style.store';
   import CustomLogin from './custom-login.svelte';
 
   import type { JourneyStep } from '@forgerock/journey-client/types';
 
-  import type { StageFormObject, StageJourneyObject } from '$journey/journey.interfaces';
+  import type { StageFormObject, StageJourneyObject } from '$public/journey/journey.interfaces';
 
   // ─── Props from Storybook args ────────────────────────────────────────────
   /** form — submission helpers; varies per story (Base, WithError, Loading). */
