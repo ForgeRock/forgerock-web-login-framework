@@ -22,7 +22,7 @@ import { initialize as initializeStyle } from '$core/style.store';
 import { initialize as initializeUser } from '$core/user/user.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
 import { getJourneyClient, initialize as initializeJourney } from '$journey/journey.store';
-import { configureWidgetCustomBundle } from './custom-components.effects';
+import { resolveWidgetCustomBundleUrl } from './custom-components.effects';
 import {
   customComponentsConfigSchema,
   loggerConfigSchema,
@@ -45,7 +45,6 @@ import type {
 import type { OAuthStore, OAuthTokenStoreValue } from '$core/oauth/oauth.store';
 import type { OidcClientStore } from '$core/oidc/oidc.store';
 import type { UserStore, UserStoreValue } from '$core/user/user.store';
-import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
 import type { JourneyStore, JourneyStoreValue } from '$journey/journey.interfaces';
 
 /**
@@ -54,13 +53,13 @@ import type { JourneyStore, JourneyStoreValue } from '$journey/journey.interface
  * @returns {object} - The widget API
  * @property {object} componentApi - The component API for either inline or modal
  * @property {function} configure - Async; configures the widget and constructs its clients
- * @property {function} getDependencies - Returns the stores and the configured custom bundle
+ * @property {function} getDependencies - Returns the stores and resolved custom components bundle URL
  * @property {object} journey - the journey API
  * @property {object} protect - the PingOne Protect API
  * @property {object} user - the user API
  */
 export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>) {
-  let customBundle: CustomComponentBundle | null = null;
+  let customComponentsBundleUrl: string | null = null;
   let journeyStore: JourneyStore;
   let oauthStore: OAuthStore;
   let userStore: UserStore;
@@ -68,7 +67,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
 
   function getDependencies() {
     return {
-      customBundle,
+      customComponentsBundleUrl,
       journeyStore,
       oauthStore,
       userStore,
@@ -94,9 +93,9 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     const storage = options.storage && storageConfigSchema.parse(options.storage);
     const customComponents =
       options.customComponents && customComponentsConfigSchema.parse(options.customComponents);
-    if (customComponents) {
-      customBundle = await configureWidgetCustomBundle(customComponents);
-    }
+    customComponentsBundleUrl = customComponents
+      ? await resolveWidgetCustomBundleUrl(customComponents)
+      : null;
 
     // initialize journey client
     journeyStore = initializeJourney(

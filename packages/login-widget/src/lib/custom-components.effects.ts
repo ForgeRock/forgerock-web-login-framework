@@ -7,37 +7,22 @@
  *
  * **/
 
-import { loadCustomBundle } from '$journey/_utilities/registry/load-custom-bundle.effects';
-
 import type { z } from 'zod';
 
 import type { customComponentsConfigSchema } from './widget.config';
-import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
-
 /** The parsed `customComponents` configuration from `configure()`. */
 type CustomComponentsConfig = z.infer<typeof customComponentsConfigSchema>;
 
 const MANIFEST_TIMEOUT_MS = 2000;
 
-/**
- * @function configureWidgetCustomBundle - Derives the bundle URL and loads the bundle
- * @param {object} customComponents - The validated `customComponents` option
- * @example configureWidgetCustomBundle({ manifest: 'https://app.example.com/api/components/manifest' })
- *
- * Widget-side URL derivation: the widget runs in the host's browser with no
- * filesystem, so a `manifest` option is fetched here (the URL is typically the
- * login app's public manifest endpoint); a direct `url` is handed over as-is.
- * Returns the validated bundle after the import settles, or null on failure.
- */
-export async function configureWidgetCustomBundle(
+export async function resolveWidgetCustomBundleUrl(
   customComponents: CustomComponentsConfig,
-): Promise<CustomComponentBundle | null> {
+): Promise<string | null> {
   if (customComponents.url) {
-    return loadCustomBundle(customComponents.url);
+    return customComponents.url;
   }
   // The schema guarantees exactly one of url/manifest is set.
-  const bundleUrl = await resolveBundleUrlFromManifest(customComponents.manifest ?? '');
-  return loadCustomBundle(bundleUrl);
+  return resolveBundleUrlFromManifest(customComponents.manifest ?? '');
 }
 
 /**

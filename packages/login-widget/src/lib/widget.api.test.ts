@@ -515,22 +515,18 @@ describe('widgetApiFactory', () => {
     });
   });
 
-  describe('configure() — customComponents bundle', () => {
-    it('a direct url is handed to the bundle loader as-is', async () => {
+  describe('configure() — customComponentsBundleUrl', () => {
+    it('exposes a direct url for the Widget to load', async () => {
       const api = await importSubject();
       await api.configure({
         serverConfig: validServerConfig,
         customComponents: { url: 'https://host/custom/bundle.js' },
       });
 
-      const { customBundle } = api.getDependencies();
-      // Node cannot import an https: URL, so the loader degrades to null —
-      // the assertion is that configure() awaited the load and settled the
-      // bundle rather than rejecting or blocking configure().
-      expect(customBundle).toBeNull();
+      expect(api.getDependencies().customComponentsBundleUrl).toBe('https://host/custom/bundle.js');
     });
 
-    it('a manifest option is fetched in the browser and fed to the same loader', async () => {
+    it('resolves a manifest option to its componentsBundle URL', async () => {
       const fetchMock = vi.fn(
         async () =>
           new Response(JSON.stringify({ componentsBundle: 'https://host/custom/bundle.js' }), {
@@ -546,10 +542,9 @@ describe('widgetApiFactory', () => {
           customComponents: { manifest: 'https://host/api/components/manifest' },
         });
 
-        const { customBundle } = api.getDependencies();
-        // The manifest fetch itself is the contract under test; the resolved
-        // URL then fails to import under Node and degrades to null.
-        expect(customBundle).toBeNull();
+        expect(api.getDependencies().customComponentsBundleUrl).toBe(
+          'https://host/custom/bundle.js',
+        );
         expect(fetchMock).toHaveBeenCalledWith(
           'https://host/api/components/manifest',
           expect.objectContaining({ signal: expect.any(AbortSignal) }),
@@ -559,7 +554,7 @@ describe('widgetApiFactory', () => {
       }
     });
 
-    it('a failed manifest fetch resolves to null bundle and does not block configure()', async () => {
+    it('a failed manifest fetch resolves to null and does not block configure()', async () => {
       vi.stubGlobal(
         'fetch',
         vi.fn(async () => {
@@ -576,8 +571,7 @@ describe('widgetApiFactory', () => {
           }),
         ).resolves.toBeUndefined();
 
-        const { customBundle } = api.getDependencies();
-        expect(customBundle).toBeNull();
+        expect(api.getDependencies().customComponentsBundleUrl).toBeNull();
       } finally {
         vi.unstubAllGlobals();
       }

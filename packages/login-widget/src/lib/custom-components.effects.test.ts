@@ -9,15 +9,15 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { configureWidgetCustomBundle } from './custom-components.effects';
+import { resolveWidgetCustomBundleUrl } from './custom-components.effects';
 
-describe('configureWidgetCustomBundle', () => {
+describe('resolveWidgetCustomBundleUrl', () => {
   afterEach(() => {
     vi.resetModules();
     vi.unstubAllGlobals();
   });
 
-  it('a manifest option is fetched and the resolved bundle URL is loaded before resolving', async () => {
+  it('a manifest option is fetched and resolved to its componentsBundle URL', async () => {
     const fetchMock = vi.fn(
       async () =>
         new Response(JSON.stringify({ componentsBundle: 'https://host/custom/bundle.js' }), {
@@ -26,24 +26,26 @@ describe('configureWidgetCustomBundle', () => {
     );
     vi.stubGlobal('fetch', fetchMock);
 
-    const bundle = await configureWidgetCustomBundle({
+    const bundleUrl = await resolveWidgetCustomBundleUrl({
       manifest: 'https://host/api/components/manifest',
     });
 
-    expect(bundle).toBeNull(); // https: import fails under Node — degrades to null
+    expect(bundleUrl).toBe('https://host/custom/bundle.js');
     expect(fetchMock).toHaveBeenCalledWith(
       'https://host/api/components/manifest',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
   });
 
-  it('a direct url skips the manifest fetch entirely and returns the settled bundle', async () => {
+  it('a direct url skips the manifest fetch entirely and is returned as-is', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
-    const bundle = await configureWidgetCustomBundle({ url: 'https://host/custom/bundle.js' });
+    const bundleUrl = await resolveWidgetCustomBundleUrl({
+      url: 'https://host/custom/bundle.js',
+    });
 
-    expect(bundle).toBeNull(); // https: import fails under Node — degrades to null
+    expect(bundleUrl).toBe('https://host/custom/bundle.js');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
