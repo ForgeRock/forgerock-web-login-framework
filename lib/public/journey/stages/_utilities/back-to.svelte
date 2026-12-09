@@ -8,21 +8,22 @@
  -->
 
 <script lang="ts">
-  import { configuredJourneysStore } from '$journey/config.store';
   import { interpolate } from '$public/i18n.utilities';
 
   import type { StageJourneyObject } from '$public/journey/journey.interfaces';
 
   export let journey: StageJourneyObject;
 
+  let configuredJourneys = journey.configuredJourneys;
   let stack = journey.stack;
   let string = '';
 
   $: {
     // The parent can pass a new `journey` object; update `stack` so `$stack` reads from the latest store.
+    configuredJourneys = journey.configuredJourneys;
     stack = journey.stack;
 
-    const currentJourney = $configuredJourneysStore.find((journey) => {
+    const currentJourney = $configuredJourneys.find((journey) => {
       return journey.journey === $stack[$stack.length - 2]?.journey;
     });
 

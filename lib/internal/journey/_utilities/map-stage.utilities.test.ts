@@ -15,10 +15,10 @@ vi.mock('$public/journey/_utilities/registry/custom-registry', () => ({
   customCallbackRegistry: {},
 }));
 
-import Generic from '$journey/stages/generic.svelte';
-import Login from '$journey/stages/login.svelte';
-import { createMixedLoginWebAuthnStep } from '$journey/stages/mfa-stages.mock';
 import { createJourneyStep, step1, step3 } from '$public/journey/_utilities/step.mock';
+import Generic from '$public/journey/stages/generic.svelte';
+import Login from '$public/journey/stages/login.svelte';
+import { createMixedLoginWebAuthnStep } from '$public/journey/stages/mfa-stages.mock';
 import { mapStepToStage } from './map-stage.utilities';
 
 import type { Step } from '@forgerock/journey-client/types';

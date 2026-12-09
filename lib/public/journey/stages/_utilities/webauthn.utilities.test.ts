@@ -9,15 +9,15 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
 import {
   createMixedLoginWebAuthnStep,
   createPasskeyAutofillStep,
   livePasskeyAutofillStep,
   stepWithInvalidMetadata,
   webAuthnAuthenticationStep,
-} from '$journey/stages/mfa-stages.mock';
-import { usernamePasswordStep } from '$journey/stages/step.mock';
-import { createJourneyStep } from '$public/journey/_utilities/step.mock';
+} from '$public/journey/stages/mfa-stages.mock';
+import { usernamePasswordStep } from '$public/journey/stages/step.mock';
 import {
   getAutocompleteValues,
   isMixedLoginWebAuthnStep,

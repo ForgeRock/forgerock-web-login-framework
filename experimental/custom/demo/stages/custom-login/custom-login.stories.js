@@ -10,6 +10,7 @@
 import { fn } from 'storybook/test';
 import { writable } from 'svelte/store';
 
+import { configuredJourneysStore } from '$journey/config.store';
 import { createJourneyStep } from '$public/journey/_utilities/step.mock';
 import { customLoginStep } from './custom-login.mock';
 import Story from './custom-login.story.svelte';
@@ -75,6 +76,7 @@ const baseArgs = {
     submit: fn(),
   },
   journey: {
+    configuredJourneys: configuredJourneysStore,
     loading: false,
     pop: fn(),
     push: fn(),

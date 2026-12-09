@@ -5,7 +5,7 @@
 <script lang="ts">
   import Centered from '$components/primitives/box/centered.svelte';
   import { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/metadata.utilities';
-  import { initCheckValidation } from '$journey/stages/_utilities/step.utilities';
+  import { initCheckValidation } from '$public/journey/stages/_utilities/step.utilities';
   import { initialize as initializeLinks } from '$public/links.store';
   import { initialize as initializeStyles } from '$public/style.store';
   import CustomLogin from './custom-login.svelte';

@@ -21,7 +21,7 @@ import {
   initCheckValidation,
   shouldPopulateWithPreviousCallbacks,
   shouldRedirectFromStep,
-} from './stages/_utilities/step.utilities';
+} from '$public/journey/stages/_utilities/step.utilities';
 
 import type {
   BaseCallback,

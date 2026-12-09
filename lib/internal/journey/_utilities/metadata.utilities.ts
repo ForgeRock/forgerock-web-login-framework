@@ -7,7 +7,7 @@
  *
  **/
 
-import { getAutocompleteValues } from '../stages/_utilities/webauthn.utilities';
+import { getAutocompleteValues } from '$public/journey/stages/_utilities/webauthn.utilities';
 import {
   canForceUserInputOptionality,
   isCbReadyByDefault,

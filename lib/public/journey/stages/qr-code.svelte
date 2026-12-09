@@ -12,7 +12,6 @@
   import { QRCode } from '@forgerock/journey-client/qr-code';
   import { afterUpdate, onMount } from 'svelte';
 
-  import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
   import T from '$public/components/_utilities/locale-strings.svelte';
   import ClipboardIcon from '$public/components/icons/clipboard-icon.svelte';
   import MobileIcon from '$public/components/icons/mobile-icon.svelte';
@@ -27,6 +26,7 @@
   import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
   // Import callback components
   import PollingWait from '$public/journey/callbacks/polling-wait/polling-wait.svelte';
+  import { convertStringToKey } from '$public/journey/stages/_utilities/step.utilities';
   import { styleStore as style } from '$public/style.store';
 
   import type {

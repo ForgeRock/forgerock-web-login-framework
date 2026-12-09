@@ -21,12 +21,12 @@ import { callbackType } from '@forgerock/journey-client';
 import { WebAuthn } from '@forgerock/journey-client/webauthn';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
 import {
   createPasskeyAutofillStep,
   livePasskeyAutofillStep,
-} from '$journey/stages/mfa-stages.mock';
-import { usernamePasswordStep } from '$journey/stages/step.mock';
-import { createJourneyStep } from '$public/journey/_utilities/step.mock';
+} from '$public/journey/stages/mfa-stages.mock';
+import { usernamePasswordStep } from '$public/journey/stages/step.mock';
 import { setupPasskeyAutofill } from './webauthn.effects';
 
 import type { JourneyStep } from '@forgerock/journey-client/types';

@@ -9,8 +9,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { createPasskeyAutofillStep } from '$journey/stages/mfa-stages.mock';
 import { createJourneyStep, step1, step2 } from '$public/journey/_utilities/step.mock';
+import { createPasskeyAutofillStep } from '$public/journey/stages/mfa-stages.mock';
 import { buildCallbackMetadata, buildStepMetadata } from './metadata.utilities';
 
 describe('Test metadata builder function for callbacks', () => {

@@ -100,6 +100,7 @@ const ARTIFACT_INTERNAL_FILE_ALLOWLIST: string[] = [];
 const ARTIFACT_NPM_ALLOWLIST = [
   '@forgerock/journey-client',
   '@forgerock/protect',
+  'qrcode',
   'svelte',
   'svelte/store',
   'svelte/elements',
@@ -117,11 +118,14 @@ function stripComments(text: string): string {
  */
 function runtimeSpecifiersOf(text: string): string[] {
   const clean = stripComments(text);
-  return [...clean.matchAll(RUNTIME_EDGE_RE)].map((match) => match[1]);
+  return [...clean.matchAll(RUNTIME_EDGE_RE), ...clean.matchAll(DYNAMIC_IMPORT_RE)].map(
+    (match) => match[1],
+  );
 }
 
 const RUNTIME_EDGE_RE =
   /(?:^|\n)\s*(?:import|export)\s+(?!type\s)(?:[\w*\s{},$]+?\s+from\s+)?['"]([^'"]+)['"]/g;
+const DYNAMIC_IMPORT_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 
 function resolveSpecifier(spec: string, fromFile: string): string | null {
   if (spec.startsWith('.')) {
@@ -186,7 +190,6 @@ function trackedTextFiles(): string[] {
 function runtimeClosure(rootFiles: string[]): Set<string> {
   const seen = new Set<string>();
   const queue = [...rootFiles];
-  const edgeRe = /(?:^|\n)\s*(?:import|export)\s+(?!type\s)[^'"]*?from\s+['"]([^'"]+)['"]/g;
 
   while (queue.length > 0) {
     const current = queue.shift() as string;
@@ -194,9 +197,8 @@ function runtimeClosure(rootFiles: string[]): Set<string> {
       continue;
     }
     seen.add(current);
-    const text = readFileSync(current, 'utf8');
-    for (const match of text.matchAll(edgeRe)) {
-      const target = resolveSpecifier(match[1], current);
+    for (const specifier of runtimeSpecifiersOf(readFileSync(current, 'utf8'))) {
+      const target = resolveSpecifier(specifier, current);
       if (target && target !== GENERATED_HOST_REGISTRY) {
         queue.push(target);
       }
@@ -249,6 +251,10 @@ function artifactSeedFiles(): string[] {
 }
 
 describe('public artifact closure', () => {
+  it('tracks dynamic runtime imports', () => {
+    expect(runtimeSpecifiersOf("const qrModule = import('qrcode');")).toContain('qrcode');
+  });
+
   it('uses internal/public architectural roots without legacy directories or aliases', () => {
     expect(isDirectory(INTERNAL_ROOT), 'lib/internal must exist').toBe(true);
     expect(isDirectory(PUBLIC_ROOT), 'lib/public must exist').toBe(true);
@@ -267,6 +273,31 @@ describe('public artifact closure', () => {
     expect(exists(resolve(PUBLIC_ROOT, 'journey/callbacks/username/name.svelte'))).toBe(true);
     expect(exists(resolve(INTERNAL_ROOT, 'journey/_utilities/callback-mapper.svelte'))).toBe(false);
     expect(exists(resolve(INTERNAL_ROOT, 'journey/callbacks/username/name.svelte'))).toBe(false);
+  });
+
+  it('hosts every authored stage and its local support modules under public/', () => {
+    const stagePaths = [
+      'email-suspend.svelte',
+      'generic.svelte',
+      'login.svelte',
+      'one-time-password.svelte',
+      'qr-code.svelte',
+      'recovery-codes.svelte',
+      'registration.svelte',
+      'webauthn.svelte',
+      '_effects/webauthn.effects.ts',
+      '_utilities/back-to.svelte',
+      '_utilities/stage.utilities.ts',
+      '_utilities/step.utilities.ts',
+      '_utilities/webauthn.utilities.ts',
+    ];
+
+    for (const path of stagePaths) {
+      expect(exists(resolve(PUBLIC_ROOT, `journey/stages/${path}`)), `public ${path}`).toBe(true);
+      expect(exists(resolve(INTERNAL_ROOT, `journey/stages/${path}`)), `internal ${path}`).toBe(
+        false,
+      );
+    }
   });
 
   it('contains no retired callback placeholder modules or directories', () => {

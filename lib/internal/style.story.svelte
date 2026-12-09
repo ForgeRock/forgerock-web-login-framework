@@ -10,9 +10,9 @@
 <script lang="ts">
   import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
   import { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/metadata.utilities';
-  import { initCheckValidation } from '$journey/stages/_utilities/step.utilities';
-  import Generic from '$journey/stages/generic.svelte';
   import Centered from '$public/components/primitives/box/centered.svelte';
+  import { initCheckValidation } from '$public/journey/stages/_utilities/step.utilities';
+  import Generic from '$public/journey/stages/generic.svelte';
   import { initialize as initializeLinks } from '$public/links.store';
   import { initialize as initializeStyles } from '$public/style.store';
 

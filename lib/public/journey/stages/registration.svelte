@@ -10,7 +10,6 @@
 <script lang="ts">
   import { afterUpdate, onMount } from 'svelte';
 
-  import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
   import T from '$public/components/_utilities/locale-strings.svelte';
   import NewUserIcon from '$public/components/icons/new-user-icon.svelte';
   // Import primitives
@@ -20,6 +19,7 @@
   // i18n
   import { interpolate } from '$public/i18n.utilities';
   import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
+  import { convertStringToKey } from '$public/journey/stages/_utilities/step.utilities';
   import { styleStore } from '$public/style.store';
   import { captureLinks } from './_utilities/stage.utilities';
 

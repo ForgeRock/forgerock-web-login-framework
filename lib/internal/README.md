@@ -3,8 +3,8 @@
 The framework runtime: internal stores, journey orchestration, OAuth, and stage
 routing, consumed by both `packages/login-widget` and `apps/login-app`.
 
-The public surface (contracts, real callback rendering, UI primitives, icons,
-compositions, shared stores, i18n chain, and locale strings) lives in
+The public surface (contracts, real callback and stage rendering, UI primitives,
+icons, compositions, shared stores, i18n chain, and locale strings) lives in
 [`lib/public`](../public/README.md);
 internal imports from public where the surface overlaps, never the reverse.
 
@@ -43,7 +43,6 @@ lib/internal/
 │   └── compositions/    # Internal-resident compositions (dialog)
 ├── journey/             # Journey/authentication flow logic
 │   ├── _utilities/      # Data analysis, metadata, stage routing utilities
-│   ├── stages/          # Step groupings (login, otp, qr-code, …)
 │   ├── config.store.ts  # Journey configuration store
 │   ├── journey.store.ts # Flow state + orchestration
 │   └── ...

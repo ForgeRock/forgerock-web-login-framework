@@ -100,6 +100,17 @@ export { default as T } from '$public/components/_utilities/locale-strings.svelt
  */
 export { default as CallbackMapper } from '$public/journey/_utilities/callback-mapper.svelte';
 
+// ─── Authored stages ──────────────────────────────────────────────────────────
+
+export { default as EmailSuspendStage } from '$public/journey/stages/email-suspend.svelte';
+export { default as GenericStage } from '$public/journey/stages/generic.svelte';
+export { default as LoginStage } from '$public/journey/stages/login.svelte';
+export { default as OneTimePasswordStage } from '$public/journey/stages/one-time-password.svelte';
+export { default as QrCodeStage } from '$public/journey/stages/qr-code.svelte';
+export { default as RecoveryCodesStage } from '$public/journey/stages/recovery-codes.svelte';
+export { default as RegistrationStage } from '$public/journey/stages/registration.svelte';
+export { default as WebAuthnStage } from '$public/journey/stages/webauthn.svelte';
+
 // ─── Icons ───────────────────────────────────────────────────────────────────
 
 export { default as AccountIcon } from '$public/components/icons/account-icon.svelte';
@@ -148,7 +159,7 @@ export { convertStringToKey } from '$public/i18n.utilities';
  * Scans anchor elements rendered inside a stage and wires their `href` clicks
  * through the widget's link-capture mechanism (modal-safe navigation).
  */
-export { captureLinks } from '$journey/stages/_utilities/stage.utilities';
+export { captureLinks } from '$public/journey/stages/_utilities/stage.utilities';
 
 /** Svelte readable store that holds the current resolved widget style object. */
 export { styleStore } from '$public/style.store';
@@ -217,7 +228,7 @@ export { buildCallbackMetadata, buildStepMetadata } from '$journey/_utilities/me
  * Returns a no-op `checkValidation` function suitable for `buildCallbackMetadata`
  * inside Storybook (where there is no real journey to validate against).
  */
-export { initCheckValidation } from '$journey/stages/_utilities/step.utilities';
+export { initCheckValidation } from '$public/journey/stages/_utilities/step.utilities';
 
 /** Initialise the in-page links store. Call inside a story before rendering a stage. */
 export { initialize as initializeLinks } from '$public/links.store';

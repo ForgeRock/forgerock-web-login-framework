@@ -10,18 +10,20 @@
 <script lang="ts">
   import { afterUpdate, onMount } from 'svelte';
 
-  import {
-    convertStringToKey,
-    shouldRedirectFromStep,
-  } from '$journey/stages/_utilities/step.utilities';
+  import T from '$public/components/_utilities/locale-strings.svelte';
   import Sanitize from '$public/components/_utilities/server-strings.svelte';
-  import EmailIcon from '$public/components/icons/email-icon.svelte';
+  import ShieldIcon from '$public/components/icons/shield-icon.svelte';
   // Import primitives
   import Alert from '$public/components/primitives/alert/alert.svelte';
+  import Button from '$public/components/primitives/button/button.svelte';
   import Form from '$public/components/primitives/form/form.svelte';
   // i18n
   import { interpolate } from '$public/i18n.utilities';
   import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
+  import {
+    convertStringToKey,
+    shouldRedirectFromStep,
+  } from '$public/journey/stages/_utilities/step.utilities';
   import { styleStore } from '$public/style.store';
   import BackTo from './_utilities/back-to.svelte';
   import { captureLinks } from './_utilities/stage.utilities';
@@ -71,6 +73,7 @@
     formNeedsFocus = false;
     form?.submit();
   }
+
   afterUpdate(() => {
     if (form?.message) {
       formAriaDescriptor = formFailureMessageId;
@@ -103,16 +106,24 @@
   needsFocus={formNeedsFocus}
   onSubmitWhenValid={submitFormWrapper}
 >
-  {#if form?.icon && componentStyle !== 'inline'}
+  {#if $styleStore?.logo && componentStyle !== 'modal'}
+    <div class="tw_flex tw_justify-center tw_pb-4">
+      <div class="tw_dialog-logo tw_stage-logo dark:tw_dialog-logo_dark"></div>
+    </div>
+  {:else if form?.icon && componentStyle !== 'inline'}
     <div class="tw_flex tw_justify-center">
-      <EmailIcon classes="tw_text-gray-400 tw_fill-current" size="72px" />
+      <ShieldIcon classes="tw_text-gray-400 tw_fill-current" size="72px" />
     </div>
   {/if}
-
   <header bind:this={linkWrapper} id={formHeaderId}>
     <h1 class="tw_primary-header dark:tw_primary-header_dark">
-      <Sanitize html={true} string={step?.getHeader() || interpolate('checkYourEmail')} />
+      <Sanitize html={true} string={step?.getHeader() || ''} />
     </h1>
+    <p
+      class="tw_text-center tw_-mt-5 tw_mb-2 tw_py-4 tw_text-secondary-dark dark:tw_text-secondary-light"
+    >
+      <Sanitize html={true} string={step?.getDescription() || ''} />
+    </p>
   </header>
 
   {#if form?.message}
@@ -132,6 +143,25 @@
       }}
     />
   {/each}
+  <!--
+    The below condition follows this logic to render the submit button:
+    - If the step is NOT self-submittable, render button (needed for steps with device profile and other callbacks)
+    - If the user input calbacks are optional, render button (steps with self-submittable callbacks, but are optional)
+    - If no self-submittable callbacks, render button (most generic steps)
+  -->
+  {#if !metadata?.step?.derived.isStepSelfSubmittable()}
+    <Button busy={journey?.loading} style="primary" type="submit" width="full">
+      <T key="nextButton" />
+    </Button>
+  {:else if metadata?.step?.derived.isUserInputOptional}
+    <Button busy={journey?.loading} style="primary" type="submit" width="full">
+      <T key="nextButton" />
+    </Button>
+  {:else if !metadata?.step?.derived.numOfSelfSubmittableCbs}
+    <Button busy={journey?.loading} style="primary" type="submit" width="full">
+      <T key="nextButton" />
+    </Button>
+  {/if}
 
   <BackTo {journey} />
 </Form>

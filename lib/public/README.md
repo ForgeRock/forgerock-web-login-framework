@@ -1,8 +1,8 @@
 # Public
 
 The public artifact for custom login components: the contract module, real
-callback rendering, and the direction-clean UI surface custom components import
-from.
+callback and stage rendering, and the direction-clean UI surface custom
+components import from.
 
 The artifact isolates framework internals from the editor. Custom components
 compile against this module, so editor code and customer components never reach
@@ -25,7 +25,8 @@ public/
 │   ├── _utilities/
 │   │   ├── callback-mapper.svelte   # Raw mapper used by journey stages
 │   │   └── registry/               # Generated custom registry host lane
-│   └── callbacks/                  # Real callback renderers, tests, stories, mocks
+│   ├── callbacks/                  # Real callback renderers, tests, stories, mocks
+│   └── stages/                     # Authored stages and their support modules
 ├── components/         # Primitives, icons, compositions, locale-strings
 ├── protect/            # Protect store required by Ping Protect callbacks
 ├── i18n.utilities.ts   # i18n helpers (interpolate, textToKey, convertStringToKey)
@@ -45,6 +46,12 @@ adapter, and preview fixtures mock journey step data only.
 
 The generated custom registry is host code because populated entries import
 customer components outside the artifact.
+
+## Stage rendering
+
+The entry exports all eight authored stages with `Stage`-suffixed names for use
+as custom-stage templates. Stage-local utilities and effects live under
+`journey/stages/`; journey orchestration and configuration remain internal.
 
 ## Path aliases
 

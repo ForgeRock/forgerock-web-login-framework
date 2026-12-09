@@ -17,7 +17,7 @@ import type {
 } from '@forgerock/journey-client/types';
 import type { ComponentConstructorOptions, SvelteComponent } from 'svelte';
 import type { FullAutoFill } from 'svelte/elements';
-import type { Writable } from 'svelte/store';
+import type { Readable, Writable } from 'svelte/store';
 
 import type { Maybe } from '$public/interfaces';
 
@@ -53,7 +53,13 @@ export interface StageFormObject {
   status: string;
   submit: () => void;
 }
+export interface ConfiguredJourney {
+  journey?: string;
+  key: string;
+  match: string[];
+}
 export interface StageJourneyObject {
+  configuredJourneys: Readable<ConfiguredJourney[]>;
   loading: boolean;
   pop: () => void;
   push: (options: StartParam) => void;

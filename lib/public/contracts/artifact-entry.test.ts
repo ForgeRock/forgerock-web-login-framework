@@ -35,6 +35,17 @@ const SURFACE_PRIMITIVE_EXPORTS = ['Spinner', 'T'];
 
 const I18N_EXPORTS = ['interpolate', 'textToKey', 'convertStringToKey'];
 
+const AUTHORED_STAGE_EXPORTS = [
+  'EmailSuspendStage',
+  'GenericStage',
+  'LoginStage',
+  'OneTimePasswordStage',
+  'QrCodeStage',
+  'RecoveryCodesStage',
+  'RegistrationStage',
+  'WebAuthnStage',
+];
+
 const ICON_EXPORTS = [
   'AccountIcon',
   'ActionIcon',
@@ -84,5 +95,11 @@ describe('artifact entry surface', () => {
 
   it('re-exports the real CallbackMapper from the bare entry', () => {
     expect(entry.CallbackMapper).toBeDefined();
+  });
+
+  it('re-exports every authored stage from the bare entry', () => {
+    for (const name of AUTHORED_STAGE_EXPORTS) {
+      expect(Object.keys(entry), `entry export '${name}'`).toContain(name);
+    }
   });
 });

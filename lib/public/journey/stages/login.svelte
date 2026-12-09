@@ -8,10 +8,8 @@
  -->
 
 <script lang="ts">
-  import { callbackType } from '@forgerock/journey-client';
-  import { afterUpdate } from 'svelte';
+  import { afterUpdate, onMount } from 'svelte';
 
-  import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
   import T from '$public/components/_utilities/locale-strings.svelte';
   import KeyIcon from '$public/components/icons/key-icon.svelte';
   // Import components
@@ -21,13 +19,11 @@
   // i18n
   import { interpolate } from '$public/i18n.utilities';
   import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
-  import { styleStore as style } from '$public/style.store';
+  import { convertStringToKey } from '$public/journey/stages/_utilities/step.utilities';
+  import { styleStore } from '$public/style.store';
+  import { captureLinks } from './_utilities/stage.utilities';
 
-  import type {
-    BaseCallback,
-    ConfirmationCallback,
-    JourneyStep,
-  } from '@forgerock/journey-client/types';
+  import type { JourneyStep } from '@forgerock/journey-client/types';
 
   import type { Maybe } from '$public/interfaces';
   // Types
@@ -49,9 +45,8 @@
   export let step: JourneyStep;
 
   let alertNeedsFocus = false;
-  let buttons: { value: string; text: string }[];
   let formMessageKey = '';
-  let modifiedCallbacks: BaseCallback[] = [];
+  let linkWrapper: HTMLElement;
 
   function determineSubmission() {
     // TODO: the below is more strict; all self-submitting cbs have to complete before submitting
@@ -67,44 +62,31 @@
     alertNeedsFocus = !!form?.message;
   });
 
+  onMount(() => {
+    if (componentStyle === 'modal') {
+      captureLinks(linkWrapper, journey);
+    }
+  });
+
   $: {
     formMessageKey = convertStringToKey(form?.message);
-
-    const confirmationCallbacks = step.getCallbacksOfType(callbackType.ConfirmationCallback);
-    if (confirmationCallbacks.length) {
-      const confirmationCb = confirmationCallbacks[0] as ConfirmationCallback;
-      buttons = confirmationCb
-        .getOptions()
-        .map((option: string, index: number) => ({ value: `${index}`, text: option }));
-    }
-
-    /**
-     * Filter out ConfirmationCallbacks; we'll use them seperately
-     */
-    modifiedCallbacks = step.callbacks.filter((callback: BaseCallback) => {
-      if (callback.getType() === callbackType.ConfirmationCallback) {
-        return false;
-      }
-      return true;
-    });
   }
 </script>
 
 <Form bind:formEl ariaDescribedBy="formFailureMessageAlert" onSubmitWhenValid={form?.submit}>
+  {#if $styleStore?.logo && componentStyle !== 'modal'}
+    <div class="tw_flex tw_justify-center tw_pb-4">
+      <div class="tw_dialog-logo tw_stage-logo dark:tw_dialog-logo_dark"></div>
+    </div>
+  {:else if componentStyle !== 'inline' && form?.icon}
+    <div class="tw_flex tw_justify-center">
+      <KeyIcon classes="tw_text-gray-400 tw_fill-current" size="72px" />
+    </div>
+  {/if}
   {#if componentStyle !== 'inline'}
-    {#if form?.icon}
-      <div class="tw_flex tw_justify-center">
-        <KeyIcon classes="tw_text-gray-400 tw_fill-current" size="72px" />
-      </div>
-    {/if}
     <h1 class="tw_primary-header dark:tw_primary-header_dark">
-      <T key="twoFactorAuthentication" />
+      <T key="loginHeader" />
     </h1>
-    <p
-      class="tw_text-center tw_text-sm tw_-mt-5 tw_mb-2 tw_py-4 tw_text-secondary-dark dark:tw_text-secondary-light"
-    >
-      <T key="useTheAuthenticatorAppOnYourPhone" />
-    </p>
   {/if}
 
   {#if form?.message}
@@ -113,35 +95,50 @@
     </Alert>
   {/if}
 
-  {#each modifiedCallbacks as callback, idx}
+  {#each step?.callbacks as callback, idx}
     <CallbackMapper
       props={{
         callback,
         callbackMetadata: metadata?.callbacks[idx],
         selfSubmitFunction: determineSubmission,
         stepMetadata: metadata?.step && { ...metadata.step },
-        style: $style,
+        style: $styleStore,
       }}
     />
   {/each}
 
-  {#if buttons?.length}
-    <Button busy={journey?.loading} style="primary" type="submit" width="full">
-      <T key={buttons[0].text} />
-    </Button>
-  {:else if metadata?.step?.derived.isUserInputOptional || !metadata?.step?.derived.isStepSelfSubmittable()}
+  {#if metadata?.step?.derived.isUserInputOptional || !metadata?.step?.derived.isStepSelfSubmittable()}
     <Button busy={journey?.loading} style="primary" type="submit" width="full">
       <T key="loginButton" />
     </Button>
   {/if}
 
-  <p class="tw_my-4 tw_text-base tw_text-center">
-    <button
-      class="tw_text-link-dark dark:tw_text-link-light tw_focusable-element dark:tw_focusable-element_dark"
-      on:click={() => journey?.restart()}
-      type="button"
+  {#if componentStyle !== 'inline'}
+    <p class=" tw_my-4 tw_text-base tw_text-center tw_text-link-dark dark:tw_text-link-light">
+      <button
+        on:click|preventDefault={() => {
+          journey.push({ journey: 'ResetPassword' });
+        }}
+      >
+        {interpolate('forgotPassword', null, 'Forgot Password?')}
+      </button>
+      &nbsp;
+      <button
+        on:click|preventDefault={() => {
+          journey.push({ journey: 'ForgottenUsername' });
+        }}
+      >
+        {interpolate('forgotUsername', null, 'Forgot Username?')}
+      </button>
+    </p>
+
+    <hr class="tw_border-0 tw_border-b tw_border-secondary-light dark:tw_border-secondary-dark" />
+
+    <p
+      bind:this={linkWrapper}
+      class="tw_text-base tw_text-center tw_py-4 tw_text-secondary-dark dark:tw_text-secondary-light"
     >
-      <T key="startOver" />
-    </button>
-  </p>
+      <T key="dontHaveAnAccount" html={true} />
+    </p>
+  {/if}
 </Form>

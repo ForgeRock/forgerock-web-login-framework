@@ -12,16 +12,16 @@ import { QRCode } from '@forgerock/journey-client/qr-code';
 import { RecoveryCodes } from '@forgerock/journey-client/recovery-codes';
 import { WebAuthn } from '@forgerock/journey-client/webauthn';
 
-import EmailSuspend from '$journey/stages/email-suspend.svelte';
-import Generic from '$journey/stages/generic.svelte';
-import Login from '$journey/stages/login.svelte';
-import OneTimePassword from '$journey/stages/one-time-password.svelte';
-import QrCode from '$journey/stages/qr-code.svelte';
-import RecoveryCodesStage from '$journey/stages/recovery-codes.svelte';
-import Registration from '$journey/stages/registration.svelte';
-import WebAuthnStage from '$journey/stages/webauthn.svelte';
 import { customStageRegistry } from '$public/journey/_utilities/registry/custom-registry';
-import { isMixedLoginWebAuthnStep } from '../stages/_utilities/webauthn.utilities';
+import { isMixedLoginWebAuthnStep } from '$public/journey/stages/_utilities/webauthn.utilities';
+import EmailSuspend from '$public/journey/stages/email-suspend.svelte';
+import Generic from '$public/journey/stages/generic.svelte';
+import Login from '$public/journey/stages/login.svelte';
+import OneTimePassword from '$public/journey/stages/one-time-password.svelte';
+import QrCode from '$public/journey/stages/qr-code.svelte';
+import RecoveryCodesStage from '$public/journey/stages/recovery-codes.svelte';
+import Registration from '$public/journey/stages/registration.svelte';
+import WebAuthnStage from '$public/journey/stages/webauthn.svelte';
 
 import type { SuspendedTextOutputCallback } from '@forgerock/journey-client/types';
 

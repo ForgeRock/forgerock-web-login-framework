@@ -16,7 +16,7 @@
   import Form from '$components/primitives/form/form.svelte';
   import Text from '$components/primitives/text/text.svelte';
   import { interpolate } from '$internal/_utilities/i18n.utilities';
-  import { convertStringToKey } from '$journey/stages/_utilities/step.utilities';
+  import { convertStringToKey } from '$public/journey/stages/_utilities/step.utilities';
   import { styleStore } from '$public/style.store';
 
   import type { TextOutputCallback } from '@forgerock/journey-client/types';

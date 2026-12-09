@@ -7,9 +7,49 @@
  *
  **/
 
-import { describe, expect, it } from 'vitest';
+import { readable, writable } from 'svelte/store';
+import { describe, expect, it, vi } from 'vitest';
 
-import { matchJourneyAndDecideAction } from './stage.utilities';
+import { captureLinks, matchJourneyAndDecideAction } from './stage.utilities';
+
+class TestLink extends EventTarget {
+  hasAttribute(name: string): boolean {
+    return name === 'href';
+  }
+
+  getAttribute(name: string): string | null {
+    return name === 'href' ? '?journey=CustomReset' : null;
+  }
+}
+
+describe('captureLinks', () => {
+  it('uses the configured journeys supplied through the stage journey object', () => {
+    const link = new TestLink();
+    const push = vi.fn();
+    const stack = Object.assign(writable([{ journey: 'Login' }]), {
+      latest: async () => ({ journey: 'Login' }),
+      pop: async () => [],
+      push: async () => [],
+      reset: () => {},
+    });
+
+    captureLinks(link, {
+      configuredJourneys: readable([
+        { journey: 'CustomReset', key: 'customReset', match: ['?journey=CustomReset'] },
+      ]),
+      loading: false,
+      pop: vi.fn(),
+      push,
+      redirect: async () => {},
+      restart: async () => {},
+      stack,
+    });
+
+    link.dispatchEvent(new Event('click', { cancelable: true }));
+
+    expect(push).toHaveBeenCalledWith({ journey: 'CustomReset' });
+  });
+});
 
 describe('Test compare function for requested journey comparison', () => {
   it('should push a new journey to the stack', () => {

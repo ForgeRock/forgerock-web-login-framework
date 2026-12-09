@@ -36,6 +36,17 @@ export type {
 /** Renders the built-in or custom callback component for one AM callback payload. */
 export { default as CallbackMapper } from '../journey/callback-mapper.svelte';
 
+// ─── Authored stages ──────────────────────────────────────────────────────────
+
+export { default as EmailSuspendStage } from '../journey/stages/email-suspend.svelte';
+export { default as GenericStage } from '../journey/stages/generic.svelte';
+export { default as LoginStage } from '../journey/stages/login.svelte';
+export { default as OneTimePasswordStage } from '../journey/stages/one-time-password.svelte';
+export { default as QrCodeStage } from '../journey/stages/qr-code.svelte';
+export { default as RecoveryCodesStage } from '../journey/stages/recovery-codes.svelte';
+export { default as RegistrationStage } from '../journey/stages/registration.svelte';
+export { default as WebAuthnStage } from '../journey/stages/webauthn.svelte';
+
 // ─── Direction-clean primitives ──────────────────────────────────────────────
 /**
  * Re-exports that stay inside the artifact's declared closure: primitives and

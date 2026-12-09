@@ -9,20 +9,20 @@
 
 import { get } from 'svelte/store';
 
-import { configuredJourneysStore } from '$journey/config.store';
-
 import type { StartParam } from '@forgerock/journey-client/types';
 
-import type { StoreItem } from '$journey/config.store';
-import type { StageJourneyObject } from '$public/journey/journey.interfaces';
+import type { ConfiguredJourney, StageJourneyObject } from '$public/journey/journey.interfaces';
 
 /**
  * @function captureLinks - This is a callback for onMount that internally handled links and prevents navigation
  * @param {object} linkWrapper - The object return from `bind:this` attribute on an native element
  * @param {object} currentJourney - The current stage's journey object
  */
-export function captureLinks(linkWrapper: HTMLElement, currentJourney: StageJourneyObject) {
-  const journeys = get(configuredJourneysStore);
+export function captureLinks(
+  linkWrapper: Pick<HTMLElement, 'addEventListener'>,
+  currentJourney: StageJourneyObject,
+) {
+  const journeys = get(currentJourney.configuredJourneys);
   const stack = get(currentJourney.stack);
 
   linkWrapper.addEventListener('click', (event: Event) => {
@@ -57,7 +57,7 @@ export function captureLinks(linkWrapper: HTMLElement, currentJourney: StageJour
  */
 export function matchJourneyAndDecideAction(
   href: string | false | null,
-  journeys: StoreItem[],
+  journeys: ConfiguredJourney[],
   stack: StartParam[],
 ):
   | { action: 'push'; journey: string }

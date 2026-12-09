@@ -10,13 +10,14 @@
 <script lang="ts">
   import { afterUpdate, onDestroy } from 'svelte';
 
-  import { setupPasskeyAutofill } from '$internal/journey/stages/_effects/webauthn.effects';
   import { mapStepToStage } from '$journey/_utilities/map-stage.utilities';
+  import { configuredJourneysStore } from '$journey/config.store';
   import { stack } from '$journey/journey.store';
   import T from '$public/components/_utilities/locale-strings.svelte';
   import Alert from '$public/components/primitives/alert/alert.svelte';
   import Button from '$public/components/primitives/button/button.svelte';
   import Spinner from '$public/components/primitives/spinner/spinner.svelte';
+  import { setupPasskeyAutofill } from '$public/journey/stages/_effects/webauthn.effects';
 
   import type { SvelteComponent } from 'svelte';
 
@@ -84,6 +85,7 @@
         submit: submitForm,
       }}
       journey={{
+        configuredJourneys: configuredJourneysStore,
         loading: $journeyStore.loading,
         pop: journeyStore.pop,
         push: journeyStore.push,
