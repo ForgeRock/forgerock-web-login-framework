@@ -11,13 +11,11 @@ import { describe, expect, it } from 'vitest';
 import * as entry from './index';
 
 /**
- * The artifact entry's export surface.
+ * Required exports from the curated artifact entry.
  *
- * In the runtime-fetch world the page-global import map carries only the
- * artifact specifier and svelte, so the entry's export list is the whole
- * enforcement story for what a custom component can import. Each addition
- * here is a reviewed event: the closure test bounds what the exports may
- * reach, and this test pins the curated surface the editor serves.
+ * These checks detect removal of selected public exports. They do not reject
+ * additional exports or provide import-boundary enforcement; the closure test
+ * covers the public-to-internal dependency direction.
  */
 
 const COMPOSITION_EXPORTS = [

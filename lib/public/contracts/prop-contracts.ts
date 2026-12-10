@@ -7,13 +7,11 @@
  **/
 
 /**
- * Prop contracts for the shared artifact.
+ * Public prop shapes exported by the shared artifact.
  *
- * The author-facing shapes every stage and callback override receives. The
- * framework runtime maps its internal state onto these immutable projections;
- * authors never see stores, registries, or raw journey objects. An invalid
- * component never receives partial props; it falls back to the built-in
- * renderer.
+ * These interfaces define standalone artifact contracts. They are not the
+ * legacy custom-component host props declared in `journey.interfaces.ts`.
+ * `CallbackMapper` consumes `CallbackView` and `CallbackMetadataView` directly.
  */
 
 /** How the widget host embeds the widget: full app, inline, or modal dialog. */
@@ -23,7 +21,7 @@ export type ComponentStyle = 'app' | 'inline' | 'modal';
 export type FormStatus = 'ok' | 'error';
 
 /**
- * Form state passed to every stage override.
+ * Form controls and feedback exposed by this stage contract.
  *
  * `status` is a closed union, `message` is safe-to-render text, and `submit()`
  * runs the displayed step through the framework runtime's guarded submission
@@ -41,10 +39,8 @@ export interface StageForm {
 }
 
 /**
- * Minimal immutable projection of a journey step for authors.
- *
- * The framework runtime maps the server's step onto this view; authors never
- * receive raw SDK or AM wire objects.
+ * Read-only step data exposed by this stage contract. This is separate from
+ * the `JourneyStep` instances used by the legacy custom-stage host.
  */
 export interface JourneyStepView {
   /** AM stage name reported by the step, or the runtime target name. */
@@ -58,7 +54,7 @@ export interface JourneyStepView {
 }
 
 /**
- * Navigation and lifecycle controls passed to stage overrides.
+ * Navigation controls exposed by this stage contract.
  *
  * Every navigation command returns a promise; treat `loading` as authoritative
  * and block conflicting actions while it is true.
@@ -79,10 +75,8 @@ export interface JourneyStartOptions {
 }
 
 /**
- * Read-only metadata projection passed to stage overrides.
- *
- * Per-callback details are delivered through callback contracts, not as a
- * parallel array.
+ * Step-level flags exposed by this stage contract. Per-callback details use
+ * `CallbackMetadataView` rather than a parallel metadata array.
  */
 export interface StageMetadata {
   /** True when the step needs no user input and can auto-advance. */
@@ -92,10 +86,8 @@ export interface StageMetadata {
 }
 
 /**
- * The complete prop contract for a stage override component.
- *
- * A stage may use only the props it needs; the framework owns form element
- * binding and never passes raw step or metadata objects.
+ * The complete prop shape exposed by this stage contract. A stage using this
+ * API may consume only the props it needs.
  */
 export interface StageProps {
   readonly componentStyle: ComponentStyle;
@@ -112,10 +104,8 @@ export interface CallbackView {
 }
 
 /**
- * Context passed to a callback override.
- *
- * The framework maps its private callback state onto the typed view; a
- * component owns its controls and calls commands such as `submit()`.
+ * Callback context exposed by this API. A callback component owns its
+ * controls and calls commands such as `submit()` when supplied with this shape.
  */
 export interface CallbackContext<TCallback> {
   readonly callback: TCallback;

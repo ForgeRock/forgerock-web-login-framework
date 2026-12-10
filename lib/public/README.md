@@ -4,10 +4,10 @@ The public artifact for custom login components: the contract module, real
 callback and stage rendering, and the direction-clean UI surface custom
 components import from.
 
-The artifact isolates framework internals from the editor. Custom components
-compile against this module, so editor code and customer components never reach
-into internal. Where the surface overlaps, internal imports from public,
-keeping the dependency direction one-way.
+The artifact's own production modules cannot import from `internal/`. Consumer
+aliases determine the modules available to custom components, and those
+consumers may expose additional host resources. Where the surface overlaps,
+internal imports from public, keeping the artifact dependency one-way.
 
 Like `internal/`, this directory is **not** a pnpm workspace package. It is
 imported directly through TypeScript path aliases and compiled as part of
@@ -18,10 +18,10 @@ whichever consumer imports it.
 ```
 public/
 ├── contracts/          # Prop contracts and public entry (index.ts)
-│   ├── index.ts        # The pinned entry surface custom components import from
+│   ├── index.ts        # Curated public entry
 │   └── prop-contracts.ts
 ├── journey/
-│   ├── callback-mapper.svelte       # Real preview/runtime callback adapter
+│   ├── callback-mapper.svelte       # Adapter for CallbackView payloads
 │   ├── _utilities/
 │   │   ├── callback-mapper.svelte   # Raw mapper used by journey stages
 │   │   └── registry/               # Generated custom registry host lane
@@ -39,10 +39,11 @@ public/
 
 ## Callback rendering
 
-The `CallbackMapper` export from `contracts/index.ts` is the real callback
-adapter. It hydrates AM payloads with journey-client and delegates to the raw
-mapper and callbacks under `journey/`. Preview and runtime use that same
-adapter, and preview fixtures mock journey step data only.
+The `CallbackMapper` export from `contracts/index.ts` hydrates `CallbackView`
+payloads with journey-client and delegates to the raw mapper under `journey/`.
+Built-in stages and the current custom-stage barrel use that raw mapper
+directly; runtime rendering does not pass through the adapter. Both paths share
+the same callback renderers. Preview fixtures mock journey step data only.
 
 The generated custom registry is host code because populated entries import
 customer components outside the artifact.
@@ -66,8 +67,9 @@ Consumers also re-point selected `$internal/*` and `$components/*` subpaths into
 
 `lib/public/` never imports from `lib/internal/`. The artifact's built-in
 runtime closure stays under `public/`, with the generated custom registry
-excluded as host code. `contracts/artifact-closure.test.ts` enforces this rule,
-and `contracts/artifact-entry.test.ts` pins the public entry surface.
+excluded as host code. `contracts/artifact-closure.test.ts` enforces this rule.
+`contracts/artifact-entry.test.ts` checks selected required exports but does
+not reject additions to the entry.
 
 ---
 

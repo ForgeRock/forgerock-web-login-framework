@@ -37,7 +37,7 @@ consumer's config.
 
 ```
 lib/internal/
-├── _effects/            # Cross-cutting side-effects (theme, webauthn, captcha)
+├── _effects/            # Cross-cutting theme side-effects
 ├── _utilities/          # Shared utility functions
 ├── components/
 │   └── compositions/    # Internal-resident compositions (dialog)

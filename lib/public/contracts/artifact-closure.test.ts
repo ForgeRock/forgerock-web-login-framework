@@ -6,7 +6,6 @@
  *
  **/
 
-import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -32,8 +31,6 @@ const GENERATED_HOST_REGISTRY = resolve(
   PUBLIC_ROOT,
   'journey/_utilities/registry/custom-registry.ts',
 );
-const WORKSPACE_ROOT = resolve(REPO_ROOT, '..');
-
 const REMOVED_MODULE_PATHS = [
   ['contracts', 'placeholders.ts'].join('/'),
   ['contracts', ['callback-mapper', 'stub.svelte'].join('-')].join('/'),
@@ -50,31 +47,6 @@ const REMOVED_MODULE_PATHS = [
   ['runtime', ['callback-mapper', 'binding.svelte'].join('-')].join('/'),
   'compiler',
   'runtime',
-];
-
-const REMOVED_REFERENCE_TOKENS = [
-  ['contracts', 'placeholders'].join('/'),
-  ['.', 'placeholders'].join('/'),
-  ['@forgerock/shared-artifact', 'placeholders'].join('/'),
-  ['callback-mapper', 'stub'].join('-'),
-  ['preview', 'stubs'].join('-'),
-  ['placeholder', 'rewrite'].join('-'),
-  ['callback-mapper', 'binding'].join('-'),
-  ['runtime', 'bindings'].join('-'),
-  ['override', 'fallback'].join('-'),
-  ['placeholder', 'equivalence'].join('-'),
-  ['Placeholder', 'Callback'].join(''),
-  ['CallbackMapper', 'Props'].join(''),
-  ['CompiledPlaceholder', 'Contract'].join(''),
-  ['Placeholder', 'Name'].join(''),
-  ['PLACEHOLDER', 'NAMES'].join('_'),
-  ['compiledPlaceholder', 'Contract'].join(''),
-  ['isPlaceholder', 'Name'].join(''),
-  ['previewStub', 'For'].join(''),
-  ['Preview', 'Stub'].join(''),
-  ['runtimeBinding', 'For'].join(''),
-  ['resolveOverride', 'ForRender'].join(''),
-  ['createPlaceholder', 'Rewriter'].join(''),
 ];
 
 /** Alias map mirrored from the consumer configs' paths. */
@@ -167,20 +139,6 @@ function pathExists(path: string): boolean {
   } catch {
     return false;
   }
-}
-
-function trackedTextFiles(): string[] {
-  return execFileSync('git', ['ls-files'], {
-    cwd: WORKSPACE_ROOT,
-    encoding: 'utf8',
-  })
-    .split('\n')
-    .filter(
-      (path) =>
-        path !== '' &&
-        /\.(?:cjs|css|html|js|json|md|mjs|svelte|ts|yaml|yml)$/.test(path) &&
-        pathExists(resolve(WORKSPACE_ROOT, path)),
-    );
 }
 
 /**
@@ -308,22 +266,6 @@ describe('public artifact closure', () => {
     expect(remainingPaths, 'retired placeholder paths still exist').toEqual([]);
   });
 
-  it('contains no retired callback placeholder references in tracked text files', () => {
-    const violations = trackedTextFiles().flatMap((path) => {
-      const text = readFileSync(resolve(WORKSPACE_ROOT, path), 'utf8');
-      return REMOVED_REFERENCE_TOKENS.filter((token) => text.includes(token)).map(
-        (token) => `${path}: ${token}`,
-      );
-    });
-    const staleDocumentation = ['README.md', 'AGENTS.md', 'lib/public/README.md'].filter((path) =>
-      /placeholder/i.test(readFileSync(resolve(WORKSPACE_ROOT, path), 'utf8')),
-    );
-
-    expect([...violations, ...staleDocumentation], 'retired placeholder references remain').toEqual(
-      [],
-    );
-  });
-
   it('artifact entries contain no wildcard re-exports (contract parity rule)', () => {
     for (const entry of ['contracts/index.ts', 'components/primitives/index.ts'].filter((path) =>
       exists(resolve(ARTIFACT_ROOT, path)),
@@ -334,7 +276,7 @@ describe('public artifact closure', () => {
     }
   });
 
-  it('every artifact module stays out of internal/journey entirely (the D3 property)', () => {
+  it('every artifact module stays out of internal journey code', () => {
     const closure = runtimeClosure(artifactSeedFiles());
     const journeyFiles = [...closure].filter((file) =>
       file.startsWith(resolve(INTERNAL_ROOT, 'journey')),

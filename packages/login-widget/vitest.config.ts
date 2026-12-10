@@ -68,7 +68,7 @@ export default defineConfig({
       resolve('../../themes/**/*.test.ts'),
       resolve('./src/**/*.test.ts'),
     ],
-    exclude: [resolve('../../**/node_modules/**'), resolve('../../**/dist/**')],
+    exclude: ['node_modules', 'dist'],
     typecheck: {
       tsconfig: './tsconfig.json',
     },

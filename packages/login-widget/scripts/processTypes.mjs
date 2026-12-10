@@ -50,7 +50,7 @@ const widgetAliasReplacements = [
   { pattern: /\$internal\//g, replacement: './internal/' },
   { pattern: /\$journey\//g, replacement: './internal/journey/' },
   { pattern: /\$components\//g, replacement: './internal/components/' },
-  { pattern: /\$locales\//g, replacement: './internal/locales/' },
+  { pattern: /\$locales\//g, replacement: './public/locales/' },
   { pattern: /\$public\//g, replacement: './public/' },
 ];
 
@@ -186,11 +186,14 @@ for (const copiedDir of copiedDtsDirs) {
       modified = true;
     }
 
-    // $locales/ → relative path to dist/internal/locales/
+    const publicRel = relative(dirname(filePath), publicDistDir);
+    const publicPrefix = publicRel === '' ? './' : publicRel + '/';
+
+    // $locales/ → relative path to dist/public/locales/
     const localesPattern = /\$locales\//g;
     if (localesPattern.test(contents)) {
       localesPattern.lastIndex = 0;
-      const localesPrefix = internalPrefix + 'locales/';
+      const localesPrefix = publicPrefix + 'locales/';
       contents = contents.replace(localesPattern, localesPrefix);
       console.log(`✓ ${filePath} - rewrote $locales/ → ${localesPrefix}`);
       modified = true;
@@ -200,8 +203,6 @@ for (const copiedDir of copiedDtsDirs) {
     const publicPattern = /\$public\//g;
     if (publicPattern.test(contents)) {
       publicPattern.lastIndex = 0;
-      const publicRel = relative(dirname(filePath), publicDistDir);
-      const publicPrefix = publicRel === '' ? './' : publicRel + '/';
       contents = contents.replace(publicPattern, publicPrefix);
       console.log(`✓ ${filePath} - rewrote $public/ → ${publicPrefix}`);
       modified = true;
