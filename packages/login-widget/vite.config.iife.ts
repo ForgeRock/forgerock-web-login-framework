@@ -6,7 +6,7 @@ import sveltePreprocess from 'svelte-preprocess';
 import tailwindcss from 'tailwindcss';
 import { defineConfig } from 'vite';
 
-import { customRegistry } from '../../core/journey/_utilities/registry/vite-plugin';
+import { customRegistry } from '../../lib/internal/journey/_utilities/registry/vite-plugin';
 
 /**
  * IIFE build config — produces a self-contained bundle for <script> tag usage.
@@ -57,10 +57,52 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      $core: resolve('../../core'),
-      $components: resolve('../../core/components'),
-      $journey: resolve('../../core/journey'),
-      $locales: resolve('../../core/locales'),
+      '$internal/_utilities/i18n.utilities': resolve('../../lib/public') + '/i18n.utilities',
+      '$internal/locale.store': resolve('../../lib/public') + '/locale.store',
+      '$internal/locales': resolve('../../lib/public') + '/locales',
+      '$internal/locales/*': resolve('../../lib/public') + '/locales/*',
+      $internal: resolve('../../lib/internal'),
+      '$components/primitives': resolve('../../lib/public/components') + '/primitives',
+      '$components/icons': resolve('../../lib/public/components') + '/icons',
+      '$components/compositions/checkbox': resolve(
+        '../../lib/public/components/compositions/checkbox',
+      ),
+      '$components/compositions/checkbox/*': resolve(
+        '../../lib/public/components/compositions/checkbox/*',
+      ),
+      '$components/compositions/input-floating': resolve(
+        '../../lib/public/components/compositions/input-floating',
+      ),
+      '$components/compositions/input-floating/*': resolve(
+        '../../lib/public/components/compositions/input-floating/*',
+      ),
+      '$components/compositions/input-stacked': resolve(
+        '../../lib/public/components/compositions/input-stacked',
+      ),
+      '$components/compositions/input-stacked/*': resolve(
+        '../../lib/public/components/compositions/input-stacked/*',
+      ),
+      '$components/compositions/radio': resolve('../../lib/public/components/compositions/radio'),
+      '$components/compositions/radio/*': resolve(
+        '../../lib/public/components/compositions/radio/*',
+      ),
+      '$components/compositions/select-floating': resolve(
+        '../../lib/public/components/compositions/select-floating',
+      ),
+      '$components/compositions/select-floating/*': resolve(
+        '../../lib/public/components/compositions/select-floating/*',
+      ),
+      '$components/compositions/select-stacked': resolve(
+        '../../lib/public/components/compositions/select-stacked',
+      ),
+      '$components/compositions/select-stacked/*': resolve(
+        '../../lib/public/components/compositions/select-stacked/*',
+      ),
+      '$components/_utilities/locale-strings.svelte':
+        resolve('../../lib/public/components') + '/_utilities/locale-strings.svelte',
+      $components: resolve('../../lib/internal/components'),
+      $journey: resolve('../../lib/internal/journey'),
+      $public: resolve('../../lib/public'),
       '$login-framework': resolve('../../experimental/custom/login-framework.ts'),
     },
   },

@@ -139,7 +139,12 @@ test('Page Node theme override applies per step, without a full page reload', as
   await test.step('second step resolves themeId=theme-blue from JSON stage and clears the first theme’s logo vars', async () => {
     await page.getByLabel('Username').fill(username);
     await clickButton('Next', '/authenticate');
-    await page.getByLabel('Password', { exact: true }).fill(password);
+
+    const passwordInput = page.getByLabel('Password', { exact: true });
+    await expect(passwordInput).toBeVisible();
+    await expect(passwordInput).toHaveAttribute('type', 'password');
+    await expect(page.getByLabel('Username')).toHaveCount(0);
+    await passwordInput.fill(password);
 
     const primaryDarkHs = await page.evaluate(() => {
       const root = document.querySelector('.fr_widget-root');

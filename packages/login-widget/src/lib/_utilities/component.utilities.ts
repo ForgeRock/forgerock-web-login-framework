@@ -1,6 +1,6 @@
 /**
  *
- * Copyright © 2025 Ping Identity Corporation. All right reserved.
+ * Copyright © 2025 - 2026 Ping Identity Corporation. All right reserved.
  *
  * This software may be modified and distributed under the terms
  * of the MIT license. See the LICENSE file for details.
@@ -9,11 +9,11 @@
 
 import { derived } from 'svelte/store';
 
-import { closeComponent, componentStore, mount } from '$core/component.store';
+import { closeComponent, componentStore, mount } from '$internal/component.store';
 
 import type { Readable } from 'svelte/store';
 
-import type { ComponentStoreValue } from '$core/component.store';
+import type { ComponentStoreValue } from '$internal/component.store';
 
 // Re-export core store items for consumers that import from this module
 export { componentStore, closeComponent, mount, type ComponentStoreValue };

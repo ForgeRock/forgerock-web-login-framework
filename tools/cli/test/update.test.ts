@@ -45,7 +45,7 @@ describe('updateProject — wrapper file preservation', () => {
   const seedFrameworkSource = async () => {
     await writeFile(join(sourceDir, 'package.json'), '{}', 'utf8');
     // Wrapper content comes from the CLI's own templates/wrapper/ dir (resolved
-    // inside the CLI, not from the framework source tree) — no core/ stub needed.
+    // inside the CLI, not from the framework source tree) — no internal/ stub needed.
   };
 
   const seedCustomerProject = async (overrides: {

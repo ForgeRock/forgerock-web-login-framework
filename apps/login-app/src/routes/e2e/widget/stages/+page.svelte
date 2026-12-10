@@ -12,16 +12,16 @@
 
   import { page } from '$app/stores';
   import Box from '$components/primitives/box/centered.svelte';
-  import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
-  import { initialize as initializeLinks } from '$core/links.store';
-  import { initialize as initializeContent } from '$core/locale.store';
-  import { styleStore } from '$core/style.store';
-  import { initialize as initializeStyles } from '$core/style.store';
+  import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
+  import { initialize as initializeContent } from '$internal/locale.store';
   import { initialize as initializeJourney } from '$journey/journey.store';
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';
+  import { initialize as initializeLinks } from '$public/links.store';
+  import { styleStore } from '$public/style.store';
+  import { initialize as initializeStyles } from '$public/style.store';
 
-  import type { JourneyStore } from '$journey/journey.interfaces';
+  import type { JourneyStore } from '$public/journey/journey.interfaces';
 
   let journeyRootEl: HTMLDivElement;
 

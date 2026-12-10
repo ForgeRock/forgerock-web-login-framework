@@ -25,10 +25,10 @@
   import { onMount } from 'svelte';
 
   import Dialog from '$components/compositions/dialog/dialog.svelte';
-  import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
-  import { resolvePageTheme } from '$core/_utilities/theme.utilities';
-  import { styleStore } from '$core/style.store';
+  import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
+  import { resolvePageTheme } from '$internal/_utilities/theme.utilities';
   import Journey from '$journey/journey.svelte';
+  import { styleStore } from '$public/style.store';
   import { mount } from './_utilities/component.utilities';
 
   import type { SvelteComponent } from 'svelte';

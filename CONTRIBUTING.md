@@ -41,7 +41,7 @@ This is a pnpm monorepo with the following workspaces:
 | `apps/login-app`        | `@forgerock/login-app`        | SvelteKit development & documentation app                                  |
 | `e2e`                   | `@forgerock/login-widget-e2e` | Playwright end-to-end test suite                                           |
 
-The `core/` directory is **not** a workspace. It contains shared TypeScript modules (stores, journey logic, OAuth, i18n) consumed by both the widget and the app via path aliases (`$core`, `$journey`, `$components`, `$locales`). See [core/README.md](core/README.md) for details.
+The `lib/internal/` directory is **not** a workspace. It contains shared TypeScript modules (stores, journey logic, OAuth, i18n) consumed by both the widget and the app via path aliases (`$internal`, `$journey`, `$components`, `$locales`). See [Internal README](lib/internal/README.md) for details.
 
 ## Development Workflow
 
@@ -138,4 +138,4 @@ Commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore
 
 ---
 
-&copy; Copyright 2022-2025 Ping Identity Corporation. All Rights Reserved.
+&copy; Copyright 2022-2026 Ping Identity Corporation. All Rights Reserved.

@@ -6,7 +6,8 @@
 module.exports = {
   content: [
     './packages/login-widget/src/**/*.{html,js,svelte,ts}',
-    './core/**/*.{html,js,svelte,ts}',
+    './lib/internal/**/*.{html,js,svelte,ts}',
+    './lib/public/**/*.{html,js,svelte,ts}',
     './apps/**/*.{html,js,svelte,ts}',
     './experimental/custom/**/*.{html,js,svelte,ts}',
   ],

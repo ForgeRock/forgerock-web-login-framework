@@ -14,21 +14,67 @@
     "sourceMap": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "paths": {
-      "$core": ["../../core"],
-      "$core/*": ["../../core/*"],
-      "$components": ["../../core/components"],
-      "$components/*": ["../../core/components/*"],
-      "$journey": ["../../core/journey"],
-      "$journey/*": ["../../core/journey/*"],
-      "$locales": ["../../core/locales"],
-      "$locales/*": ["../../core/locales/*"]
+      "$internal": ["../../lib/internal"],
+      "$internal/*": ["../../lib/internal/*"],
+      "$internal/_utilities/i18n.utilities": ["../../lib/public/i18n.utilities"],
+      "$internal/locale.store": ["../../lib/public/locale.store"],
+      "$internal/locales": ["../../lib/public/locales"],
+      "$internal/locales/*": ["../../lib/public/locales/*"],
+      "$public": ["../../lib/public"],
+      "$components/_utilities/locale-strings.svelte": [
+        "../../lib/public/components/_utilities/locale-strings.svelte"
+      ],
+      "$components/_utilities/locale-strings/*": [
+        "../../lib/public/components/_utilities/locale-strings/*"
+      ],
+      "$components/primitives": ["../../lib/public/components/primitives"],
+      "$components/primitives/*": ["../../lib/public/components/primitives/*"],
+      "$components/icons": ["../../lib/public/components/icons"],
+      "$components/icons/*": ["../../lib/public/components/icons/*"],
+      "$components": ["../../lib/internal/components"],
+      "$components/*": ["../../lib/internal/components/*"],
+      "$public/*": ["../../lib/public/*"],
+      "$journey": ["../../lib/internal/journey"],
+      "$journey/*": ["../../lib/internal/journey/*"],
+      "$components/compositions/checkbox": ["../../lib/public/components/compositions/checkbox"],
+      "$components/compositions/checkbox/*": [
+        "../../lib/public/components/compositions/checkbox/*"
+      ],
+      "$components/compositions/input-floating": [
+        "../../lib/public/components/compositions/input-floating"
+      ],
+      "$components/compositions/input-floating/*": [
+        "../../lib/public/components/compositions/input-floating/*"
+      ],
+      "$components/compositions/input-stacked": [
+        "../../lib/public/components/compositions/input-stacked"
+      ],
+      "$components/compositions/input-stacked/*": [
+        "../../lib/public/components/compositions/input-stacked/*"
+      ],
+      "$components/compositions/radio": ["../../lib/public/components/compositions/radio"],
+      "$components/compositions/radio/*": ["../../lib/public/components/compositions/radio/*"],
+      "$components/compositions/select-floating": [
+        "../../lib/public/components/compositions/select-floating"
+      ],
+      "$components/compositions/select-floating/*": [
+        "../../lib/public/components/compositions/select-floating/*"
+      ],
+      "$components/compositions/select-stacked": [
+        "../../lib/public/components/compositions/select-stacked"
+      ],
+      "$components/compositions/select-stacked/*": [
+        "../../lib/public/components/compositions/select-stacked/*"
+      ]
     }
   },
   "include": [
     "src/lib/**/*.ts",
     "src/lib/**/*.svelte",
-    "../../core/**/*.ts",
-    "../../core/**/*.svelte"
+    "../../lib/internal/**/*.ts",
+    "../../lib/internal/**/*.svelte",
+    "../../lib/public/**/*.ts",
+    "../../lib/public/**/*.svelte"
   ],
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.stories.ts", "**/*.stories.js"]
 }

@@ -8,9 +8,9 @@
  -->
 
 <script lang="ts">
-  import { buildThemeVarsEntries } from '$core/_utilities/theme.utilities';
+  import { buildThemeVarsEntries } from '$internal/_utilities/theme.utilities';
 
-  import type { ThemeObject } from '$core/style.store';
+  import type { ThemeObject } from '$public/style.store';
 
   export let data: { idmTheme?: ThemeObject; backgroundImageUrl?: string };
 

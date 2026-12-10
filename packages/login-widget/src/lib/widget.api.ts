@@ -9,19 +9,19 @@
 
 import { derived, get } from 'svelte/store';
 
-import { logErrorAndThrow } from '$core/_utilities/errors.utilities';
-import { captchaConfigSchema } from '$core/captcha.config';
+import { logErrorAndThrow } from '$internal/_utilities/errors.utilities';
+import { captchaConfigSchema } from '$internal/captcha.config';
 // Import the stores for initialization
-import { componentStore } from '$core/component.store';
-import { initialize as initializeLinks } from '$core/links.store';
-import { initialize as initializeContent } from '$core/locale.store';
-import { initialize as initializeOauth } from '$core/oauth/oauth.store';
-import { createOidcClientStore } from '$core/oidc/oidc.store';
-import { protectStore } from '$core/protect/protect.store';
-import { initialize as initializeStyle } from '$core/style.store';
-import { initialize as initializeUser } from '$core/user/user.store';
+import { componentStore } from '$internal/component.store';
+import { initialize as initializeContent } from '$internal/locale.store';
+import { initialize as initializeOauth } from '$internal/oauth/oauth.store';
+import { createOidcClientStore } from '$internal/oidc/oidc.store';
+import { initialize as initializeUser } from '$internal/user/user.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
 import { getJourneyClient, initialize as initializeJourney } from '$journey/journey.store';
+import { initialize as initializeLinks } from '$public/links.store';
+import { protectStore } from '$public/protect/protect.store';
+import { initialize as initializeStyle } from '$public/style.store';
 import {
   loggerConfigSchema,
   middlewareSchema,
@@ -40,10 +40,10 @@ import type {
   Protect,
   WidgetConfigOptions,
 } from './interfaces';
-import type { OAuthStore, OAuthTokenStoreValue } from '$core/oauth/oauth.store';
-import type { OidcClientStore } from '$core/oidc/oidc.store';
-import type { UserStore, UserStoreValue } from '$core/user/user.store';
-import type { JourneyStore, JourneyStoreValue } from '$journey/journey.interfaces';
+import type { OAuthStore, OAuthTokenStoreValue } from '$internal/oauth/oauth.store';
+import type { OidcClientStore } from '$internal/oidc/oidc.store';
+import type { UserStore, UserStoreValue } from '$internal/user/user.store';
+import type { JourneyStore, JourneyStoreValue } from '$public/journey/journey.interfaces';
 
 /**
  * @function widgetApiFactory - Creates the widget API

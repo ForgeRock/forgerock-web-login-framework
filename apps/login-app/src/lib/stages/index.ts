@@ -19,7 +19,7 @@ import MfaSetupPrompt from './mfa-setup-prompt.svelte';
 
 import type { HiddenValueCallback, TextOutputCallback } from '@forgerock/journey-client/types';
 
-import type { StageRegistryEntry } from '$journey/journey.interfaces';
+import type { StageRegistryEntry } from '$public/journey/journey.interfaces';
 
 export const loginAppStages: Record<string, StageRegistryEntry> = {
   AdminInvitePrivacyPolicy: {

@@ -52,9 +52,9 @@ export const CUSTOM_WRAPPER_FILES = [
  * resolved like the callback/stage scaffold templates) into
  * `experimental/custom/<element>/<element>.svelte`.
  *
- * The CLI never reads the framework's `core/` tree — build-time vs. runtime
+ * The CLI never reads the framework's `internal/` tree — build-time vs. runtime
  * boundary — so it owns copies of the wrapper templates instead of importing
- * the framework's `core/.../wrapper-templates/`. The per-element order
+ * the framework's `internal/.../wrapper-templates/`. The per-element order
  * matches CUSTOM_WRAPPER_FILES.
  */
 export const WRAPPER_TEMPLATE_ELEMENTS = ['header', 'footer'] as const;
