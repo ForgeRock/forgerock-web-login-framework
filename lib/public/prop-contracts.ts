@@ -9,6 +9,7 @@
 import type { JourneyStep, StartParam } from '@forgerock/journey-client/types';
 
 import type {
+  CallbackMetadata,
   JourneyStoreValue,
   StageFormObject,
   StageJourneyObject,
@@ -67,13 +68,5 @@ export interface CallbackContext<TCallback> {
   submit(): Promise<void>;
 }
 
-/**
- * Per-callback positional metadata.
- *
- * Kept minimal on purpose: only the observable fields, never the full
- * internal record.
- */
-export interface CallbackMetadataView {
-  readonly idx: number;
-  readonly isUserInputRequired: boolean;
-}
+/** Per-callback metadata supplied to the real renderer. */
+export type CallbackMetadataView = CallbackMetadata;

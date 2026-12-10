@@ -22,21 +22,20 @@
   import type { BaseCallback, Callback } from '@forgerock/journey-client/types';
 
   import type { Maybe } from '$public/interfaces';
-  import type {
-    CallbackMetadata,
-    SelfSubmitFunction,
-    StepMetadata,
-  } from '$public/journey/journey.interfaces';
+  import type { SelfSubmitFunction, StepMetadata } from '$public/journey/journey.interfaces';
   import type { CallbackMetadataView, CallbackView } from '$public/prop-contracts';
+  import type { StyleObject } from '$public/style.store';
 
   /** The single callback payload this invocation maps, from the step loop. */
   export let callback: CallbackView;
-  /** Per-callback positional metadata from the framework. */
+  /** Per-callback rendering metadata from the framework. */
   export let callbackMetadata: CallbackMetadataView | undefined = undefined;
   /** Step metadata used for renderer behavior and guarded self-submission. */
   export let stepMetadata: Maybe<StepMetadata> = null;
   /** Runs the displayed step through the guarded submission lifecycle. */
   export let submit: () => Promise<void> = async () => {};
+  /** Styling configuration forwarded to the callback renderer. */
+  export let style: StyleObject = {};
 
   // Hydration follows the callback prop: a stage loop reuses mapper
   // instances across step transitions (non-keyed each block), so a
@@ -60,42 +59,16 @@
       void submit();
     }
   };
-
-  $: mapperMetadata = projectMetadata(callbackMetadata);
-
-  /**
-   * Projects the contract's metadata view onto the mapper's metadata shape.
-   * The fields the mapper's components read come from the runtime's own
-   * derivation (submission readiness, first-invalid marking, autocomplete
-   * hints), which the contract view does not carry; they default to
-   * "no information" so the components fall back to their neutral behavior.
-   */
-  function projectMetadata(view: CallbackMetadataView | undefined): Maybe<CallbackMetadata> {
-    if (view === undefined) {
-      return null;
-    }
-    return {
-      idx: view.idx,
-      derived: {
-        autocompleteValues: undefined,
-        canForceUserInputOptionality: false,
-        isFirstInvalidInput: false,
-        isReadyForSubmission: false,
-        isSelfSubmitting: false,
-        isUserInputRequired: view.isUserInputRequired,
-      },
-    };
-  }
 </script>
 
 {#if hydratedCallback !== undefined}
   <CallbackMapper
     props={{
       callback: hydratedCallback,
-      callbackMetadata: mapperMetadata,
+      callbackMetadata: callbackMetadata ?? null,
       selfSubmitFunction,
       stepMetadata,
-      style: {},
+      style,
     }}
   />
 {:else if hydrationFailed}

@@ -15,8 +15,9 @@ import RuntimeCallbackMapper from '$public/journey/_utilities/callback-mapper.sv
 
 import type { Callback } from '@forgerock/journey-client/types';
 
-import type { StepMetadata } from '$public/journey/journey.interfaces';
+import type { CallbackMetadata, StepMetadata } from '$public/journey/journey.interfaces';
 import type { CallbackView } from '$public/prop-contracts';
+import type { StyleObject } from '$public/style.store';
 
 const NAME_CALLBACK = {
   type: callbackType.NameCallback,
@@ -61,12 +62,32 @@ interface RenderedInput {
 interface VisibleOutput {
   readonly texts: readonly string[];
   readonly inputs: readonly RenderedInput[];
+  readonly autocompleteValues: readonly (string | null)[];
+  readonly labelClasses: readonly (string | null)[];
   readonly buttonCount: number;
 }
 
 interface PreviewOptions {
+  readonly callbackMetadata?: CallbackMetadata;
   readonly stepMetadata?: StepMetadata;
+  readonly style?: StyleObject;
   readonly submit?: () => Promise<void>;
+}
+
+function createCallbackMetadata(): CallbackMetadata {
+  return {
+    derived: {
+      autocompleteValues: 'username',
+      canForceUserInputOptionality: true,
+      isFirstInvalidInput: true,
+      isReadyForSubmission: false,
+      isSelfSubmitting: true,
+      isUserInputRequired: true,
+    },
+    idx: 0,
+    initOptions: { mode: 'invisible' },
+    platform: { displayType: 'radio' },
+  };
 }
 
 function createPollingStepMetadata(options: {
@@ -98,51 +119,66 @@ function attributeOf(tag: string, name: string): string | null {
 }
 
 function project(body: string): VisibleOutput {
-  const inputs = [...body.matchAll(/<input\b[^>]*>/g)].map((match) => {
-    const tag = match[0];
+  const inputTags = [...body.matchAll(/<input\b[^>]*>/g)].map((match) => match[0]);
+  const inputs = inputTags.map((tag) => {
     return {
       type: attributeOf(tag, 'type'),
       value: attributeOf(tag, 'value'),
     };
   });
+  const autocompleteValues = inputTags.map((tag) => attributeOf(tag, 'autocomplete'));
+  const labelClasses = [...body.matchAll(/<label\b[^>]*>/g)].map((match) =>
+    attributeOf(match[0], 'class'),
+  );
   const texts = body
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<[^>]*>/g, '\n')
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line !== '');
-  return { texts, inputs, buttonCount: [...body.matchAll(/<button\b/g)].length };
+  return {
+    texts,
+    inputs,
+    autocompleteValues,
+    labelClasses,
+    buttonCount: [...body.matchAll(/<button\b/g)].length,
+  };
 }
 
 function renderPreview(callback: Callback, options: PreviewOptions = {}): VisibleOutput {
   const { body } = render(PreviewCallbackMapper, {
     props: {
       callback: adapterFixture(callback),
+      callbackMetadata: options.callbackMetadata,
       stepMetadata: options.stepMetadata ?? null,
+      style: options.style ?? {},
       submit: options.submit ?? (async () => {}),
     },
   });
   return project(body);
 }
 
-function renderRuntime(callback: Callback): VisibleOutput {
+function renderRuntime(callback: Callback, options: PreviewOptions = {}): VisibleOutput {
   const { body } = render(RuntimeCallbackMapper, {
     props: {
       props: {
         callback: createCallback(callback),
-        callbackMetadata: null,
+        callbackMetadata: options.callbackMetadata ?? null,
         selfSubmitFunction: () => {},
-        stepMetadata: null,
-        style: {},
+        stepMetadata: options.stepMetadata ?? null,
+        style: options.style ?? {},
       },
     },
   });
   return project(body);
 }
 
-function expectParity(callback: Callback): { preview: VisibleOutput; runtime: VisibleOutput } {
-  const preview = renderPreview(callback);
-  const runtime = renderRuntime(callback);
+function expectParity(
+  callback: Callback,
+  options: PreviewOptions = {},
+): { preview: VisibleOutput; runtime: VisibleOutput } {
+  const preview = renderPreview(callback, options);
+  const runtime = renderRuntime(callback, options);
   expect(preview).toEqual(runtime);
   return { preview, runtime };
 }
@@ -153,6 +189,16 @@ describe('real CallbackMapper preview/runtime parity', () => {
 
     expect(preview.texts).toContain('User Name');
     expect(preview.inputs[0]).toEqual({ type: 'text', value: 'jdoe@example.com' });
+  });
+
+  it('renders non-default style and callback metadata in both lanes', () => {
+    const { preview } = expectParity(NAME_CALLBACK, {
+      callbackMetadata: createCallbackMetadata(),
+      style: { labels: 'stacked' },
+    });
+
+    expect(preview.labelClasses).toEqual([expect.stringContaining('tw_input-stacked-label')]);
+    expect(preview.autocompleteValues).toEqual(['username']);
   });
 
   it('renders the same password input in both lanes', () => {
@@ -194,11 +240,13 @@ describe('real CallbackMapper preview/runtime parity', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it('allows polling submission on a self-submittable step', async () => {
+  it('allows polling submission and updates readiness on a self-submittable step', async () => {
     vi.useFakeTimers();
     const submit = vi.fn(async () => {});
+    const callbackMetadata = createCallbackMetadata();
 
     renderPreview(POLLING_WAIT_CALLBACK, {
+      callbackMetadata,
       stepMetadata: createPollingStepMetadata({
         hasRequiredInput: false,
         selfSubmittable: true,
@@ -208,6 +256,7 @@ describe('real CallbackMapper preview/runtime parity', () => {
     await vi.runAllTimersAsync();
 
     expect(submit).toHaveBeenCalledOnce();
+    expect(callbackMetadata.derived.isReadyForSubmission).toBe(true);
   });
 
   it('renders the same unknown-callback fallback in both lanes', () => {

@@ -11,6 +11,7 @@ import { describe, expectTypeOf, it } from 'vitest';
 import type { JourneyStep } from '@forgerock/journey-client/types';
 
 import type {
+  CallbackMetadataView,
   JourneyControls,
   JourneyStepView,
   StageForm,
@@ -18,6 +19,7 @@ import type {
   StageProps,
 } from './prop-contracts';
 import type {
+  CallbackMetadata,
   JourneyStoreValue,
   StageFormObject,
   StageJourneyObject,
@@ -41,5 +43,9 @@ describe('stage prop contracts', () => {
 
   it('includes the bound form element passed to every stage', () => {
     expectTypeOf<StageProps['formEl']>().toEqualTypeOf<HTMLFormElement | null>();
+  });
+
+  it('describes the complete metadata supplied to callbacks', () => {
+    expectTypeOf<CallbackMetadataView>().toEqualTypeOf<CallbackMetadata>();
   });
 });
