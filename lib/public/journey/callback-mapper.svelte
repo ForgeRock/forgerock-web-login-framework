@@ -22,13 +22,19 @@
   import type { BaseCallback, Callback } from '@forgerock/journey-client/types';
 
   import type { Maybe } from '$public/interfaces';
-  import type { CallbackMetadata, SelfSubmitFunction } from '$public/journey/journey.interfaces';
+  import type {
+    CallbackMetadata,
+    SelfSubmitFunction,
+    StepMetadata,
+  } from '$public/journey/journey.interfaces';
   import type { CallbackMetadataView, CallbackView } from '$public/prop-contracts';
 
   /** The single callback payload this invocation maps, from the step loop. */
   export let callback: CallbackView;
   /** Per-callback positional metadata from the framework. */
   export let callbackMetadata: CallbackMetadataView | undefined = undefined;
+  /** Step metadata used for renderer behavior and guarded self-submission. */
+  export let stepMetadata: Maybe<StepMetadata> = null;
   /** Runs the displayed step through the guarded submission lifecycle. */
   export let submit: () => Promise<void> = async () => {};
 
@@ -50,7 +56,9 @@
   }
 
   const selfSubmitFunction: Maybe<SelfSubmitFunction> = () => {
-    void submit();
+    if (stepMetadata?.derived.isStepSelfSubmittable()) {
+      void submit();
+    }
   };
 
   $: mapperMetadata = projectMetadata(callbackMetadata);
@@ -86,7 +94,7 @@
       callback: hydratedCallback,
       callbackMetadata: mapperMetadata,
       selfSubmitFunction,
-      stepMetadata: null,
+      stepMetadata,
       style: {},
     }}
   />

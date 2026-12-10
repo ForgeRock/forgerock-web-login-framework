@@ -8,13 +8,14 @@
 
 import { callbackType, createCallback } from '@forgerock/journey-client';
 import { render } from 'svelte/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CallbackMapper as PreviewCallbackMapper } from '$public';
 import RuntimeCallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
 
 import type { Callback } from '@forgerock/journey-client/types';
 
+import type { StepMetadata } from '$public/journey/journey.interfaces';
 import type { CallbackView } from '$public/prop-contracts';
 
 const NAME_CALLBACK = {
@@ -63,6 +64,30 @@ interface VisibleOutput {
   readonly buttonCount: number;
 }
 
+interface PreviewOptions {
+  readonly stepMetadata?: StepMetadata;
+  readonly submit?: () => Promise<void>;
+}
+
+function createPollingStepMetadata(options: {
+  readonly hasRequiredInput: boolean;
+  readonly selfSubmittable: boolean;
+}): StepMetadata {
+  return {
+    derived: {
+      isStepSelfSubmittable: () => options.selfSubmittable,
+      isUserInputOptional: false,
+      numOfCallbacks: options.hasRequiredInput ? 2 : 1,
+      numOfSelfSubmittableCbs: 1,
+      numOfUserInputCbs: options.hasRequiredInput ? 1 : 0,
+    },
+  };
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 function adapterFixture(callback: Callback): CallbackView {
   const { type, ...payload } = callback;
   return Object.freeze({ type, payload: Object.freeze(payload) });
@@ -89,9 +114,13 @@ function project(body: string): VisibleOutput {
   return { texts, inputs, buttonCount: [...body.matchAll(/<button\b/g)].length };
 }
 
-function renderPreview(callback: Callback): VisibleOutput {
+function renderPreview(callback: Callback, options: PreviewOptions = {}): VisibleOutput {
   const { body } = render(PreviewCallbackMapper, {
-    props: { callback: adapterFixture(callback), submit: async () => {} },
+    props: {
+      callback: adapterFixture(callback),
+      stepMetadata: options.stepMetadata ?? null,
+      submit: options.submit ?? (async () => {}),
+    },
   });
   return project(body);
 }
@@ -147,6 +176,38 @@ describe('real CallbackMapper preview/runtime parity', () => {
     expect(preview.texts).not.toContain(
       'Unknown callback encountered: PollingWaitCallback. Please contact support.',
     );
+  });
+
+  it('blocks polling submission when a mixed step still requires input', async () => {
+    vi.useFakeTimers();
+    const submit = vi.fn(async () => {});
+
+    renderPreview(POLLING_WAIT_CALLBACK, {
+      stepMetadata: createPollingStepMetadata({
+        hasRequiredInput: true,
+        selfSubmittable: false,
+      }),
+      submit,
+    });
+    await vi.runAllTimersAsync();
+
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('allows polling submission on a self-submittable step', async () => {
+    vi.useFakeTimers();
+    const submit = vi.fn(async () => {});
+
+    renderPreview(POLLING_WAIT_CALLBACK, {
+      stepMetadata: createPollingStepMetadata({
+        hasRequiredInput: false,
+        selfSubmittable: true,
+      }),
+      submit,
+    });
+    await vi.runAllTimersAsync();
+
+    expect(submit).toHaveBeenCalledOnce();
   });
 
   it('renders the same unknown-callback fallback in both lanes', () => {
