@@ -246,7 +246,10 @@ lib/internal/                      # Framework runtime — NOT a workspace, comp
 └── server/                    # Server-side utilities
 
 lib/public/                    # Public artifact — NOT a workspace, compiled per consumer
-├── contracts/                 # Prop contracts and real mapper/stage entry (index.ts)
+├── index.ts                   # Curated public artifact entry
+├── prop-contracts.ts          # Author-facing prop contracts
+├── artifact-entry.test.ts     # Exact curated runtime export test
+├── artifact-closure.test.ts   # Public dependency-direction and resolution tests
 ├── journey/
 │   ├── callback-mapper.svelte # Real preview/runtime callback adapter
 │   ├── _utilities/            # Raw mapper, step fixtures, generated registry host lane
@@ -310,4 +313,4 @@ Tests and stories are colocated with the source they cover.
   Shared callback logic lives in `lib/public/journey/callbacks/_utilities/` or
   `lib/public/journey/_utilities/`.
 - `lib/public/` never imports from `lib/internal/` (enforced by
-  `lib/public/contracts/artifact-closure.test.ts`).
+  `lib/public/artifact-closure.test.ts`).

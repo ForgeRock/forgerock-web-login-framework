@@ -23,7 +23,7 @@ import { describe, expect, it } from 'vitest';
  * weakening the closure rule for built-in modules.
  */
 
-const REPO_ROOT = resolve(__dirname, '../..');
+const REPO_ROOT = resolve(__dirname, '..');
 const INTERNAL_ROOT = resolve(REPO_ROOT, 'internal');
 const PUBLIC_ROOT = resolve(REPO_ROOT, 'public');
 const ARTIFACT_ROOT = PUBLIC_ROOT;
@@ -216,7 +216,7 @@ describe('public artifact closure', () => {
   it('uses internal/public architectural roots without legacy directories or aliases', () => {
     expect(isDirectory(INTERNAL_ROOT), 'lib/internal must exist').toBe(true);
     expect(isDirectory(PUBLIC_ROOT), 'lib/public must exist').toBe(true);
-    expect(exists(resolve(PUBLIC_ROOT, 'contracts/index.ts'))).toBe(true);
+    expect(exists(resolve(PUBLIC_ROOT, 'index.ts'))).toBe(true);
     expect(isDirectory(resolve(REPO_ROOT, 'core')), 'lib/core must be renamed').toBe(false);
     expect(isDirectory(resolve(REPO_ROOT, 'shared')), 'lib/shared must be renamed').toBe(false);
     expect(ALIAS_MAP).not.toHaveProperty('$core');
@@ -267,7 +267,7 @@ describe('public artifact closure', () => {
   });
 
   it('artifact entries contain no wildcard re-exports (contract parity rule)', () => {
-    for (const entry of ['contracts/index.ts', 'components/primitives/index.ts'].filter((path) =>
+    for (const entry of ['index.ts', 'components/primitives/index.ts'].filter((path) =>
       exists(resolve(ARTIFACT_ROOT, path)),
     )) {
       const text = readFileSync(resolve(ARTIFACT_ROOT, entry), 'utf8');

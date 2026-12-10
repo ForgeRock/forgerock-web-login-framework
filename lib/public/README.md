@@ -17,9 +17,10 @@ whichever consumer imports it.
 
 ```
 public/
-├── contracts/          # Prop contracts and public entry (index.ts)
-│   ├── index.ts        # Curated public entry
-│   └── prop-contracts.ts
+├── index.ts            # Curated public entry
+├── prop-contracts.ts   # Author-facing prop contracts
+├── artifact-entry.test.ts   # Exact curated runtime export check
+├── artifact-closure.test.ts # Public dependency and resolution checks
 ├── journey/
 │   ├── callback-mapper.svelte       # Adapter for CallbackView payloads
 │   ├── _utilities/
@@ -39,7 +40,7 @@ public/
 
 ## Callback rendering
 
-The `CallbackMapper` export from `contracts/index.ts` hydrates `CallbackView`
+The `CallbackMapper` export from `index.ts` hydrates `CallbackView`
 payloads with journey-client and delegates to the raw mapper under `journey/`.
 Built-in stages and the current custom-stage barrel use that raw mapper
 directly; runtime rendering does not pass through the adapter. Both paths share
@@ -67,9 +68,9 @@ Consumers also re-point selected `$internal/*` and `$components/*` subpaths into
 
 `lib/public/` never imports from `lib/internal/`. The artifact's built-in
 runtime closure stays under `public/`, with the generated custom registry
-excluded as host code. `contracts/artifact-closure.test.ts` enforces this rule.
-`contracts/artifact-entry.test.ts` checks selected required exports but does
-not reject additions to the entry.
+excluded as host code. `artifact-closure.test.ts` enforces this rule.
+`artifact-entry.test.ts` pins the complete runtime export set, including
+rejecting unexpected additions to the entry.
 
 ---
 

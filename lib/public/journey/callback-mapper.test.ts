@@ -10,12 +10,12 @@ import { callbackType, createCallback } from '@forgerock/journey-client';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 
-import { CallbackMapper as PreviewCallbackMapper } from '$public/contracts';
+import { CallbackMapper as PreviewCallbackMapper } from '$public';
 import RuntimeCallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
 
 import type { Callback } from '@forgerock/journey-client/types';
 
-import type { CallbackView } from '$public/contracts/prop-contracts';
+import type { CallbackView } from '$public/prop-contracts';
 
 const NAME_CALLBACK = {
   type: callbackType.NameCallback,

@@ -21,9 +21,9 @@
 
   import type { BaseCallback, Callback } from '@forgerock/journey-client/types';
 
-  import type { CallbackMetadataView, CallbackView } from '$public/contracts/prop-contracts';
   import type { Maybe } from '$public/interfaces';
   import type { CallbackMetadata, SelfSubmitFunction } from '$public/journey/journey.interfaces';
+  import type { CallbackMetadataView, CallbackView } from '$public/prop-contracts';
 
   /** The single callback payload this invocation maps, from the step loop. */
   export let callback: CallbackView;
