@@ -50,7 +50,7 @@ export interface JourneyStore extends Pick<Writable<JourneyStoreValue>, 'subscri
 export interface StageFormObject {
   icon: boolean;
   message: string;
-  status: string;
+  status: 'ok' | 'error';
   submit: () => void;
 }
 export interface ConfiguredJourney {
@@ -61,8 +61,8 @@ export interface ConfiguredJourney {
 export interface StageJourneyObject {
   configuredJourneys: Readable<ConfiguredJourney[]>;
   loading: boolean;
-  pop: () => void;
-  push: (options: StartParam) => void;
+  pop: () => Promise<void>;
+  push: (options: StartParam) => Promise<void>;
   redirect: (step: JourneyStep) => Promise<void>;
   restart: () => Promise<void>;
   stack: StackStore;

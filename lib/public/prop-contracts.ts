@@ -6,94 +6,48 @@
  *
  **/
 
+import type { JourneyStep, StartParam } from '@forgerock/journey-client/types';
+
+import type {
+  JourneyStoreValue,
+  StageFormObject,
+  StageJourneyObject,
+} from './journey/journey.interfaces';
+
 /**
- * Public prop shapes exported by the shared artifact.
- *
- * These interfaces define standalone artifact contracts. They are not the
- * legacy custom-component host props declared in `journey.interfaces.ts`.
- * `CallbackMapper` consumes `CallbackView` and `CallbackMetadataView` directly.
+ * Public prop shapes exported by the shared artifact. Stage contracts describe
+ * the values supplied by the journey host. `CallbackMapper` consumes
+ * `CallbackView` and `CallbackMetadataView` directly.
  */
 
 /** How the widget host embeds the widget: full app, inline, or modal dialog. */
 export type ComponentStyle = 'app' | 'inline' | 'modal';
 
 /** Form feedback status surfaced to authors. */
-export type FormStatus = 'ok' | 'error';
+export type FormStatus = StageFormObject['status'];
 
-/**
- * Form controls and feedback exposed by this stage contract.
- *
- * `status` is a closed union, `message` is safe-to-render text, and `submit()`
- * runs the displayed step through the framework runtime's guarded submission
- * lifecycle and returns a promise. Components call `submit()`; they never
- * reimplement submission.
- */
-export interface StageForm {
-  /** Whether the configured framework icon should be shown. */
-  readonly icon: boolean;
-  /** A safe journey-level failure message, or an empty string. */
-  readonly message: string;
-  readonly status: FormStatus;
-  /** Runs the displayed step through the guarded submission lifecycle. */
-  submit(): Promise<void>;
-}
+/** Form controls and feedback supplied by the journey host. */
+export type StageForm = StageFormObject;
 
-/**
- * Read-only step data exposed by this stage contract. This is separate from
- * the `JourneyStep` instances used by the legacy custom-stage host.
- */
-export interface JourneyStepView {
-  /** AM stage name reported by the step, or the runtime target name. */
-  readonly stageName?: string;
-  /** Safe-to-render step header text, or an empty string. */
-  readonly header: string;
-  /** Safe-to-render step description text, or an empty string. */
-  readonly description: string;
-  /** Number of callbacks in the step. */
-  readonly numberOfCallbacks: number;
-}
+/** Navigation controls and configured journey state supplied by the host. */
+export type JourneyControls = StageJourneyObject;
 
-/**
- * Navigation controls exposed by this stage contract.
- *
- * Every navigation command returns a promise; treat `loading` as authoritative
- * and block conflicting actions while it is true.
- */
-export interface JourneyControls {
-  readonly loading: boolean;
-  readonly stack: ReadonlyArray<JourneyStepView>;
-  pop(): Promise<void>;
-  push(options: JourneyStartOptions): Promise<void>;
-  redirect(step: JourneyStepView): Promise<void>;
-  restart(): Promise<void>;
-}
+/** Current journey step supplied to a stage. */
+export type JourneyStepView = JourneyStep;
 
 /** Options for `JourneyControls.push`. */
-export interface JourneyStartOptions {
-  readonly journeyName?: string;
-  readonly query?: Readonly<Record<string, string>>;
-}
+export type JourneyStartOptions = StartParam;
 
-/**
- * Step-level flags exposed by this stage contract. Per-callback details use
- * `CallbackMetadataView` rather than a parallel metadata array.
- */
-export interface StageMetadata {
-  /** True when the step needs no user input and can auto-advance. */
-  readonly isSelfSubmittable: boolean;
-  /** True when user input is optional on this step. */
-  readonly isUserInputOptional: boolean;
-}
+/** Callback and step metadata associated with the current step. */
+export type StageMetadata = NonNullable<JourneyStoreValue['metadata']>;
 
-/**
- * The complete prop shape exposed by this stage contract. A stage using this
- * API may consume only the props it needs.
- */
+/** Props supplied by the journey host to built-in and custom stages. */
 export interface StageProps {
   readonly componentStyle: ComponentStyle;
+  formEl: HTMLFormElement | null;
   readonly form: StageForm;
   readonly journey: JourneyControls;
-  readonly metadata: StageMetadata | undefined;
+  readonly metadata: StageMetadata | null;
   readonly step: JourneyStepView;
 }
 
