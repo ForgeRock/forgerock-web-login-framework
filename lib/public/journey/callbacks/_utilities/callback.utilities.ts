@@ -50,48 +50,6 @@ type ValidatedCallbacks =
   | ValidatedCreatePasswordCallback
   | ValidatedCreateUsernameCallback;
 
-const INPUT_CALLBACK_TYPES: ReadonlySet<string> = new Set([
-  'BooleanAttributeInputCallback',
-  'ChoiceCallback',
-  'DeviceProfileCallback',
-  'HiddenValueCallback',
-  'KbaCreateCallback',
-  'NameCallback',
-  'NumberAttributeInputCallback',
-  'PasswordCallback',
-  'RedirectCallback',
-  'SelectIdPCallback',
-  'StringAttributeInputCallback',
-  'TermsAndConditionsCallback',
-  'TextInputCallback',
-  'ValidatedCreatePasswordCallback',
-  'ValidatedCreateUsernameCallback',
-]);
-
-const OUTPUT_CALLBACK_TYPES: ReadonlySet<string> = new Set([
-  'SuspendedTextOutputCallback',
-  'TextOutputCallback',
-]);
-
-/**
- * @function hasRequiredCallbackPayload - Checks wire arrays before a renderer reads them.
- * @param {string} type - The callback type discriminator.
- * @param {object} payload - The raw callback payload to inspect.
- * @returns {boolean} Whether the arrays required by this callback's renderer are present.
- */
-export function hasRequiredCallbackPayload(
-  type: string,
-  payload: Readonly<Record<string, unknown>>,
-): boolean {
-  if (INPUT_CALLBACK_TYPES.has(type)) {
-    return Array.isArray(payload.input);
-  }
-  if (OUTPUT_CALLBACK_TYPES.has(type)) {
-    return Array.isArray(payload.output);
-  }
-  return true;
-}
-
 /** *********************************************
  * NEW "NORMALIZED" METHODS
  */

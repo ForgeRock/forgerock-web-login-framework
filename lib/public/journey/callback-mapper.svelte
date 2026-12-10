@@ -18,7 +18,6 @@
   import { createCallback } from '@forgerock/journey-client';
 
   import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
-  import { hasRequiredCallbackPayload } from '$public/journey/callbacks/_utilities/callback.utilities';
 
   import type { BaseCallback, Callback } from '@forgerock/journey-client/types';
 
@@ -36,16 +35,13 @@
   // Hydration follows the callback prop: a stage loop reuses mapper
   // instances across step transitions (non-keyed each block), so a
   // const binding here would render a stale callback after the prop
-  // changes. A payload missing fields required by its renderer degrades
-  // to the same unknown-callback fallback as the runtime mapper.
+  // changes. Unknown factory results use the mapper's fallback.
   let hydratedCallback: BaseCallback | undefined = undefined;
   let hydrationFailed = false;
   $: hydrate(callback);
   function hydrate(current: CallbackView) {
     try {
-      hydratedCallback = hasRequiredCallbackPayload(current.type, current.payload)
-        ? createCallback({ ...current.payload, type: current.type } as Callback)
-        : undefined;
+      hydratedCallback = createCallback({ ...current.payload, type: current.type } as Callback);
       hydrationFailed = hydratedCallback === undefined;
     } catch {
       hydratedCallback = undefined;

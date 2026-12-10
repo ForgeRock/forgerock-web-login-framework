@@ -18,7 +18,6 @@
 
   import { callbackType } from '@forgerock/journey-client';
 
-  import { hasRequiredCallbackPayload } from '$public/journey/callbacks/_utilities/callback.utilities';
   // Callback handler components
   import Boolean from '$public/journey/callbacks/boolean/boolean.svelte';
   import Choice from '$public/journey/callbacks/choice/choice.svelte';
@@ -95,7 +94,6 @@
     | (Props & { webAuthnValue: WebAuthnStepType });
 
   let cbType: string;
-  let hasRenderablePayload: boolean;
 
   let _BooleanAttributeInputCallback: AttributeInputCallback<boolean>;
   let _ChoiceCallback: ChoiceCallback;
@@ -124,7 +122,6 @@
 
   $: {
     cbType = props.callback.getType();
-    hasRenderablePayload = hasRequiredCallbackPayload(cbType, props.callback.payload);
 
     switch (cbType) {
       case callbackType.BooleanAttributeInputCallback:
@@ -202,9 +199,7 @@
   }
 </script>
 
-{#if !hasRenderablePayload}
-  <Unknown {...props} />
-{:else if customCallbackRegistry[cbType]}
+{#if customCallbackRegistry[cbType]}
   {@const _entry = customCallbackRegistry[cbType] as CustomRegistryEntry}
   {@const _filteredProps = Object.fromEntries(
     Object.entries(props).filter(([k]) => _entry.acceptedProps.includes(k)),

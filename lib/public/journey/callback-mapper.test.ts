@@ -52,17 +52,6 @@ const UNKNOWN_CALLBACK = {
   output: [{ name: 'prompt', value: 'Age' }],
 } satisfies Callback;
 
-// A proxy preserves the valid fixture's static type while simulating a missing
-// wire field. The mapper must reject it before a renderer reads the array.
-const MALFORMED_TEXT_OUTPUT_CALLBACK = new Proxy(TEXT_OUTPUT_CALLBACK, {
-  get(target, property, receiver) {
-    if (property === 'output') {
-      return undefined;
-    }
-    return Reflect.get(target, property, receiver);
-  },
-});
-
 interface RenderedInput {
   readonly type: string | null;
   readonly value: string | null;
@@ -166,15 +155,6 @@ describe('real CallbackMapper preview/runtime parity', () => {
     expect(preview.texts).toContain(
       'Unknown callback encountered: NumberAttributeInputCallback. Please contact support.',
     );
-  });
-
-  it('renders the same fallback for a malformed text-output callback', () => {
-    const { preview } = expectParity(MALFORMED_TEXT_OUTPUT_CALLBACK);
-
-    expect(preview.texts).toContain(
-      'Unknown callback encountered: TextOutputCallback. Please contact support.',
-    );
-    expect(preview.inputs).toEqual([]);
   });
 
   it('adds no submit control to either lane', () => {
