@@ -16,9 +16,12 @@ import type {
 import type {
   CallbackMetadata,
   JourneyStoreValue,
+  SelfSubmitFunction,
   StageFormObject,
   StageJourneyObject,
+  StepMetadata,
 } from './journey/journey.interfaces';
+import type { StyleObject } from './style.store';
 
 /**
  * Public prop shapes exported by the shared artifact. Stage contracts describe
@@ -73,5 +76,24 @@ export type CallbackView = {
   };
 }[CallbackType];
 
+/**
+ * Props for callback adapters with an explicit asynchronous submit command.
+ * Registry-driven custom callback overrides use `CallbackProps` instead.
+ */
+export interface CallbackContext<TCallback> {
+  readonly callback: TCallback;
+  /** Runs the guarded submission lifecycle from a callback override. */
+  submit(): Promise<void>;
+}
+
 /** Per-callback metadata supplied to the real renderer. */
 export type CallbackMetadataView = CallbackMetadata;
+
+/** Props the registry supplies to a custom callback override. */
+export interface CallbackProps<TCallback> {
+  readonly callback: TCallback;
+  readonly callbackMetadata: CallbackMetadataView | null | undefined;
+  readonly selfSubmitFunction: SelfSubmitFunction;
+  readonly stepMetadata: StepMetadata | null | undefined;
+  readonly style: StyleObject;
+}

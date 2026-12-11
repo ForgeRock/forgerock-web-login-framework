@@ -1,14 +1,9 @@
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
+
 /**
- * Mock journey step for the __COMPONENT_NAME__ stage's Storybook stories.
- *
- * A stage receives a full JourneyStep with one or more callbacks. Replace the
- * placeholder callback entries below with the real shape AM sends for the
- * page node this stage renders. Add more callbacks if your stage composes
- * multiple inputs.
+ * Mock AM response for the __COMPONENT_NAME__ stage stories.
+ * Replace the callbacks with the payload returned by your journey page node.
  */
-
-import { createJourneyStep } from '$login-framework';
-
 export default createJourneyStep({
   authId: 'test-auth-id',
   callbacks: [

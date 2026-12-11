@@ -19,6 +19,7 @@
 
 export type {
   CallbackMetadataView,
+  CallbackProps,
   CallbackView,
   ComponentStyle,
   CustomWrapperProps,

@@ -1,13 +1,9 @@
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
+
 /**
- * Mock journey step for the __COMPONENT_NAME__ callback's Storybook stories.
- *
- * Replace the placeholder `type`, `output`, and `input` fields with the real
- * AM payload your callback consumes. The shape mirrors what AM sends back from
- * an authentication tree.
+ * Mock AM response for the __COMPONENT_NAME__ callback stories.
+ * Replace the callback payload with the shape consumed by your implementation.
  */
-
-import { createJourneyStep } from '$login-framework';
-
 export default createJourneyStep({
   authId: 'test-auth-id',
   callbacks: [

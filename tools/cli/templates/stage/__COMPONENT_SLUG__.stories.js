@@ -1,13 +1,7 @@
-/**
- * Storybook stories for the __COMPONENT_NAME__ stage.
- *
- * Add additional stories for variants (loading, with form error, etc.) by
- * cloning the `Base` args and overriding the relevant fields.
- */
-
 import { fn } from 'storybook/test';
 import { writable } from 'svelte/store';
 
+import { configuredJourneysStore } from '$journey/config.store';
 import step from './__COMPONENT_SLUG__.mock';
 import Story from './__COMPONENT_SLUG__.story.svelte';
 
@@ -33,9 +27,11 @@ export const Base = {
       submit: fn(),
     },
     journey: {
+      configuredJourneys: configuredJourneysStore,
       loading: false,
       pop: fn(),
       push: fn(),
+      redirect: fn(),
       restart: fn(),
       stack: writable([]),
     },
