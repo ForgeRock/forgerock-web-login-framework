@@ -25,7 +25,7 @@ const ManifestLive = Layer.mergeAll(NodeFileSystem.layer, Path.layer, SettingsLi
 
 /**
  * Returns the runtime resource manifest:
- * `{ componentsBundle: <URL of the latest published custom components bundle> }`,
+ * `{ customBundleUrl: <URL of the latest published custom components bundle> }`,
  * as committed by the last publish.
  *
  * The one public Component API route: unauthenticated, ungated, and available

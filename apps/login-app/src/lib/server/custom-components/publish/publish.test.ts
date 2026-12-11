@@ -104,7 +104,7 @@ describe('PublishLive', () => {
       const pointer = yield* Effect.promise(() =>
         readUtf8(join(repoDir, 'config', 'manifest.json')),
       );
-      expect(JSON.parse(pointer)).toEqual({ componentsBundle: '/bundle.js' });
+      expect(JSON.parse(pointer)).toEqual({ customBundleUrl: '/bundle.js' });
     }),
   );
 

@@ -120,7 +120,7 @@ export type PublishRequest = typeof PublishRequestSchema.Type;
 
 /** The bundle manifest: the URL a host imports for the latest published bundle. */
 export const BundleManifestSchema = Schema.Struct({
-  componentsBundle: Schema.String,
+  customBundleUrl: Schema.String,
 });
 
 export type BundleManifest = typeof BundleManifestSchema.Type;

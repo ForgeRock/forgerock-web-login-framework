@@ -31,7 +31,6 @@
   import type { JourneyStep } from '@forgerock/journey-client/types';
 
   import type { Maybe } from '$core/interfaces';
-  import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
   // Types
   import type {
     CallbackMetadata,
@@ -41,7 +40,6 @@
   } from '$journey/journey.interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
-  export let customBundle: CustomComponentBundle | null = null;
   export let form: StageFormObject;
   export let formEl: HTMLFormElement | null = null;
   export let journey: StageJourneyObject;
@@ -136,7 +134,6 @@
 
   {#each step?.callbacks as callback, idx}
     <CallbackMapper
-      {customBundle}
       props={{
         callback,
         callbackMetadata: metadata?.callbacks[idx],

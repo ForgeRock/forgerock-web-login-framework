@@ -14,7 +14,7 @@ import { Effect, Layer } from 'effect';
 
 import { env } from '$env/dynamic/private';
 import { getBundleManifest } from '$server/custom-components/api/api';
-import { getComponentBundleImportMap } from '$server/custom-components/import-map.config';
+import { getImportMap } from '$server/custom-components/import-map.config';
 import { componentConfigDir, SettingsLive } from '$server/custom-components/settings';
 import { fetchIdmTheme } from '$server/idm-theme.effects';
 import { resolveRealm } from '$server/realm/realm.effects';
@@ -60,7 +60,7 @@ export const load: LayoutServerLoad = async ({ url }) => {
 
   // The bundle URL resolves server-side through the manifest contract; null
   // (nothing published or unreadable) leaves the client on core components.
-  const customComponentsBundleUrl = await Effect.runPromise(
+  const customBundleUrl = await Effect.runPromise(
     Effect.gen(function* () {
       const configDir = yield* componentConfigDir;
       const fileSystem = yield* FileSystem.FileSystem;
@@ -71,9 +71,9 @@ export const load: LayoutServerLoad = async ({ url }) => {
         return null;
       }
       const manifest = (yield* Effect.promise(() => response.json())) as {
-        componentsBundle: string;
+        customBundleUrl: string;
       };
-      return manifest.componentsBundle;
+      return manifest.customBundleUrl;
     }).pipe(
       Effect.provide(ManifestLive),
       Effect.orElseSucceed(() => null),
@@ -83,8 +83,8 @@ export const load: LayoutServerLoad = async ({ url }) => {
   return {
     amUrl,
     backgroundImageUrl,
-    bundleImportMap: getComponentBundleImportMap(),
-    customComponentsBundleUrl,
+    importMap: getImportMap(),
+    customBundleUrl,
     idmTheme,
     themeCatalog,
     wellknown: realmResolution.wellknown,

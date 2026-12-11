@@ -16,7 +16,7 @@ import type {
   middlewareSchema,
   serverConfigSchema,
   storageConfigSchema,
-} from './widget.config';
+} from './widget.schemas';
 import type { captchaConfigSchema } from '$core/captcha.config';
 import type { partialLinksSchema } from '$core/links.store';
 import type { partialStringsSchema } from '$core/locale.store';

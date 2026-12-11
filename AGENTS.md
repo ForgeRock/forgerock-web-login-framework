@@ -176,9 +176,9 @@ apps/login-app         ──►  core/  ──►  @forgerock/oidc-client
 
 **Store layer** (`core/`): one singleton store per concern. `style.store.ts`,
 `locale.store.ts`, `links.store.ts`, `component.store.ts`,
-`oidc/oidc.store.ts`, `oauth/oauth.store.ts`, `user/user.store.ts`,
-`journey/journey.store.ts`, `journey/config.store.ts`. Stores own state;
-everything else derives from them.
+`custom-bundle-url.store.ts`, `oidc/oidc.store.ts`, `oauth/oauth.store.ts`,
+`user/user.store.ts`, `journey/journey.store.ts`, `journey/config.store.ts`.
+Stores own state; everything else derives from them.
 
 **Journey layer** (`core/journey/`): the authentication flow. Strict internal
 hierarchy — `_utilities/` (lowest) → `stages/` and `callbacks/`. **Callbacks
@@ -203,7 +203,7 @@ interactive docs at `/api-docs`. Disabled unless `COMPONENT_API_ENABLED=true`.
 Auth validates an AM session (cookie or Bearer) and requires an AM admin role.
 One route is public (no auth, served regardless of the flag):
 `/api/components/manifest` — the runtime resource manifest whose
-`componentsBundle` URL is the bundle location recorded by the last publish.
+`customBundleUrl` is the bundle location recorded by the last publish.
 Publish writes the bundle into `COMPONENT_CONFIG_DIR` and records an
 app-origin URL; serving that URL at the app is platform/deployment territory
 (a GCS bucket once bucket delivery lands), not an app route.

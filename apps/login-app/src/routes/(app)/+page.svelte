@@ -17,6 +17,7 @@
   import Box from '$components/primitives/box/centered.svelte';
   import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
   import { resolvePageTheme } from '$core/_utilities/theme.utilities';
+  import { customBundleUrlStore } from '$core/custom-bundle-url.store';
   import { initialize as initializeContent } from '$core/locale.store';
   import { styleStore } from '$core/style.store';
   import Footer from '$custom/footer/footer.svelte';
@@ -37,7 +38,6 @@
     runInitialEntry,
   } from './login-entry.effects';
 
-  import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
   import type { JourneyStore } from '$journey/journey.interfaces';
 
   export let data: {
@@ -45,22 +45,13 @@
     fallbackJourney?: string | null;
     redirectParams?: { goto?: string; gotoOnFail?: string; realm?: string };
     content: Record<string, string>;
-    customComponentsBundleUrl?: string | null;
   };
-
-  let customBundle: CustomComponentBundle | null = null;
-
-  // The server resolved the bundle URL; the client loads it in onMount below,
-  // before the journey starts, so bundle-dependent renders read a settled
-  // value. Null = nothing published, core components everywhere.
 
   // The header/footer wrappers are user-owned files (not in this repo) that the
   // Vite plugin seeds on first build from its templates when absent. They mount
   // client-side only: the first journey step latches `wrappersVisible`, and the
   // wrappers then stay mounted through step nulling (start(), completion,
-  // error), journey switches, and the redirect state. The wrapper await blocks
-  // render until the bundle import settles, so the first wrapper mount is on
-  // the final (bundle or static) component.
+  // error), journey switches, and the redirect state.
   let wrappersVisible = false;
   // `browser` excludes the SSR pass explicitly: the wrappers are user code, and
   // even their module-level side effects must never run on the server. The step
@@ -137,10 +128,6 @@
   // `#/service/FRForgotUsername`). Resume takes precedence; hash only
   // drives the start path. No window reads outside onMount/onDestroy.
   onMount(async () => {
-    // Load the bundle before the journey starts: wrappers and steps render
-    // only after runInitialEntry.
-    customBundle = await loadCustomBundle(data.customComponentsBundleUrl ?? null);
-
     if (suspendedIdParam) {
       legacyResumeInProgress = true;
     }
@@ -233,11 +220,13 @@
 <div bind:this={journeyRootEl} class="tw_h-full tw_flex tw_flex-col">
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      {#if customBundle?.header}
-        <svelte:component this={customBundle.header.component} {journeyName} />
-      {:else}
-        <Header {journeyName} />
-      {/if}
+      {#await loadCustomBundle($customBundleUrlStore) then customBundle}
+        {#if customBundle?.header}
+          <svelte:component this={customBundle.header.component} {journeyName} />
+        {:else}
+          <Header {journeyName} />
+        {/if}
+      {/await}
     </div>
   {/if}
 
@@ -259,7 +248,6 @@
         <Journey
           componentStyle="app"
           displayIcon={true}
-          {customBundle}
           {journeyStore}
           externalStages={loginAppStages}
         />
@@ -269,11 +257,13 @@
 
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      {#if customBundle?.footer}
-        <svelte:component this={customBundle.footer.component} {journeyName} />
-      {:else}
-        <Footer {journeyName} />
-      {/if}
+      {#await loadCustomBundle($customBundleUrlStore) then customBundle}
+        {#if customBundle?.footer}
+          <svelte:component this={customBundle.footer.component} {journeyName} />
+        {:else}
+          <Footer {journeyName} />
+        {/if}
+      {/await}
     </div>
   {/if}
 </div>

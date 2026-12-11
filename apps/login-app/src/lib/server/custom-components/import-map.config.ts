@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /** Bare-specifier → runtime-URL entries rendered as the page's import map. */
-export interface ComponentBundleImportMap {
+export interface ImportMap {
   [specifier: string]: string;
 }
 
@@ -96,7 +96,7 @@ export function facadePath(name: string): string {
  *   dev, not optimized yet →  null (map omitted; deps optimize on first request)
  *   prod                   →  SVELTE_FACADES → facadePath(name)
  */
-export function getComponentBundleImportMap(): ComponentBundleImportMap | null {
+export function getImportMap(): ImportMap | null {
   if (process.env.VITEST) {
     return null;
   }
@@ -109,14 +109,14 @@ export function getComponentBundleImportMap(): ComponentBundleImportMap | null {
 }
 
 /** Prod: the facade chunks live at unhashed facadePath(name) URLs (emitted by vite.config.ts). */
-function prodImportMap(): ComponentBundleImportMap {
+function prodImportMap(): ImportMap {
   return Object.fromEntries(
     SVELTE_FACADES.map(({ specifier, name }) => [specifier, facadePath(name)]),
   );
 }
 
 /** Dev: read Vite's dep-optimizer metadata and point at the optimized files. */
-function devImportMap(): ComponentBundleImportMap | null {
+function devImportMap(): ImportMap | null {
   const metadataPath = resolve(process.cwd(), METADATA_RELPATH);
   if (!existsSync(metadataPath)) {
     return null;
@@ -134,7 +134,7 @@ function devImportMap(): ComponentBundleImportMap | null {
     return null;
   }
 
-  const entries: ComponentBundleImportMap = {};
+  const entries: ImportMap = {};
   for (const [specifier, entry] of Object.entries(optimized)) {
     if (!SPECIFIER_PATTERN.test(specifier) || !entry.file) {
       continue;

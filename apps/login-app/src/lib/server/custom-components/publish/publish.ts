@@ -57,7 +57,7 @@ export const PublishLive: Layer.Layer<PublishService, never, WriterService> = La
               { relPath: BUNDLE_ENTRY_PATH, content: body.code },
               {
                 relPath: BUNDLE_MANIFEST_PATH,
-                content: JSON.stringify({ componentsBundle: bundleUrl }),
+                content: JSON.stringify({ customBundleUrl: bundleUrl }),
               },
             ]),
           ),

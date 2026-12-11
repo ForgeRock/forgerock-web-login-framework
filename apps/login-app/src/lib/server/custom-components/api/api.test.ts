@@ -645,7 +645,7 @@ describe('Component Endpoint Handlers', () => {
           expect(response.headers.get('cache-control')).toBe('no-cache');
           const manifest = yield* json(response);
           expect(manifest).toEqual({
-            componentsBundle: 'http://localhost:3000/bundle.js',
+            customBundleUrl: 'http://localhost:3000/bundle.js',
           });
         }),
         Layer.mergeAll(NodeFileSystem.layer, Path.layer),

@@ -280,12 +280,16 @@ await configure({
   middleware: [],
   // OPTIONAL — token storage config; see Storage section below
   storage: { type: 'sessionStorage', name: 'tokens' },
+  // OPTIONAL — external custom component bundle
+  customComponents: { url: 'https://cdn.example.com/components/bundle.js' },
   // OPTIONAL — see dedicated sections below
   content: {},
   links: {},
   style: {},
 });
 ```
+
+For external custom components, pass only a static `customComponents.url`.
 
 > **Migration note (2.0.0):** The `forgerock` config object has been replaced by `oidcClient`.
 > Endpoint discovery is now driven by `serverConfig.wellknown`, shared by the journey and OIDC

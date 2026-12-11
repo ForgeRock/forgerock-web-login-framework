@@ -97,7 +97,7 @@ describe('widgetApiFactory', () => {
     it('exposes the expected top-level API members', async () => {
       const api = await importSubject();
       expect(Object.keys(api).sort()).toEqual(
-        ['component', 'configure', 'getDependencies', 'journey', 'protect', 'user'].sort(),
+        ['component', 'configure', 'getStores', 'journey', 'protect', 'user'].sort(),
       );
     });
   });
@@ -360,7 +360,7 @@ describe('widgetApiFactory', () => {
       const api = await importSubject();
       // await configure() guarantees the OIDC client is constructed before logout.
       await api.configure({ serverConfig: validServerConfig, oidcClient: validOidcClient });
-      const { oauthStore, userStore, journeyStore } = api.getDependencies();
+      const { oauthStore, userStore, journeyStore } = api.getStores();
 
       await api.user.logout();
 
@@ -384,7 +384,7 @@ describe('widgetApiFactory', () => {
       );
       const api = await importSubject();
       await api.configure({ serverConfig: validServerConfig, oidcClient: validOidcClient });
-      const { oauthStore, userStore, journeyStore } = api.getDependencies();
+      const { oauthStore, userStore, journeyStore } = api.getStores();
 
       await expect(api.user.logout()).rejects.toThrow('terminate failed');
 
@@ -495,7 +495,7 @@ describe('widgetApiFactory', () => {
     it('exposes a usable journeyStore — its initial value is observable via subscribe', async () => {
       const api = await importSubject();
       await api.configure({ serverConfig: validServerConfig });
-      const { journeyStore } = api.getDependencies();
+      const { journeyStore } = api.getStores();
 
       const value = readStore(journeyStore);
       expect(value).toMatchObject({
@@ -510,71 +510,22 @@ describe('widgetApiFactory', () => {
     it('journeyStore.reset() does not throw — the regression that broke user.logout()', async () => {
       const api = await importSubject();
       await api.configure({ serverConfig: validServerConfig });
-      const { journeyStore } = api.getDependencies();
+      const { journeyStore } = api.getStores();
       expect(() => journeyStore.reset()).not.toThrow();
     });
   });
 
-  describe('configure() — customComponentsBundleUrl', () => {
-    it('exposes a direct url for the Widget to load', async () => {
+  describe('configure() — customComponents', () => {
+    it('stores a direct bundle URL for the mappers to load', async () => {
       const api = await importSubject();
       await api.configure({
         serverConfig: validServerConfig,
         customComponents: { url: 'https://host/custom/bundle.js' },
       });
 
-      expect(api.getDependencies().customComponentsBundleUrl).toBe('https://host/custom/bundle.js');
-    });
-
-    it('resolves a manifest option to its componentsBundle URL', async () => {
-      const fetchMock = vi.fn(
-        async () =>
-          new Response(JSON.stringify({ componentsBundle: 'https://host/custom/bundle.js' }), {
-            status: 200,
-          }),
-      );
-      vi.stubGlobal('fetch', fetchMock);
-
-      try {
-        const api = await importSubject();
-        await api.configure({
-          serverConfig: validServerConfig,
-          customComponents: { manifest: 'https://host/api/components/manifest' },
-        });
-
-        expect(api.getDependencies().customComponentsBundleUrl).toBe(
-          'https://host/custom/bundle.js',
-        );
-        expect(fetchMock).toHaveBeenCalledWith(
-          'https://host/api/components/manifest',
-          expect.objectContaining({ signal: expect.any(AbortSignal) }),
-        );
-      } finally {
-        vi.unstubAllGlobals();
-      }
-    });
-
-    it('a failed manifest fetch resolves to null and does not block configure()', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(async () => {
-          throw new TypeError('Network error');
-        }),
-      );
-
-      try {
-        const api = await importSubject();
-        await expect(
-          api.configure({
-            serverConfig: validServerConfig,
-            customComponents: { manifest: 'https://host/api/components/manifest' },
-          }),
-        ).resolves.toBeUndefined();
-
-        expect(api.getDependencies().customComponentsBundleUrl).toBeNull();
-      } finally {
-        vi.unstubAllGlobals();
-      }
+      const { customBundleUrlStore } = await import('$core/custom-bundle-url.store');
+      const { get } = await import('svelte/store');
+      expect(get(customBundleUrlStore)).toBe('https://host/custom/bundle.js');
     });
   });
 

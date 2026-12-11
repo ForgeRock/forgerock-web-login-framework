@@ -15,9 +15,9 @@ import {
   middlewareSchema,
   serverConfigSchema,
   storageConfigSchema,
-} from './widget.config';
+} from './widget.schemas';
 
-describe('widget.config — serverConfigSchema', () => {
+describe('widget.schemas — serverConfigSchema', () => {
   it('parses a valid wellknown URL', () => {
     expect(
       serverConfigSchema.parse({
@@ -44,7 +44,7 @@ describe('widget.config — serverConfigSchema', () => {
   });
 });
 
-describe('widget.config — loggerConfigSchema', () => {
+describe('widget.schemas — loggerConfigSchema', () => {
   it('parses each valid log level', () => {
     for (const level of ['none', 'error', 'warn', 'info', 'debug'] as const) {
       expect(loggerConfigSchema.parse({ level }).level).toBe(level);
@@ -82,7 +82,7 @@ describe('widget.config — loggerConfigSchema', () => {
   });
 });
 
-describe('widget.config — middlewareSchema', () => {
+describe('widget.schemas — middlewareSchema', () => {
   it('parses an array of functions', () => {
     const middleware = [vi.fn(), vi.fn()];
     expect(middlewareSchema.parse(middleware)).toStrictEqual(middleware);
@@ -101,7 +101,7 @@ describe('widget.config — middlewareSchema', () => {
   });
 });
 
-describe('widget.config — storageConfigSchema', () => {
+describe('widget.schemas — storageConfigSchema', () => {
   it('parses localStorage with name and optional prefix', () => {
     expect(storageConfigSchema.parse({ type: 'localStorage', name: 'tokens' })).toMatchObject({
       type: 'localStorage',
@@ -144,30 +144,10 @@ describe('widget.config — storageConfigSchema', () => {
   });
 });
 
-describe('widget.config — customComponentsConfigSchema', () => {
+describe('widget.schemas — customComponentsConfigSchema', () => {
   it('parses a bundle URL', () => {
     expect(customComponentsConfigSchema.parse({ url: 'https://host/custom/bundle.js' })).toEqual({
       url: 'https://host/custom/bundle.js',
-    });
-  });
-
-  it('parses a manifest URL', () => {
-    expect(
-      customComponentsConfigSchema.parse({ manifest: 'https://host/api/components/manifest' }),
-    ).toEqual({
-      manifest: 'https://host/api/components/manifest',
-    });
-  });
-
-  it('parses url and manifest together', () => {
-    expect(
-      customComponentsConfigSchema.parse({
-        url: 'https://host/custom/bundle.js',
-        manifest: 'https://host/api/components/manifest',
-      }),
-    ).toEqual({
-      url: 'https://host/custom/bundle.js',
-      manifest: 'https://host/api/components/manifest',
     });
   });
 
@@ -175,11 +155,13 @@ describe('widget.config — customComponentsConfigSchema', () => {
     expect(() => customComponentsConfigSchema.parse({ url: 'not-a-url' })).toThrow();
   });
 
-  it('rejects a non-URL manifest', () => {
-    expect(() => customComponentsConfigSchema.parse({ manifest: 'not-a-url' })).toThrow();
+  it('rejects the manifest option', () => {
+    expect(() =>
+      customComponentsConfigSchema.parse({ manifest: 'https://host/api/components/manifest' }),
+    ).toThrow();
   });
 
-  it('rejects a config with neither url nor manifest', () => {
+  it('rejects a missing URL', () => {
     expect(() => customComponentsConfigSchema.parse({})).toThrow();
   });
 

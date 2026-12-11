@@ -25,37 +25,23 @@
   import { onMount } from 'svelte';
 
   import Dialog from '$components/compositions/dialog/dialog.svelte';
-  import Spinner from '$components/primitives/spinner/spinner.svelte';
   import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
   import { resolvePageTheme } from '$core/_utilities/theme.utilities';
   import { styleStore } from '$core/style.store';
-  import { loadCustomBundle } from '$journey/_utilities/registry/load-custom-bundle.effects';
   import Journey from '$journey/journey.svelte';
   import { mount } from './_utilities/component.utilities';
 
   import type { SvelteComponent } from 'svelte';
 
-  import type { CustomComponentBundle } from '$journey/_utilities/registry/registry.interfaces';
-
   export let type: 'modal' | 'inline' = 'modal';
 
-  const { customComponentsBundleUrl, journeyStore } = api.getDependencies();
+  const { journeyStore } = api.getStores();
 
   // Variables that reference the Svelte component and the DOM elements
   let dialogComp: SvelteComponent;
   let dialogEl: HTMLDialogElement;
   let formEl: HTMLFormElement;
   let widgetRootEl: HTMLDivElement;
-
-  const customBundlePromise = new Promise<CustomComponentBundle | null>((resolve) => {
-    onMount(async () => {
-      mount(dialogComp, dialogEl);
-      const customBundle = customComponentsBundleUrl
-        ? await loadCustomBundle(customComponentsBundleUrl)
-        : null;
-      resolve(customBundle);
-    });
-  });
 
   $: pageTheme = resolvePageTheme(
     $styleStore?.themeCatalog,
@@ -65,6 +51,10 @@
     applyThemeVars(widgetRootEl, pageTheme ?? $styleStore?.theme);
     applyLogoVars(widgetRootEl, $styleStore?.logo);
   }
+
+  onMount(() => {
+    mount(dialogComp, dialogEl);
+  });
 </script>
 
 {#if type === 'modal'}
@@ -76,37 +66,23 @@
       withHeader={$styleStore?.sections?.header}
     >
       <!-- Default `displayIcon` to `true` if `style.stages.icon` is `undefined` or `null` -->
-      {#await customBundlePromise}
-        <div class="tw_text-center tw_w-full tw_py-4">
-          <Spinner colorClass="tw_text-primary-light" layoutClasses="tw_h-28 tw_w-28" />
-        </div>
-      {:then customBundle}
-        <Journey
-          bind:formEl
-          componentStyle="modal"
-          displayIcon={$styleStore?.stage?.icon ?? !$styleStore?.logo}
-          {customBundle}
-          {journeyStore}
-        />
-      {/await}
+      <Journey
+        bind:formEl
+        componentStyle="modal"
+        displayIcon={$styleStore?.stage?.icon ?? !$styleStore?.logo}
+        {journeyStore}
+      />
     </Dialog>
   </div>
 {:else}
   <div bind:this={widgetRootEl} class="fr_widget-root">
     <!-- Default `displayIcon` to `true` if `style.stages.icon` is `undefined` or `null` -->
-    {#await customBundlePromise}
-      <div class="tw_text-center tw_w-full tw_py-4">
-        <Spinner colorClass="tw_text-primary-light" layoutClasses="tw_h-28 tw_w-28" />
-      </div>
-    {:then customBundle}
-      <Journey
-        bind:formEl
-        componentStyle="inline"
-        displayIcon={$styleStore?.stage?.icon ?? true}
-        {customBundle}
-        {journeyStore}
-      />
-    {/await}
+    <Journey
+      bind:formEl
+      componentStyle="inline"
+      displayIcon={$styleStore?.stage?.icon ?? true}
+      {journeyStore}
+    />
   </div>
 {/if}
 

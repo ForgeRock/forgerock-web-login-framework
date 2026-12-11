@@ -13,7 +13,7 @@
   import type { ThemeObject } from '$core/style.store';
 
   export let data: {
-    bundleImportMap?: Record<string, string> | null;
+    importMap?: Record<string, string> | null;
     idmTheme?: ThemeObject;
     backgroundImageUrl?: string;
   };
@@ -29,14 +29,14 @@
 
   // Svelte renders <script> tag contents in markup as literal text, so the
   // import map element is emitted as a string through {@html} below.
-  $: bundleImportMapElement = data.bundleImportMap
-    ? `<script type="importmap">${JSON.stringify({ imports: data.bundleImportMap })}<${'/'}script>`
+  $: importMapElement = data.importMap
+    ? `<script type="importmap">${JSON.stringify({ imports: data.importMap })}<${'/'}script>`
     : '';
 </script>
 
 <svelte:head>
-  {#if data.bundleImportMap}
-    {@html bundleImportMapElement}
+  {#if data.importMap}
+    {@html importMapElement}
   {/if}
 
   <!--

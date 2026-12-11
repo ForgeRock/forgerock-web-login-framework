@@ -11,7 +11,9 @@ import { callbackType } from '@forgerock/journey-client';
 import { QRCode } from '@forgerock/journey-client/qr-code';
 import { RecoveryCodes } from '@forgerock/journey-client/recovery-codes';
 import { WebAuthn } from '@forgerock/journey-client/webauthn';
+import { get } from 'svelte/store';
 
+import { customBundleUrlStore } from '$core/custom-bundle-url.store';
 import EmailSuspend from '$journey/stages/email-suspend.svelte';
 import Generic from '$journey/stages/generic.svelte';
 import Login from '$journey/stages/login.svelte';
@@ -22,29 +24,28 @@ import Registration from '$journey/stages/registration.svelte';
 import WebAuthnStage from '$journey/stages/webauthn.svelte';
 import { isMixedLoginWebAuthnStep } from '../stages/_utilities/webauthn.utilities';
 import { customStageRegistry } from './registry/custom-registry';
+import { loadCustomBundle } from './registry/load-custom-bundle.effects';
 
 import type { SuspendedTextOutputCallback } from '@forgerock/journey-client/types';
 
-import type { CustomRegistryEntry } from './registry/registry.interfaces';
 import type { StageComponent, StageRegistryEntry, StepTypes } from '$journey/journey.interfaces';
 
 /**
  * @function mapStepToStage - Maps the current step to the proper stage component.
  * @param {object} currentStep - The current step to check
  * @param {object} externalStages - Optional map of externally-provided stage names to registry entries with detect functions
- * @param {object} runtimeStages - Optional map of stages from a runtime-loaded Custom Component bundle; checked before all other sources
- * @returns {StageComponent} - The resolved Svelte stage component
+ * @returns {Promise<StageComponent>} - The resolved Svelte stage component
  */
-export function mapStepToStage(
+export async function mapStepToStage(
   currentStep: StepTypes,
   externalStages: Record<string, StageRegistryEntry> = {},
-  runtimeStages: Record<string, CustomRegistryEntry> = {},
-): StageComponent {
+): Promise<StageComponent> {
   // Handle unlikely error state
   if (!currentStep || currentStep.type !== 'Step') {
     return Generic;
   }
 
+  const runtimeStages = (await loadCustomBundle(get(customBundleUrlStore)))?.stages ?? {};
   const stageName = currentStep?.getStage?.()?.trim();
 
   if (stageName && runtimeStages[stageName]) {
