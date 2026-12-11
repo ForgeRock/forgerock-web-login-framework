@@ -29,6 +29,12 @@ import type {
 /** How the widget host embeds the widget: full app, inline, or modal dialog. */
 export type ComponentStyle = 'app' | 'inline' | 'modal';
 
+/** Props supplied to the fixed page header and footer wrappers. */
+export interface CustomWrapperProps {
+  /** Active journey name, or an empty string for the AM default journey. */
+  readonly journeyName: string;
+}
+
 /** Form feedback status surfaced to authors. */
 export type FormStatus = StageFormObject['status'];
 

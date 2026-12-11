@@ -32,13 +32,10 @@
 <script lang="ts">
   // ─── Framework imports ──────────────────────────────────────────────────────
   /**
-   * Import everything you need from '$login-framework' — the
-   * framework's centralized exports for custom components. No need to reach
-   * into internal aliases like $internal, $components, or $journey directly.
-   *
-   * Available exports (see experimental/custom/login-framework.ts for the full list).
+   * Import types and values from the curated 'login-framework' entry. No need
+   * to reach into internal aliases like $internal, $components, or $journey.
    */
-  import type { CustomWrapperProps } from '$login-framework';
+  import type { CustomWrapperProps } from 'login-framework';
 
   /** The one prop the framework passes: the active journey name (`''` = default).
    * The default markup is an empty placeholder, so the prop reads as unused

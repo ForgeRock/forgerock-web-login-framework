@@ -18,6 +18,7 @@
   import { createCallback } from '@forgerock/journey-client';
 
   import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
+  import { styleStore } from '$public/style.store';
 
   import type { BaseCallback } from '@forgerock/journey-client/types';
 
@@ -34,8 +35,10 @@
   export let stepMetadata: Maybe<StepMetadata> = null;
   /** Runs the displayed step through the guarded submission lifecycle. */
   export let submit: () => Promise<void> = async () => {};
-  /** Styling configuration forwarded to the callback renderer. */
-  export let style: StyleObject = {};
+  /** Optional override; otherwise use the host's current style configuration. */
+  export let style: StyleObject | undefined = undefined;
+
+  $: resolvedStyle = style ?? $styleStore;
 
   // Hydration follows the callback prop: a stage loop reuses mapper
   // instances across step transitions (non-keyed each block), so a
@@ -71,7 +74,7 @@
       callbackMetadata: callbackMetadata ?? null,
       selfSubmitFunction,
       stepMetadata,
-      style,
+      style: resolvedStyle,
     }}
   />
 {:else if hydrationFailed}

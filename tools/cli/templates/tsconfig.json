@@ -11,7 +11,9 @@
     "allowJs": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "paths": {
-      "$login-framework": ["../../../experimental/custom/login-framework.ts"]
+      "login-framework": ["./lib/public/index.ts"],
+      "$custom": ["./custom/components"],
+      "$custom/*": ["./custom/components/*"]
     }
   },
   "include": ["**/*.ts", "**/*.svelte"]

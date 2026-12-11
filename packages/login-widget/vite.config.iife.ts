@@ -103,7 +103,9 @@ export default defineConfig({
       $components: resolve('../../lib/internal/components'),
       $journey: resolve('../../lib/internal/journey'),
       $public: resolve('../../lib/public'),
-      '$login-framework': resolve('../../experimental/custom/login-framework.ts'),
+      'login-framework': resolve('../../lib/public/index.ts'),
+      $custom: resolve('../../custom/components'),
+      '$custom/*': resolve('../../custom/components/*'),
     },
   },
   css: {

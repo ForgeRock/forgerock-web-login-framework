@@ -63,6 +63,7 @@ const EXPECTED_RUNTIME_EXPORTS = [
   'WarningIcon',
   'WebAuthnStage',
   'XIcon',
+  'captureLinks',
   'convertStringToKey',
   'interpolate',
   'textToKey',

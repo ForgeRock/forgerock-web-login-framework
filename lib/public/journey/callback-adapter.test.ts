@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CallbackMapper as PreviewCallbackMapper } from '$public';
 import RuntimeCallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
+import { initialize as initializeStyles } from '$public/style.store';
 
 import type { Callback } from '@forgerock/journey-client/types';
 
@@ -81,6 +82,7 @@ interface PreviewOptions {
   readonly stepMetadata?: StepMetadata;
   readonly style?: StyleObject;
   readonly submit?: () => Promise<void>;
+  readonly useConfiguredStyle?: boolean;
 }
 
 function createCallbackMetadata(): CallbackMetadata {
@@ -116,6 +118,7 @@ function createPollingStepMetadata(options: {
 
 afterEach(() => {
   vi.clearAllMocks();
+  initializeStyles({});
   vi.useRealTimers();
 });
 
@@ -161,7 +164,7 @@ function renderPreview(callback: Callback, options: PreviewOptions = {}): Visibl
       callback: adapterFixture(callback),
       callbackMetadata: options.callbackMetadata,
       stepMetadata: options.stepMetadata ?? null,
-      style: options.style ?? {},
+      ...(options.useConfiguredStyle === true ? {} : { style: options.style ?? {} }),
       submit: options.submit ?? (async () => {}),
     },
   });
@@ -227,6 +230,14 @@ describe('real CallbackMapper preview/runtime parity', () => {
 
     expect(preview.labelClasses).toEqual([expect.stringContaining('tw_input-stacked-label')]);
     expect(preview.autocompleteValues).toEqual(['username']);
+  });
+
+  it('uses the configured style when the style prop is omitted', () => {
+    initializeStyles({ labels: 'stacked' });
+
+    const preview = renderPreview(NAME_CALLBACK, { useConfiguredStyle: true });
+
+    expect(preview.labelClasses).toEqual([expect.stringContaining('tw_input-stacked-label')]);
   });
 
   it('renders the same password input in both lanes', () => {

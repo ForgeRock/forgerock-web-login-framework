@@ -5,7 +5,7 @@
 
   DEMO COMPONENT
   ──────────────
-  Copy this file into experimental/custom/stages/<your-name>/ to create your
+  Copy this file into custom/components/stages/<your-name>/ to create your
   own stage override or extension, then rebuild with `pnpm build:widget`.
 
   HOW OVERRIDES WORK
@@ -29,21 +29,6 @@
 -->
 
 <script lang="ts">
-  import { afterUpdate, onDestroy, onMount } from 'svelte';
-  import { get } from 'svelte/store';
-
-  // ─── Framework imports ──────────────────────────────────────────────────────
-  /**
-   * Import everything you need from '$login-framework' — the framework's centralized
-   * exports for custom components. No need to reach into internal aliases like
-   * $internal, $components, or $journey directly.
-   *
-   * Available exports (see experimental/custom/login-framework.ts for the full list):
-   *   Components : Stacked, Button, Alert, Form, T, CallbackMapper
-   *   Utilities  : interpolate, textToKey, convertStringToKey, captureLinks, styleStore
-   *   Types      : CallbackMetadata, SelfSubmitFunction, StepMetadata,
-   *                StageFormObject, StageJourneyObject, Maybe, StyleObject
-   */
   import {
     Alert,
     Button,
@@ -52,65 +37,39 @@
     convertStringToKey,
     Form,
     interpolate,
-    styleStore,
     T,
-  } from '$login-framework';
-
-  import type { JourneyStep } from '@forgerock/journey-client/types';
+  } from 'login-framework';
+  import { afterUpdate, onMount } from 'svelte';
 
   import type {
-    CallbackMetadata,
-    Maybe,
-    StageFormObject,
-    StageJourneyObject,
-    StepMetadata,
-    StyleObject,
-  } from '$login-framework';
+    JourneyControls,
+    JourneyStepView,
+    StageForm,
+    StageMetadata,
+    StageProps,
+  } from 'login-framework';
 
-  // ─── Stage props ─────────────────────────────────────────────────────────────
-  export let componentStyle: 'app' | 'inline' | 'modal';
-  export let form: StageFormObject;
+  export let componentStyle: StageProps['componentStyle'];
+  export let form: StageForm;
   export let formEl: HTMLFormElement | null = null;
-  export let journey: StageJourneyObject;
-  export let metadata: Maybe<{ callbacks: CallbackMetadata[]; step: StepMetadata }>;
-  export let step: JourneyStep;
+  export let journey: JourneyControls;
+  export let metadata: StageMetadata | null;
+  export let step: JourneyStepView;
 
-  // ─── Style store subscription ────────────────────────────────────────────────
-  let currentStyle: StyleObject = get(styleStore);
-  const unsubStyle = styleStore.subscribe((v) => (currentStyle = v));
-  onDestroy(unsubStyle);
-
-  // ─── Local state ─────────────────────────────────────────────────────────────
   let alertNeedsFocus = false;
   let formMessageKey = '';
   let linkWrapper: HTMLElement;
 
-  // ─── Helper functions ────────────────────────────────────────────────────────
-  function determineSubmission() {
-    if (metadata?.step?.derived.isStepSelfSubmittable()) {
-      form?.submit();
-    }
-  }
-
-  // ─── Lifecycle hooks ─────────────────────────────────────────────────────────
   afterUpdate(() => {
     alertNeedsFocus = !!form?.message;
   });
 
-  /**
-   * onMount — fires once after the component is first inserted into the DOM.
-   * captureLinks() attaches a click listener to linkWrapper that intercepts
-   * anchor hrefs matching journey routes and navigates via journey.push/pop
-   * instead of a full page reload. This is only relevant in modal mode where
-   * normal navigation would close the dialog.
-   */
   onMount(() => {
     if (componentStyle === 'modal') {
       captureLinks(linkWrapper, journey);
     }
   });
 
-  // ─── Reactive block ──────────────────────────────────────────────────────────
   $: {
     formMessageKey = convertStringToKey(form?.message);
   }
@@ -162,13 +121,10 @@
   -->
   {#each step?.callbacks as callback, idx}
     <CallbackMapper
-      props={{
-        callback,
-        callbackMetadata: metadata?.callbacks[idx],
-        selfSubmitFunction: determineSubmission,
-        stepMetadata: metadata?.step && { ...metadata.step },
-        style: currentStyle,
-      }}
+      {callback}
+      callbackMetadata={metadata?.callbacks[idx]}
+      stepMetadata={metadata?.step && { ...metadata.step }}
+      submit={async () => form.submit()}
     />
   {/each}
 
