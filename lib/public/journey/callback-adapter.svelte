@@ -9,10 +9,10 @@
 
 <script lang="ts">
   /**
-   * Adapts AM callback payloads onto the real callback mapper. Hydration uses
-   * the journey-client factory, and the metadata view supplies the fields its
-   * renderers read. Submission stays with the stage, so this component
-   * contributes no submit control.
+   * Adapts projected AM payloads for the real callback mapper and preserves
+   * journey-client instances supplied by host stages. The metadata view
+   * supplies the fields its renderers read. Submission stays with the stage,
+   * so this component contributes no submit control.
    */
 
   import { createCallback } from '@forgerock/journey-client';
@@ -27,8 +27,8 @@
   import type { CallbackMetadataView, CallbackView } from '$public/prop-contracts';
   import type { StyleObject } from '$public/style.store';
 
-  /** The single callback payload this invocation maps, from the step loop. */
-  export let callback: CallbackView;
+  /** A projected AM payload or callback instance supplied by the journey host. */
+  export let callback: CallbackView | BaseCallback;
   /** Per-callback rendering metadata from the framework. */
   export let callbackMetadata: CallbackMetadataView | undefined = undefined;
   /** Step metadata used for renderer behavior and guarded self-submission. */
@@ -47,8 +47,13 @@
   let hydratedCallback: BaseCallback | undefined = undefined;
   let hydrationFailed = false;
   $: hydrate(callback);
-  function hydrate(current: CallbackView) {
+  function hydrate(current: CallbackView | BaseCallback) {
     try {
+      if ('getType' in current) {
+        hydratedCallback = current;
+        hydrationFailed = false;
+        return;
+      }
       // Hydrated callback setters mutate nested inputs; clone the caller's payload first.
       hydratedCallback = createCallback(
         structuredClone({ ...current.payload, type: current.type }),
@@ -79,6 +84,7 @@
   />
 {:else if hydrationFailed}
   <p class="tw_text-base tw_text-secondary-dark dark:tw_text-secondary-light tw_input-spacing">
-    Unknown callback encountered: {callback.type}. Please contact support.
+    Unknown callback encountered: {'type' in callback ? callback.type : callback.getType()}. Please
+    contact support.
   </p>
 {/if}

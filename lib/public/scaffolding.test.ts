@@ -2,14 +2,16 @@ import { NodeContext } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { Effect } from 'effect';
+import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import { build } from 'vite';
-import { afterEach, beforeEach, describe, expect } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect } from 'vitest';
 
-import { scaffoldComponent } from '../../tools/cli/src/commands/generate.js';
+import { step3 } from './journey/_utilities/step.mock';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const artifactAliases = {
@@ -53,6 +55,23 @@ const artifactAliases = {
   'login-framework': resolve(repositoryRoot, 'lib/public/index.ts'),
   $custom: resolve(repositoryRoot, 'custom/components'),
 };
+
+const executeFile = promisify(execFile);
+const cliPath = resolve(repositoryRoot, 'tools/cli/dist/src/main.js');
+
+async function generateWithCli(
+  projectRoot: string,
+  componentType: 'callback' | 'stage',
+  name: string,
+): Promise<void> {
+  await executeFile(
+    process.execPath,
+    [cliPath, 'generate', componentType, name, '--log-level', 'none'],
+    {
+      cwd: projectRoot,
+    },
+  );
+}
 
 function getOutputDirectory(projectRoot: string): string {
   return resolve(repositoryRoot, 'node_modules/.cache/ping-lf-scaffolding', basename(projectRoot));
@@ -99,6 +118,12 @@ async function buildAndRender(
 describe('generated component compilation', () => {
   let temporaryDirectory: string;
 
+  beforeAll(async () => {
+    await executeFile('pnpm', ['--filter', '@forgerock/login-framework-cli', 'run', 'build'], {
+      cwd: repositoryRoot,
+    });
+  });
+
   beforeEach(async () => {
     temporaryDirectory = await mkdtemp(resolve(tmpdir(), 'ping-lf-generated-component-'));
     await writeFile(
@@ -116,7 +141,7 @@ describe('generated component compilation', () => {
 
   it.effect('builds and renders a generated callback', () =>
     Effect.gen(function* () {
-      yield* scaffoldComponent('callback', 'MyCallback', temporaryDirectory);
+      yield* Effect.promise(() => generateWithCli(temporaryDirectory, 'callback', 'MyCallback'));
       const body = yield* Effect.promise(() =>
         buildAndRender(
           temporaryDirectory,
@@ -131,7 +156,7 @@ describe('generated component compilation', () => {
 
   it.effect('builds and renders a generated stage', () =>
     Effect.gen(function* () {
-      yield* scaffoldComponent('stage', 'My Login Stage', temporaryDirectory);
+      yield* Effect.promise(() => generateWithCli(temporaryDirectory, 'stage', 'My Login Stage'));
       const body = yield* Effect.promise(() =>
         buildAndRender(
           temporaryDirectory,
@@ -145,7 +170,7 @@ describe('generated component compilation', () => {
             formEl: null,
             journey: { loading: false },
             metadata: null,
-            step: { callbacks: [] },
+            step: step3,
           },
         ),
       );
@@ -153,6 +178,10 @@ describe('generated component compilation', () => {
       expect(body).toContain('my-login-stageFailureAlert');
       expect(body).toContain('Login Header');
       expect(body).toContain('Login Button');
+      expect(body).toContain('User Name');
+      expect(body).toContain('Password');
+      expect(body).toContain('type="text"');
+      expect(body).toContain('type="password"');
     }).pipe(Effect.provide(NodeContext.layer)),
   );
 });

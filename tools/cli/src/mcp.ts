@@ -180,7 +180,7 @@ export const mcpToolkit = Toolkit.make(
 
 // ── Tool handlers ─────────────────────────────────────────────────────────────
 
-const handlerLayer = mcpToolkit.toLayer({
+export const handlerLayer = mcpToolkit.toLayer({
   init: ({ directory, version: ver, local }) =>
     catchToolErrors(
       initProject({

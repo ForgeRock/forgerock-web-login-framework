@@ -197,6 +197,16 @@ function expectParity(
 }
 
 describe('real CallbackMapper preview/runtime parity', () => {
+  it('renders callback instances supplied by host stages', () => {
+    const { body } = render(PreviewCallbackMapper, {
+      props: { callback: createCallback(NAME_CALLBACK) },
+    });
+    const output = project(body);
+
+    expect(output.texts).toContain('User Name');
+    expect(output.inputs[0]).toEqual({ type: 'text', value: 'jdoe@example.com' });
+  });
+
   it('renders the same name input and value in both lanes', () => {
     const { preview } = expectParity(NAME_CALLBACK);
 

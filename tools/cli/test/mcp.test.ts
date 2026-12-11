@@ -1,12 +1,14 @@
 import { NodeContext } from '@effect/platform-node';
+import { it } from '@effect/vitest';
 import { Effect, Either, Option } from 'effect';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect } from 'vitest';
 
 import { scaffoldComponent } from '../src/commands/generate.js';
 import { initProject } from '../src/commands/init.js';
+import { handlerLayer, mcpToolkit } from '../src/mcp.js';
 
 import type { FileSystem } from '@effect/platform';
 
@@ -117,4 +119,65 @@ describe('MCP tools', () => {
     const { mcpCommand } = await import('../src/mcp.js');
     expect(mcpCommand).toBeDefined();
   });
+});
+
+function executeTool<Result, Failure>(
+  handle: (
+    toolkit: Effect.Effect.Success<typeof mcpToolkit>,
+  ) => Effect.Effect<Result, Failure, never>,
+) {
+  return mcpToolkit.pipe(Effect.provide(handlerLayer), Effect.flatMap(handle), Effect.scoped);
+}
+
+describe('MCP generation tool handlers', () => {
+  beforeEach(async () => {
+    await writeFile(
+      join(tmpDir, '.generator-version'),
+      `${JSON.stringify({ version: '1.0.0', generatedAt: new Date().toISOString() })}\n`,
+    );
+  });
+
+  it.effect('generates a callback in the requested project', () =>
+    Effect.gen(function* () {
+      const result = yield* executeTool((toolkit) =>
+        toolkit.handle('generate_callback', {
+          name: 'MyCallback',
+          directory: tmpDir,
+        }),
+      );
+      const source = yield* Effect.promise(() =>
+        readFile(
+          join(tmpDir, 'custom/components/callbacks/my-callback/my-callback.svelte'),
+          'utf8',
+        ),
+      );
+
+      expect(result.isFailure).toBe(false);
+      expect(source).toContain('MyCallback callback');
+      expect(source).toContain("from 'login-framework'");
+    }),
+  );
+
+  it.effect('generates a spaced stage name with curated contracts', () =>
+    Effect.gen(function* () {
+      const result = yield* executeTool((toolkit) =>
+        toolkit.handle('generate_stage', {
+          name: 'My Login Stage',
+          directory: tmpDir,
+        }),
+      );
+      const source = yield* Effect.promise(() =>
+        readFile(
+          join(tmpDir, 'custom/components/stages/my-login-stage/my-login-stage.svelte'),
+          'utf8',
+        ),
+      );
+
+      expect(result.isFailure).toBe(false);
+      expect(result.encodedResult).toContain('My Login Stage');
+      expect(source).toContain('Name: My Login Stage');
+      expect(source).toContain("from 'login-framework'");
+      expect(source).toContain('StageProps');
+    }),
+  );
 });
