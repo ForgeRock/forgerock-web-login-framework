@@ -1,0 +1,5 @@
+{
+  "fileExtensions": ["ts", "svelte"],
+  "tsConfig": "custom/tsconfig.json",
+  "excludeRegExp": ["(^|/)(node_modules|dist|\\.svelte-kit)/"]
+}
