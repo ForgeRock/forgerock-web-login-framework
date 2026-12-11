@@ -1,37 +1,43 @@
-# Custom Components (`/experimental/custom`)
+# Custom Components (`custom/components`)
 
-> 🧪 **Experimental feature.** Custom components are an early-access feature — the API may change between releases as we refine it.
-
-This directory is the entry point for your custom journey components. Files you create here are **never overwritten by upstream framework updates** — this is where your customizations live.
+This directory contains customer-owned journey components. Components under
+`stages/` and `callbacks/`, plus the layout wrappers, survive framework updates.
+Framework-owned rendering code and the curated `login-framework` entry live under
+`lib/public/`.
 
 ## Directory structure
 
+```text
+custom/
+├── tsconfig.json
+└── components/
+    ├── stages/
+    │   └── <your-stage-name>/
+    │       ├── <component>.svelte
+    │       ├── <utility>.ts
+    │       ├── <utility>.test.ts
+    │       ├── <component>.stories.js
+    │       └── <component>.story.svelte
+    ├── callbacks/
+    │   └── <your-callback-name>/
+    │       └── (same structure as above)
+    ├── layout/
+    │   ├── header.svelte
+    │   └── footer.svelte
+    └── demo/
+        ├── stages/
+        ├── callbacks/
+        └── layout/
 ```
-experimental/custom/
-├── stages/
-│   └── <your-stage-name>/
-│       ├── <component>.svelte       # required
-│       ├── <utility>.ts             # optional
-│       ├── <utility>.test.ts        # optional
-│       ├── <component>.stories.js   # optional (Storybook)
-│       └── <component>.story.svelte # optional (Storybook)
-├── callbacks/
-│   └── <your-callback-name>/
-│       └── (same structure as above)
-├── header/
-│   ├── header.svelte                # page header wrapper — generated on first build, edit freely
-│   ├── header.stories.js            # optional (Storybook)
-│   └── header.story.svelte          # optional (Storybook)
-└── footer/
-    ├── footer.svelte                # page footer wrapper — generated on first build, edit freely
-    ├── footer.stories.js            # optional (Storybook)
-    └── footer.story.svelte          # optional (Storybook)
-```
+
+Only utility, test, and Storybook support files are optional. Every stage or
+callback implementation needs a `.svelte` file. `demo/` contains reference
+implementations and is not scanned for registration.
 
 ## Component format
 
-Every stage or callback `.svelte` file under `stages/` and `callbacks/` must
-begin with an HTML comment block that declares its type and name:
+Every stage or callback `.svelte` file must begin with an HTML comment block
+that declares its type and name:
 
 ```svelte
 <!--
@@ -53,126 +59,110 @@ Name: DefaultLogin
   <!-- your custom layout here -->
 </main>
 
-<!-- <style> is optional; scoped to this component and takes final precedence -->
+<!-- <style> is optional and scoped to this component -->
 ```
 
-The `@component` comment is required for stage and callback components. The
-framework's Vite plugin reads it to register your component during dev and
-build. **A missing or malformed header will fail the build.** (The header and
-footer wrappers are not scanned — they carry no `@component` header.)
+The framework's Vite plugin reads this header during development and builds. A
+missing or malformed header fails the build. Header and footer wrappers are not
+scanned and do not use an `@component` header.
 
-## Types
+## Component types
 
 | Type       | What it replaces                         | Scope                     |
 | ---------- | ---------------------------------------- | ------------------------- |
 | `stage`    | The entire form layout for a named stage | One stage only            |
 | `callback` | A specific callback type renderer        | Every occurrence globally |
 
-Only `stage` and `callback` are registry component types. The page header and
-footer are not registry components — they are fixed wrapper files.
+Set `Name` to an existing name to override a built-in renderer. Set it to a new
+AM stage or callback name to extend the journey. HTML is optional, so logic-only
+components such as telemetry callbacks are valid.
 
 ## Page header and footer wrappers
 
-The login app renders two fixed wrapper files around the journey container:
+The login app renders two fixed wrappers around the journey container:
 
-- `header/header.svelte` — rendered above the journey
-- `footer/footer.svelte` — rendered below the journey
+- `layout/header.svelte` above the journey
+- `layout/footer.svelte` below the journey
 
-Unlike stages and callbacks, there is exactly **one** wrapper per element and no
-registry lookup, `@component` header, or selection step.
+There is exactly one wrapper per element. They have no registry lookup,
+`@component` header, or selection step.
 
-The wrapper files are **generated on the first build**: the framework's Vite
-plugin seeds any missing wrapper at build start and never overwrites one that
-exists. `ping-lf init` places them in a new project, and `ping-lf update`
-backfills only wrappers that are absent. They are yours to edit — changes
-survive framework upgrades, and a deleted wrapper regenerates with the default
-content on the next build or dev-server start. (The framework-shipped files
-around them — this README, `login-framework.ts`, and the `demo/` examples —
-are updated with the framework and may be replaced by an update.)
+The Vite plugin seeds a missing wrapper at build start and never overwrites an
+existing one. `ping-lf init` places both wrappers in a new project. `ping-lf
+update` backfills only wrappers that are absent. Customer edits survive rebuilds
+and updates.
 
-Each wrapper receives a single prop:
+Each wrapper receives one prop:
 
-| Prop          | Type     | Description                                                                                           |
-| ------------- | -------- | ----------------------------------------------------------------------------------------------------- |
-| `journeyName` | `string` | Journey currently driving the page (e.g. `"Login"`, `"Register"`). `''` means the AM default journey. |
+| Prop          | Type     | Description                                                                                    |
+| ------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| `journeyName` | `string` | Current journey, such as `"Login"` or `"Register"`. An empty string means the default journey. |
 
-The wrappers mount client-side only: they first render once a journey step
-arrives, then stay mounted through step transitions, journey switches, and the
-completion redirect. On the default journey (`''`) they still render — show
-your default-journey view, never a blank slot.
+Wrappers mount client-side after the first journey step arrives. They stay
+mounted through step transitions, journey switches, and completion redirects.
+The default journey also renders the wrappers.
 
-Everything you need inside a wrapper comes from
-[`$login-framework`](#module-imports-available); the shared
-`CustomWrapperProps` type is also exported from there.
-
-## Component props
-
-### Stage component props
-
-| Prop             | Type                                                           | Description                        |
-| ---------------- | -------------------------------------------------------------- | ---------------------------------- |
-| `componentStyle` | `'app' \| 'inline' \| 'modal'`                                 | Current widget form factor         |
-| `form`           | `StageFormObject`                                              | Form data and field helpers        |
-| `formEl`         | `HTMLFormElement \| null`                                      | Reference to the form DOM element  |
-| `journey`        | `StageJourneyObject`                                           | Journey-level metadata and actions |
-| `metadata`       | `Maybe<{ callbacks: CallbackMetadata[]; step: StepMetadata }>` | Step and callback metadata         |
-| `step`           | `JourneyStep`                                                  | The raw Journey Client step object |
-
-### Callback component props
-
-| Prop                 | Type                        | Description                              |
-| -------------------- | --------------------------- | ---------------------------------------- |
-| `callback`           | `BaseCallback`              | The specific callback instance           |
-| `callbackMetadata`   | `Maybe<CallbackMetadata>`   | Metadata for this callback               |
-| `style`              | `StyleSchema`               | Style directives from the widget         |
-| `selfSubmitFunction` | `Maybe<SelfSubmitFunction>` | Call to submit the form programmatically |
-| `stepMetadata`       | `Maybe<StepMetadata>`       | Metadata for the current step            |
-
-## Rules
-
-- **Override**: set `Name` to an existing stage/callback name (e.g. `DefaultLogin`, `NameCallback`) — your component will be used instead of the core one.
-- **Extend**: set `Name` to a brand-new identifier to handle a custom AM stage or custom callback node not built into the framework.
-- HTML is **not required** — logic-only components (e.g. telemetry, protect callbacks) are valid.
-- Component-level `<style>` is scoped and always wins over theme styles.
-- You **cannot** create new server-side callback types from this directory — new callback `Name` values only work when paired with a matching custom AM node.
-
-## Module imports available
-
-Inside your custom component, import everything you need from the **`$login-framework`** alias — a centralized set of exports from the login framework for custom components:
+Import the wrapper contract from the curated entry:
 
 ```ts
-import {
-  // UI components
-  Stacked,
-  Button,
-  Alert,
-  Form,
-  T,
-  CallbackMapper,
-  // Utilities
-  interpolate,
-  textToKey,
-  convertStringToKey,
-  captureLinks,
-  styleStore,
-  // Types
-  type CallbackMetadata,
-  type SelfSubmitFunction,
-  type StepMetadata,
-  type StageFormObject,
-  type StageJourneyObject,
-  type Maybe,
-  type StyleObject,
-} from '$login-framework';
+import type { CustomWrapperProps } from 'login-framework';
 ```
 
-`$login-framework` re-exports a curated subset of the login framework — you never need to reach into internal aliases like `$internal`, `$components`, or `$journey` directly. The full list of available exports is documented in [`experimental/custom/login-framework.ts`](./login-framework.ts).
+## Stage props
 
-Journey Client types (callback classes, `JourneyStep`, etc.) are imported directly from `@forgerock/journey-client/types`:
+| Prop             | Type                           | Description                                  |
+| ---------------- | ------------------------------ | -------------------------------------------- |
+| `componentStyle` | `StageProps['componentStyle']` | Current form factor: app, inline, or modal   |
+| `form`           | `StageForm`                    | Form feedback and submission controls        |
+| `formEl`         | `HTMLFormElement \| null`      | Reference bound to the form DOM element      |
+| `journey`        | `JourneyControls`              | Journey navigation and current loading state |
+| `metadata`       | `StageMetadata \| null`        | Step and callback metadata                   |
+| `step`           | `JourneyStepView`              | Current journey step                         |
+
+Submit through `form.submit()`. Treat `journey.loading` as authoritative for
+in-flight submissions. When iterating callbacks, render one `CallbackMapper`
+per callback with direct `callback`, `callbackMetadata`, `stepMetadata`, and
+`submit` props.
+
+## Callback props
+
+Declare only the props your callback uses. The registry forwards recognized
+props declared with `export let`.
+
+| Prop                 | Description                                            |
+| -------------------- | ------------------------------------------------------ |
+| `callback`           | Callback instance supplied by Journey Client           |
+| `callbackMetadata`   | `CallbackMetadataView` for this callback, when present |
+| `style`              | Current framework styling configuration                |
+| `selfSubmitFunction` | Guarded self-submission callback, when present         |
+| `stepMetadata`       | Metadata for the current step                          |
+
+Use callback-specific types from `@forgerock/journey-client/types`. Read and
+write callback values through the callback's public methods rather than
+mutating its payload.
+
+## Framework imports
+
+Use the exact bare `login-framework` specifier for framework values and types.
+Do not import internal aliases, framework stores, or deep framework files.
 
 ```ts
-import type { NameCallback, JourneyStep } from '@forgerock/journey-client/types';
+import { Alert, Button, CallbackMapper, captureLinks, Form, interpolate, T } from 'login-framework';
+
+import type {
+  CallbackMetadataView,
+  CustomWrapperProps,
+  JourneyControls,
+  JourneyStepView,
+  StageForm,
+  StageMetadata,
+  StageProps,
+} from 'login-framework';
 ```
+
+The complete curated exports are defined in
+[`lib/public/index.ts`](../../lib/public/index.ts), with prop contracts in
+[`lib/public/prop-contracts.ts`](../../lib/public/prop-contracts.ts).
 
 ## Runtime bundles
 
@@ -180,13 +170,20 @@ The build-time registry documented above is one of two delivery paths. The
 same components can also be built into an external bundle and loaded at
 runtime by the Login App or Widget — without rebuilding the host.
 
-## Hot module reloading note
+Journey Client conveniences are type-only imports:
 
-The framework's Vite plugin watches `experimental/custom/{stages,callbacks}/`
-during `pnpm dev` and regenerates `custom-registry.ts` automatically when you
-add, remove, or rename a component file. The plugin is also loaded by
-Storybook (`.storybook/main.js`), so generating a component while only
-Storybook is running regenerates the registry the same way. Editing an
-existing registered component or a wrapper hot-reloads like any other Svelte
-file. If neither dev server is running, the next `pnpm dev`, `pnpm
-build:widget`, or Storybook start regenerates on build start.
+```ts
+import type { NameCallback } from '@forgerock/journey-client/types';
+```
+
+Do not add a runtime `@forgerock/journey-client` import to customer source.
+
+## Registry updates and hot reloads
+
+The Vite plugin watches `custom/components/{stages,callbacks}/` while `pnpm dev`
+or Storybook runs. Adding, removing, or renaming a component regenerates
+`lib/public/journey/_utilities/registry/custom-registry.ts`. Editing a
+registered component or wrapper hot-reloads normally.
+
+The next `pnpm dev`, `pnpm build:widget`, or Storybook start also regenerates
+the registry at build start.

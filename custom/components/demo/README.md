@@ -1,70 +1,82 @@
 # Demo Components
 
-> 🧪 **Experimental feature.** These demos are part of an early-access feature that is actively evolving.
-
-This directory contains fully commented reference implementations of custom stage and callback components. Use them as templates when building your own.
+This directory contains commented reference implementations of custom stage,
+callback, and layout components. Use them as templates for your own components.
+The demos are not scanned or registered by the framework.
 
 ## How to use
 
-1. Pick the template that matches what you want to build:
+1. Pick the matching template:
 
-   - `stages/custom-login/` — stage override (replaces an entire form layout)
-   - `callbacks/custom-name/` — callback override (replaces a single input renderer)
-   - `header/` — branded page header (worked example for the wrapper)
-   - `footer/` — branded page footer (worked example for the wrapper)
+   - `stages/custom-login/` replaces an entire stage layout
+   - `callbacks/custom-name/` replaces a single callback renderer
+   - `layout/header/` demonstrates a branded page header
+   - `layout/footer/` demonstrates a branded page footer
 
-2. Copy the directory into the correct scanned location:
-
-   ```sh
-   # Stage override
-   cp -r experimental/custom/demo/stages/custom-login \
-         experimental/custom/stages/my-login
-
-   # Callback override
-   cp -r experimental/custom/demo/callbacks/custom-name \
-         experimental/custom/callbacks/my-name
-   ```
-
-3. Update the `@component` header in the `.svelte` file (stages and callbacks only):
-
-   - Change `Name:` to a unique component name (stages and callbacks may instead name the stage/callback they override).
-   - Keep `Type:` unchanged (`stage` or `callback`).
-
-4. The framework's Vite plugin regenerates `custom-registry.ts` automatically — if `pnpm dev` is running, the new component is picked up within milliseconds. Otherwise:
+2. Copy a stage or callback directory into the correct scanned location:
 
    ```sh
-   pnpm build:widget   # or start pnpm dev
+   cp -r custom/components/demo/stages/custom-login \
+         custom/components/stages/my-login
+
+   cp -r custom/components/demo/callbacks/custom-name \
+         custom/components/callbacks/my-name
    ```
 
-> **Page headers and footers are different.** They are not registry components. Edit the fixed wrapper files directly at `experimental/custom/header/header.svelte` and `experimental/custom/footer/footer.svelte`. The `header/` and `footer/` demos here are not copy-and-register templates — copy their markup and styles **into** the wrapper files, then verify with `pnpm dev` or by adding your own stories in the wrapper folders (they are yours, like `stages/` and `callbacks/`).
+3. Update the copied component's `@component` header:
+
+   - Change `Name:` to the stage or callback name you want to override or add.
+   - Keep `Type:` unchanged.
+
+4. Build the widget or start the development server:
+
+   ```sh
+   pnpm build:widget
+   ```
+
+The Vite plugin regenerates `custom-registry.ts` automatically on the next
+build. A running development or Storybook server also watches the scanned
+component directories.
+
+## Layout wrappers
+
+Layout demos are not registry components. Copy the markup and styles you want
+from `layout/header/` or `layout/footer/` into the fixed customer-owned files:
+
+- `custom/components/layout/header.svelte`
+- `custom/components/layout/footer.svelte`
+
+The wrapper files receive `journeyName` and stay mounted through journey
+transitions. Edit those files directly or test their contents in your own
+Storybook stories.
 
 ## Directory layout
 
-```
+```text
 demo/
 ├── stages/
 │   └── custom-login/
-│       ├── custom-login.svelte        # heavily commented stage component
-│       ├── custom-login.mock.ts       # mock AM step for Storybook / tests
-│       ├── custom-login.story.svelte  # Storybook wrapper with store initialization
-│       └── custom-login.stories.js   # CSF 3 stories (Base, WithError, Loading)
+│       ├── custom-login.svelte
+│       ├── custom-login.mock.ts
+│       ├── custom-login.story.svelte
+│       └── custom-login.stories.js
 ├── callbacks/
 │   └── custom-name/
-│       ├── custom-name.svelte         # heavily commented callback component
-│       ├── custom-name.mock.ts        # mock AM response for Storybook / tests
-│       ├── custom-name.story.svelte   # Storybook wrapper with metadata stubs
-│       └── custom-name.stories.js    # CSF 3 stories (Base, Interaction)
-├── header/
-│   ├── branded-header.svelte        # branded header example (branches on journeyName)
-│   ├── branded-header.story.svelte  # Storybook wrapper with store initialization
-│   └── branded-header.stories.js    # CSF 3 stories (Default, Named, Register, Interaction)
-└── footer/
-    ├── branded-footer.svelte        # branded footer example (branches on journeyName)
-    ├── branded-footer.story.svelte  # Storybook wrapper with store initialization
-    └── branded-footer.stories.js    # CSF 3 stories (Default, Named, Register, Interaction)
+│       ├── custom-name.svelte
+│       ├── custom-name.mock.ts
+│       ├── custom-name.story.svelte
+│       └── custom-name.stories.js
+└── layout/
+    ├── header/
+    │   ├── branded-header.svelte
+    │   ├── branded-header.story.svelte
+    │   └── branded-header.stories.js
+    └── footer/
+        ├── branded-footer.svelte
+        ├── branded-footer.story.svelte
+        └── branded-footer.stories.js
 ```
 
-> **Note:** Files under `demo/` are committed to the repository as reference material.
-> They are **not** scanned by the framework's Vite plugin and are **not** registered in
-> `custom-registry.ts`. Only files under `experimental/custom/stages/` and
-> `experimental/custom/callbacks/` are picked up by the build.
+Only files under `custom/components/stages/` and
+`custom/components/callbacks/` are scanned for registry entries. Files under
+`demo/` remain reference material.
