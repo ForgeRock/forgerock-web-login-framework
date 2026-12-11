@@ -70,7 +70,7 @@
     "prettier-plugin-svelte": "^3.5.1",
     "qrcode": "1.5.3",
     "storybook": "^10.1.11",
-    "svelte": "^5.53.7",
+    "svelte": "catalog:",
     "svelte-eslint-parser": "^1.5.1",
     "typescript": "^5.2.2",
     "typescript-eslint": "^8.52.0",
@@ -80,11 +80,11 @@
     "zod": "^4.6.7"
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=22.19.0",
     "pnpm": ">=10.0.0"
   },
   "volta": {
-    "node": "22.13.1"
+    "node": "22.19.0"
   },
   "lint-staged": {
     "*.{js,svelte,ts,cjs,mjs}": "eslint --cache --fix",
@@ -105,9 +105,9 @@
       "picomatch@2": "2.3.2",
       "picomatch@4": ">=4.0.7",
       "uuid": "^14.0.0",
-      "postcss-selector-parser": ">=7.1.6",
+      "postcss-selector-parser": "7.1.8",
       "nanoid@3": ">=3.3.17",
-      "undici": ">=8.12.4",
+      "undici": "8.14.1",
       "ws": ">=8.23.0",
       "yaml": ">=2.8.3",
       "toml": ">=5.0.1",
@@ -116,7 +116,7 @@
       "devalue@5": ">=5.9.3",
       "source-map-js": ">=1.2.2",
       "zod": ">=4.6.6",
-      "msgpackr": ">=2.1.4"
+      "msgpackr": "^2.1.4"
     }
   }
 }

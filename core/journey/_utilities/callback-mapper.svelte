@@ -18,6 +18,7 @@
 
   import { callbackType } from '@forgerock/journey-client';
 
+  import { customBundleUrlStore } from '$core/custom-bundle-url.store';
   // Callback handler components
   import Boolean from '$journey/callbacks/boolean/boolean.svelte';
   import Choice from '$journey/callbacks/choice/choice.svelte';
@@ -43,6 +44,7 @@
   import Name from '$journey/callbacks/username/name.svelte';
   import ValidatedCreateUsername from '$journey/callbacks/username/validated-create-username.svelte';
   import { customCallbackRegistry } from './registry/custom-registry';
+  import { loadCustomBundle } from './registry/load-custom-bundle.effects';
 
   import type {
     AttributeInputCallback,
@@ -92,6 +94,8 @@
     | Props
     | (Props & { recoveryCodes: Array<string> })
     | (Props & { webAuthnValue: WebAuthnStepType });
+
+  const customBundlePromise = loadCustomBundle($customBundleUrlStore);
 
   let cbType: string;
 
@@ -199,159 +203,167 @@
   }
 </script>
 
-{#if customCallbackRegistry[cbType]}
-  {@const _entry = customCallbackRegistry[cbType] as CustomRegistryEntry}
-  {@const _filteredProps = Object.fromEntries(
-    Object.entries(props).filter(([k]) => _entry.acceptedProps.includes(k)),
-  )}
-  <svelte:component this={_entry.component} {..._filteredProps} />
-{:else if cbType === callbackType.BooleanAttributeInputCallback}
-  {@const newProps = {
-    ...props,
-    callback: _BooleanAttributeInputCallback,
-  }}
-  <Boolean {...newProps} />
-{:else if cbType === callbackType.ChoiceCallback}
-  {@const newProps = {
-    ...props,
-    callback: _ChoiceCallback,
-  }}
-  <Choice {...newProps} />
-{:else if cbType === callbackType.ConfirmationCallback}
-  {@const newProps = {
-    ...props,
-    callback: _ConfirmationCallback,
-  }}
-  <Confirmation {...newProps} />
-{:else if cbType === callbackType.HiddenValueCallback}
-  {@const newProps = {
-    ...props,
-    callback: _HiddenValueCallback,
-  }}
-  <HiddenValue {...newProps} />
-{:else if cbType === callbackType.KbaCreateCallback}
-  {@const newProps = {
-    ...props,
-    callback: _KbaCreateCallback,
-  }}
-  <!-- Keyed here, not inside the component: a prop change alone never recreates the
+{#await customBundlePromise then customBundle}
+  {#if customBundle?.callbacks?.[cbType]}
+    {@const _entry = customBundle.callbacks[cbType] as CustomRegistryEntry}
+    {@const _filteredProps = Object.fromEntries(
+      Object.entries(props).filter(([k]) => _entry.acceptedProps.includes(k)),
+    )}
+    <svelte:component this={_entry.component} {..._filteredProps} />
+  {:else if customCallbackRegistry[cbType]}
+    {@const _entry = customCallbackRegistry[cbType] as CustomRegistryEntry}
+    {@const _filteredProps = Object.fromEntries(
+      Object.entries(props).filter(([k]) => _entry.acceptedProps.includes(k)),
+    )}
+    <svelte:component this={_entry.component} {..._filteredProps} />
+  {:else if cbType === callbackType.BooleanAttributeInputCallback}
+    {@const newProps = {
+      ...props,
+      callback: _BooleanAttributeInputCallback,
+    }}
+    <Boolean {...newProps} />
+  {:else if cbType === callbackType.ChoiceCallback}
+    {@const newProps = {
+      ...props,
+      callback: _ChoiceCallback,
+    }}
+    <Choice {...newProps} />
+  {:else if cbType === callbackType.ConfirmationCallback}
+    {@const newProps = {
+      ...props,
+      callback: _ConfirmationCallback,
+    }}
+    <Confirmation {...newProps} />
+  {:else if cbType === callbackType.HiddenValueCallback}
+    {@const newProps = {
+      ...props,
+      callback: _HiddenValueCallback,
+    }}
+    <HiddenValue {...newProps} />
+  {:else if cbType === callbackType.KbaCreateCallback}
+    {@const newProps = {
+      ...props,
+      callback: _KbaCreateCallback,
+    }}
+    <!-- Keyed here, not inside the component: a prop change alone never recreates the
        instance, so KbaCreate's user input state (answer store, custom-question flag)
        would leak into the next step. Remounting resets it by construction. -->
-  {#key props.callback}
-    <KbaCreate {...newProps} />
-  {/key}
-{:else if cbType === callbackType.NameCallback}
-  {@const newProps = {
-    ...props,
-    callback: _NameCallback,
-  }}
-  <Name {...newProps} />
-{:else if cbType === callbackType.PasswordCallback}
-  {@const newProps = {
-    ...props,
-    callback: _PasswordCallback,
-  }}
-  <Password {...newProps} />
-{:else if cbType === callbackType.PollingWaitCallback}
-  {@const newProps = {
-    ...props,
-    callback: _PollingWaitCallback,
-  }}
-  <PollingWait {...newProps} />
-{:else if cbType === callbackType.RedirectCallback}
-  {@const newProps = {
-    ...props,
-    callback: _RedirectCallback,
-  }}
-  <Redirect {...newProps} />
-{:else if cbType === callbackType.SelectIdPCallback}
-  {@const newProps = {
-    ...props,
-    callback: _SelectIdPCallback,
-  }}
-  <SelectIdp {...newProps} />
-{:else if cbType === callbackType.StringAttributeInputCallback}
-  {@const newProps = {
-    ...props,
-    callback: _StringAttributeInputCallback,
-  }}
-  <StringAttributeInput {...newProps} />
-{:else if cbType === callbackType.ValidatedCreatePasswordCallback}
-  {@const newProps = {
-    ...props,
-    callback: _ValidatedCreatePasswordCallback,
-  }}
-  <ValidatedCreatePassword {...newProps} />
-{:else if cbType === callbackType.ValidatedCreateUsernameCallback}
-  {@const newProps = {
-    ...props,
-    callback: _ValidatedCreateUsernameCallback,
-  }}
-  <ValidatedCreateUsername {...newProps} />
-{:else if cbType === callbackType.TermsAndConditionsCallback}
-  {@const newProps = {
-    ...props,
-    callback: _TermsAndConditionsCallback,
-  }}
-  <TermsConditions {...newProps} />
-{:else if cbType === callbackType.TextInputCallback}
-  {@const newProps = {
-    ...props,
-    callback: _TextInputCallback,
-  }}
-  <TextInput {...newProps} />
-{:else if cbType === callbackType.TextOutputCallback}
-  {@const newProps = {
-    ...props,
-    callback: _TextOutputCallback,
-  }}
-  <TextOutput {...newProps} />
-{:else if cbType === callbackType.SuspendedTextOutputCallback}
-  {@const newProps = {
-    ...props,
-    callback: _SuspendedTextOutputCallback,
-  }}
-  <TextOutput {...newProps} />
-{:else if cbType === callbackType.DeviceProfileCallback}
-  {@const newProps = {
-    ...props,
-    callback: _DeviceProfileCallback,
-  }}
-  <DeviceProfile {...newProps} />
-{:else if cbType === callbackType.MetadataCallback}
-  {@const newProps = {
-    ...props,
-    callback: _MetadataCallback,
-  }}
-  <Metadata {...newProps} />
-{:else if cbType === callbackType.ReCaptchaCallback}
-  {@const newProps = {
-    ...props,
-    callback: _RecaptchaCallback,
-  }}
-  <Recaptcha {...newProps} />
-{:else if cbType === callbackType.ReCaptchaEnterpriseCallback}
-  {@const newProps = {
-    ...props,
-    callback: _RecaptchaEnterpriseCallback,
-  }}
-  <RecaptchaEnterprise {...newProps} />
-{:else if cbType === callbackType.PingOneProtectEvaluationCallback}
-  {@const newProps = {
-    ...props,
-    callback: _PingProtectEvaluation,
-  }}
-  <PingProtectEvaluation {...newProps} />
-{:else if cbType === callbackType.PingOneProtectInitializeCallback}
-  {@const newProps = {
-    ...props,
-    callback: _PingProtectInitialize,
-  }}
-  <PingProtectInitialize {...newProps} />
-{:else}
-  {@const newProps = {
-    ...props,
-    callback: _BaseCallback,
-  }}
-  <Unknown {...newProps} />
-{/if}
+    {#key props.callback}
+      <KbaCreate {...newProps} />
+    {/key}
+  {:else if cbType === callbackType.NameCallback}
+    {@const newProps = {
+      ...props,
+      callback: _NameCallback,
+    }}
+    <Name {...newProps} />
+  {:else if cbType === callbackType.PasswordCallback}
+    {@const newProps = {
+      ...props,
+      callback: _PasswordCallback,
+    }}
+    <Password {...newProps} />
+  {:else if cbType === callbackType.PollingWaitCallback}
+    {@const newProps = {
+      ...props,
+      callback: _PollingWaitCallback,
+    }}
+    <PollingWait {...newProps} />
+  {:else if cbType === callbackType.RedirectCallback}
+    {@const newProps = {
+      ...props,
+      callback: _RedirectCallback,
+    }}
+    <Redirect {...newProps} />
+  {:else if cbType === callbackType.SelectIdPCallback}
+    {@const newProps = {
+      ...props,
+      callback: _SelectIdPCallback,
+    }}
+    <SelectIdp {...newProps} />
+  {:else if cbType === callbackType.StringAttributeInputCallback}
+    {@const newProps = {
+      ...props,
+      callback: _StringAttributeInputCallback,
+    }}
+    <StringAttributeInput {...newProps} />
+  {:else if cbType === callbackType.ValidatedCreatePasswordCallback}
+    {@const newProps = {
+      ...props,
+      callback: _ValidatedCreatePasswordCallback,
+    }}
+    <ValidatedCreatePassword {...newProps} />
+  {:else if cbType === callbackType.ValidatedCreateUsernameCallback}
+    {@const newProps = {
+      ...props,
+      callback: _ValidatedCreateUsernameCallback,
+    }}
+    <ValidatedCreateUsername {...newProps} />
+  {:else if cbType === callbackType.TermsAndConditionsCallback}
+    {@const newProps = {
+      ...props,
+      callback: _TermsAndConditionsCallback,
+    }}
+    <TermsConditions {...newProps} />
+  {:else if cbType === callbackType.TextInputCallback}
+    {@const newProps = {
+      ...props,
+      callback: _TextInputCallback,
+    }}
+    <TextInput {...newProps} />
+  {:else if cbType === callbackType.TextOutputCallback}
+    {@const newProps = {
+      ...props,
+      callback: _TextOutputCallback,
+    }}
+    <TextOutput {...newProps} />
+  {:else if cbType === callbackType.SuspendedTextOutputCallback}
+    {@const newProps = {
+      ...props,
+      callback: _SuspendedTextOutputCallback,
+    }}
+    <TextOutput {...newProps} />
+  {:else if cbType === callbackType.DeviceProfileCallback}
+    {@const newProps = {
+      ...props,
+      callback: _DeviceProfileCallback,
+    }}
+    <DeviceProfile {...newProps} />
+  {:else if cbType === callbackType.MetadataCallback}
+    {@const newProps = {
+      ...props,
+      callback: _MetadataCallback,
+    }}
+    <Metadata {...newProps} />
+  {:else if cbType === callbackType.ReCaptchaCallback}
+    {@const newProps = {
+      ...props,
+      callback: _RecaptchaCallback,
+    }}
+    <Recaptcha {...newProps} />
+  {:else if cbType === callbackType.ReCaptchaEnterpriseCallback}
+    {@const newProps = {
+      ...props,
+      callback: _RecaptchaEnterpriseCallback,
+    }}
+    <RecaptchaEnterprise {...newProps} />
+  {:else if cbType === callbackType.PingOneProtectEvaluationCallback}
+    {@const newProps = {
+      ...props,
+      callback: _PingProtectEvaluation,
+    }}
+    <PingProtectEvaluation {...newProps} />
+  {:else if cbType === callbackType.PingOneProtectInitializeCallback}
+    {@const newProps = {
+      ...props,
+      callback: _PingProtectInitialize,
+    }}
+    <PingProtectInitialize {...newProps} />
+  {:else}
+    {@const newProps = {
+      ...props,
+      callback: _BaseCallback,
+    }}
+    <Unknown {...newProps} />
+  {/if}
+{/await}

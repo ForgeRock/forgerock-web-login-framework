@@ -32,6 +32,15 @@ vi.mock('$server/idm-theme.effects', () => ({
     backgroundImageUrl: undefined,
   })),
 }));
+// The manifest read pulls the Component API handler chain (auth → $core/constants →
+// $app/environment), which the vitest alias config cannot resolve; these tests cover
+// wellknown resolution only, so the manifest handler is stubbed to "nothing published".
+vi.mock('$server/custom-components/api/api', async () => {
+  const { Effect } = await import('effect');
+  return {
+    getBundleManifest: vi.fn(() => Effect.succeed(new Response(null, { status: 404 }))),
+  };
+});
 
 // The layout delegates the whole realm pipeline (requested realm, serverinfo
 // probe, conflict check, wellknown resolution) to resolveRealm.

@@ -4,8 +4,58 @@ import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
 import { customRegistry } from '../../core/journey/_utilities/registry/vite-plugin';
+import { facadePath, SVELTE_FACADES } from './src/lib/server/custom-components/import-map.config';
 
-import type { UserConfig } from 'vite';
+import type { Plugin, UserConfig } from 'vite';
+
+const SVELTE_PACKAGE_DIR = resolve('../..', 'node_modules/svelte');
+
+/**
+ * Runs AFTER sveltekit() so its config wins the keys SvelteKit enforces.
+ *
+ * Rewrites the app's bare `svelte` imports to facadePath(name) URLs
+ * (output.paths) and emits those facade chunks — so the app and the Custom
+ * Component bundle import the SAME svelte instance. App chunks use URL
+ * imports, not the import map: Chromium can drop the map on a second
+ * full page load in the same tab (crbug.com/41496331).
+ */
+function externalizedSvelte(): Plugin {
+  const facadeByName = new Map(SVELTE_FACADES.map((facade) => [facade.name, facade]));
+  const facadeBySpecifier = new Map(SVELTE_FACADES.map((facade) => [facade.specifier, facade]));
+  return {
+    name: 'externalized-svelte',
+    config(userConfig, { command }) {
+      // userConfig.build.ssr, not env.isSsrBuild: SvelteKit sets ssr in its own
+      // config hook, which runs after Vite captured the env flags.
+      if (command === 'serve' || userConfig.build?.ssr) {
+        return;
+      }
+      return {
+        build: {
+          rollupOptions: {
+            external: [/^svelte/],
+            input: Object.fromEntries(
+              SVELTE_FACADES.map(({ name, source }) => [name, resolve(SVELTE_PACKAGE_DIR, source)]),
+            ),
+            output: {
+              // external + paths: bare specifiers stay unbundled but are
+              // emitted as facadePath(name) URL imports. Non-svelte
+              // specifiers (none today) pass through unchanged.
+              paths: (specifier) => {
+                const facade = facadeBySpecifier.get(specifier);
+                return facade ? facadePath(facade.name) : specifier;
+              },
+              entryFileNames: (chunk) => {
+                const facade = facadeByName.get(chunk.name ?? '');
+                return facade ? `svelte/${facade.name}.js` : '_app/immutable/[name]-[hash].js';
+              },
+            },
+          },
+        },
+      };
+    },
+  };
+}
 
 // The preview proxy forwards to the configured AM origin — default domain by
 // default, or the custom domain when FR_AM_URL points at one.
@@ -20,6 +70,7 @@ export default defineConfig(
       // Only use SSL plugin in development mode, not production/preview
       ...(mode === 'development' ? [basicSsl()] : []),
       sveltekit(),
+      externalizedSvelte(),
     ],
     resolve: {
       alias: {

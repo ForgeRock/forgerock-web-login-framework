@@ -176,9 +176,9 @@ apps/login-app         ──►  core/  ──►  @forgerock/oidc-client
 
 **Store layer** (`core/`): one singleton store per concern. `style.store.ts`,
 `locale.store.ts`, `links.store.ts`, `component.store.ts`,
-`oidc/oidc.store.ts`, `oauth/oauth.store.ts`, `user/user.store.ts`,
-`journey/journey.store.ts`, `journey/config.store.ts`. Stores own state;
-everything else derives from them.
+`custom-bundle-url.store.ts`, `oidc/oidc.store.ts`, `oauth/oauth.store.ts`,
+`user/user.store.ts`, `journey/journey.store.ts`, `journey/config.store.ts`.
+Stores own state; everything else derives from them.
 
 **Journey layer** (`core/journey/`): the authentication flow. Strict internal
 hierarchy — `_utilities/` (lowest) → `stages/` and `callbacks/`. **Callbacks
@@ -201,12 +201,20 @@ admin-only CRUD + publish API for Custom Components source files, served under
 `/api/components/*` with an OpenAPI description at `/api/openapi` and
 interactive docs at `/api-docs`. Disabled unless `COMPONENT_API_ENABLED=true`.
 Auth validates an AM session (cookie or Bearer) and requires an AM admin role.
-Records land as JSON files in `COMPONENT_CONFIG_DIR` (default `/config/config`)
-— one `<id>.json` per component — where the platform config-saver pipeline picks
-them up; publish writes `bundle.js` to the same directory. Writes are durable:
-temp file + fsync + atomic rename (see `writer/`). Internal layout: `api/`
-(HTTP handlers, schemas, OpenAPI), `auth/` (session + role + CSRF checks),
-`publish/`, `store/` (record repository), `writer/` (atomic file writes).
+One route is public (no auth, served regardless of the flag):
+`/api/components/manifest` — the runtime resource manifest whose
+`customBundleUrl` is the bundle location recorded by the last publish.
+Publish writes the bundle into `COMPONENT_CONFIG_DIR` and records an
+app-origin URL; serving that URL at the app is platform/deployment territory
+(a GCS bucket once bucket delivery lands), not an app route.
+Hosts bootstrap through it before any AM session exists. Served no-cache: it
+is the one mutable pointer. Records
+land as JSON files in `COMPONENT_CONFIG_DIR` (default `/config/config`)
+— one `<id>.json` per component — where the platform config-saver pipeline
+picks them up. Writes are durable: temp file + fsync + atomic rename (see
+`writer/`). Internal layout: `api/` (HTTP handlers, schemas, OpenAPI),
+`auth/` (session + role + CSRF checks), `publish/`, `store/` (record
+repository), `writer/` (atomic file writes).
 Config parsing lives in `settings.ts`; the store seam (`store/store.ts`) is the
 swap point if storage ever moves off the filesystem.
 

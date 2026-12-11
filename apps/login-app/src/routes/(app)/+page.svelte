@@ -17,11 +17,13 @@
   import Box from '$components/primitives/box/centered.svelte';
   import { applyLogoVars, applyThemeVars } from '$core/_effects/theme.effects';
   import { resolvePageTheme } from '$core/_utilities/theme.utilities';
+  import { customBundleUrlStore } from '$core/custom-bundle-url.store';
   import { initialize as initializeContent } from '$core/locale.store';
   import { styleStore } from '$core/style.store';
   import Footer from '$custom/footer/footer.svelte';
   import Header from '$custom/header/header.svelte';
   import { deriveJourneyName } from '$journey/_utilities/journey-name.utilities';
+  import { loadCustomBundle } from '$journey/_utilities/registry/load-custom-bundle.effects';
   import {
     autoRestartStore,
     fallbackJourneyStore,
@@ -218,7 +220,13 @@
 <div bind:this={journeyRootEl} class="tw_h-full tw_flex tw_flex-col">
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      <Header {journeyName} />
+      {#await loadCustomBundle($customBundleUrlStore) then customBundle}
+        {#if customBundle?.header}
+          <svelte:component this={customBundle.header.component} {journeyName} />
+        {:else}
+          <Header {journeyName} />
+        {/if}
+      {/await}
     </div>
   {/if}
 
@@ -249,7 +257,13 @@
 
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      <Footer {journeyName} />
+      {#await loadCustomBundle($customBundleUrlStore) then customBundle}
+        {#if customBundle?.footer}
+          <svelte:component this={customBundle.footer.component} {journeyName} />
+        {:else}
+          <Footer {journeyName} />
+        {/if}
+      {/await}
     </div>
   {/if}
 </div>

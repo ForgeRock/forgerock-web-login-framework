@@ -1,0 +1,107 @@
+/**
+ *
+ * Copyright © 2025-2026 Ping Identity Corporation. All right reserved.
+ *
+ * This software may be modified and distributed under the terms
+ * of the MIT license. See the LICENSE file for details.
+ *
+ * **/
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Isolate the core mapping logic from any demo overrides in the custom registry.
+vi.mock('./registry/custom-registry', () => ({
+  customStageRegistry: {},
+  customCallbackRegistry: {},
+}));
+vi.mock('./registry/load-custom-bundle.effects', () => ({
+  loadCustomBundle: vi.fn(),
+}));
+
+import { customBundleUrlStore } from '$core/custom-bundle-url.store';
+import { createJourneyStep } from '$journey/_utilities/step.mock';
+import Generic from '$journey/stages/generic.svelte';
+import Login from '$journey/stages/login.svelte';
+import { createMixedLoginWebAuthnStep } from '$journey/stages/mfa-stages.mock';
+import { loadCustomBundle } from './registry/load-custom-bundle.effects';
+import { mapStepToStage } from './stage-mapper.effects';
+import { step1, step3 } from './step.mock';
+
+import type { Step } from '@forgerock/journey-client/types';
+
+import type { CustomRegistryEntry } from './registry/registry.interfaces';
+
+const fakeRuntimeComponent = (name: string) =>
+  ({ [name]: function FakeRuntimeStage() {} })[name] as unknown as CustomRegistryEntry['component'];
+
+describe('Test mapping of step to stage', () => {
+  beforeEach(() => {
+    customBundleUrlStore.set(null);
+    vi.mocked(loadCustomBundle).mockReset();
+    vi.mocked(loadCustomBundle).mockResolvedValue(null);
+  });
+
+  it('should map to a given stage for a known step', async () => {
+    const result = await mapStepToStage(step3);
+
+    expect(result).toStrictEqual(Login);
+  });
+
+  it('should map to a generic stage for an unknown step', async () => {
+    const result = await mapStepToStage(step1);
+
+    expect(result).toStrictEqual(Generic);
+  });
+
+  it('maps mixed login WebAuthn steps without a stage to Login', async () => {
+    const mixed = createMixedLoginWebAuthnStep('auth-no-stage');
+    const { stage: _ignored, ...payloadWithoutStage } = mixed.payload as Step;
+    const mixedWithoutStage = createJourneyStep(payloadWithoutStage as Step);
+
+    const result = await mapStepToStage(mixedWithoutStage);
+    expect(result).toStrictEqual(Login);
+  });
+
+  it('loads runtime stages from the bundle URL store', async () => {
+    const runtimeComponent = fakeRuntimeComponent('RuntimeStage');
+    customBundleUrlStore.set('https://host/custom/bundle.js');
+    vi.mocked(loadCustomBundle).mockResolvedValue({
+      stages: { DefaultLogin: { component: runtimeComponent, acceptedProps: [] } },
+    });
+
+    const runtimeStage = await mapStepToStage(step3);
+
+    expect(loadCustomBundle).toHaveBeenCalledWith('https://host/custom/bundle.js');
+    expect(runtimeStage).toBe(runtimeComponent);
+  });
+
+  it('prefers a runtime bundle stage over a compile-time registry stage with the same name', async () => {
+    const runtimeComponent = fakeRuntimeComponent('RuntimeDefaultLogin');
+    vi.mocked(loadCustomBundle).mockResolvedValue({
+      stages: { DefaultLogin: { component: runtimeComponent, acceptedProps: [] } },
+    });
+
+    const runtimeStage = await mapStepToStage(step3);
+
+    expect(runtimeStage).toBe(runtimeComponent);
+  });
+
+  it('ignores an empty runtime registry (default behavior)', async () => {
+    vi.mocked(loadCustomBundle).mockResolvedValue({ stages: {} });
+
+    const result = await mapStepToStage(step3);
+
+    expect(result).toStrictEqual(Login);
+  });
+
+  it('ignores a runtime stage whose name does not match', async () => {
+    const runtimeComponent = fakeRuntimeComponent('OtherStage');
+    vi.mocked(loadCustomBundle).mockResolvedValue({
+      stages: { Unrelated: { component: runtimeComponent, acceptedProps: [] } },
+    });
+
+    const result = await mapStepToStage(step3);
+
+    expect(result).toStrictEqual(Login);
+  });
+});

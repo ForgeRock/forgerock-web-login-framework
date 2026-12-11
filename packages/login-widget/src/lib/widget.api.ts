@@ -13,6 +13,7 @@ import { logErrorAndThrow } from '$core/_utilities/errors.utilities';
 import { captchaConfigSchema } from '$core/captcha.config';
 // Import the stores for initialization
 import { componentStore } from '$core/component.store';
+import { setCustomBundleUrl } from '$core/custom-bundle-url.store';
 import { initialize as initializeLinks } from '$core/links.store';
 import { initialize as initializeContent } from '$core/locale.store';
 import { initialize as initializeOauth } from '$core/oauth/oauth.store';
@@ -23,11 +24,12 @@ import { initialize as initializeUser } from '$core/user/user.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
 import { getJourneyClient, initialize as initializeJourney } from '$journey/journey.store';
 import {
+  customComponentsConfigSchema,
   loggerConfigSchema,
   middlewareSchema,
   serverConfigSchema,
   storageConfigSchema,
-} from './widget.config';
+} from './widget.schemas';
 
 import type { GetTokensOptions } from '@forgerock/oidc-client/types';
 import type { Readable } from 'svelte/store';
@@ -87,6 +89,9 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     const logger = options.logger && loggerConfigSchema.parse(options.logger);
     const middleware = options.middleware && middlewareSchema.parse(options.middleware);
     const storage = options.storage && storageConfigSchema.parse(options.storage);
+    const customComponents =
+      options.customComponents && customComponentsConfigSchema.parse(options.customComponents);
+    setCustomBundleUrl(customComponents?.url ?? null);
 
     // initialize journey client
     journeyStore = initializeJourney(

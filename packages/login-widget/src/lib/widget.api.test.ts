@@ -515,6 +515,20 @@ describe('widgetApiFactory', () => {
     });
   });
 
+  describe('configure() — customComponents', () => {
+    it('stores a direct bundle URL for the mappers to load', async () => {
+      const api = await importSubject();
+      await api.configure({
+        serverConfig: validServerConfig,
+        customComponents: { url: 'https://host/custom/bundle.js' },
+      });
+
+      const { customBundleUrlStore } = await import('$core/custom-bundle-url.store');
+      const { get } = await import('svelte/store');
+      expect(get(customBundleUrlStore)).toBe('https://host/custom/bundle.js');
+    });
+  });
+
   /**
    * Unlike the mocked suites above, this block runs the REAL SDK (journey-client's
    * logger) to prove the boundary the mocks stop at: the widget's top-level
