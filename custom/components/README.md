@@ -74,7 +74,9 @@ scanned and do not use an `@component` header.
 | `callback` | A specific callback type renderer        | Every occurrence globally |
 
 Set `Name` to an existing name to override a built-in renderer. Set it to a new
-AM stage or callback name to extend the journey. HTML is optional, so logic-only
+stage name to render for a matching custom AM journey step. A new callback
+renderer requires a custom AM node that emits that callback type; the renderer
+alone cannot create a server-side callback type. HTML is optional, so logic-only
 components such as telemetry callbacks are valid.
 
 ## Page header and footer wrappers
@@ -143,8 +145,13 @@ mutating its payload.
 
 ## Framework imports
 
-Use the exact bare `login-framework` specifier for framework values and types.
-Do not import internal aliases, framework stores, or deep framework files.
+Use the exact bare `login-framework` specifier for framework values and types in
+production components and wrappers. Do not import internal aliases, framework
+stores, or deep framework files.
+
+Storybook, mock, and test support files (`*.story.svelte`, `*.stories.js`,
+`*.mock.ts`, and `*.test.ts`) may use host-only aliases for fixtures and setup.
+Production modules must not import those files to bypass the author boundary.
 
 ```ts
 import { Alert, Button, CallbackMapper, captureLinks, Form, interpolate, T } from 'login-framework';

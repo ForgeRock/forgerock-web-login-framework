@@ -10,19 +10,17 @@
   import { initialize as initializeStyles } from '$public/style.store';
   import CustomLogin from './custom-login.svelte';
 
-  import type { JourneyStep } from '@forgerock/journey-client/types';
-
-  import type { StageFormObject, StageJourneyObject } from '$public/journey/journey.interfaces';
+  import type { JourneyControls, JourneyStepView, StageForm } from 'login-framework';
 
   // ─── Props from Storybook args ────────────────────────────────────────────
   /** form — submission helpers; varies per story (Base, WithError, Loading). */
-  export let form: StageFormObject;
+  export let form: StageForm;
 
   /** journey — navigation state and loading flag; varies per story. */
-  export let journey: StageJourneyObject;
+  export let journey: JourneyControls;
 
   /** step — the JourneyStep instance built from the mock AM response. */
-  export let step: JourneyStep;
+  export let step: JourneyStepView;
 
   /**
    * Initialize the links store with a placeholder Terms & Conditions URL.

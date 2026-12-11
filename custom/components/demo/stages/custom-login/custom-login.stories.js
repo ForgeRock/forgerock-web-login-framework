@@ -59,12 +59,12 @@ export default {
  *
  * form.submit   — spy function; Storybook Actions panel logs calls to it.
  * form.message  — empty string means no error banner is shown.
- * form.status   — `ok` when no validation error is present.
+ * form.status: `ok` when no validation error is present; use `error` with a message.
  * form.icon     — true enables the status icon in the form header.
  *
  * journey.loading — false; the submit button is enabled.
  * journey.stack   — writable store required by captureLinks().
- * journey.push / journey.pop — spy functions for navigation link testing.
+ * journey.push / journey.pop / journey.redirect — navigation and completion spies.
  *
  * step — the JourneyStep built from the mock; drives the callback loop in the template.
  */
@@ -80,6 +80,7 @@ const baseArgs = {
     loading: false,
     pop: fn(),
     push: fn(),
+    redirect: fn(),
     restart: fn(),
     stack: writable([]),
   },

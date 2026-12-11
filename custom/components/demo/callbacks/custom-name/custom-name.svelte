@@ -17,7 +17,7 @@
     "NameCallback" → this component
 
   callback-mapper.svelte checks that registry first, so this component renders
-  instead of the core NameCallback input for every step that contains one.
+  instead of the built-in NameCallback renderer for every step that contains one.
 -->
 
 <script lang="ts">
