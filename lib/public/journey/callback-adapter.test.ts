@@ -19,6 +19,15 @@ import type { CallbackMetadata, StepMetadata } from '$public/journey/journey.int
 import type { CallbackView } from '$public/prop-contracts';
 import type { StyleObject } from '$public/style.store';
 
+vi.mock('@forgerock/journey-client', async (importOriginal) => {
+  const actual = await importOriginal<
+    Record<string, unknown> & { createCallback: typeof createCallback }
+  >();
+  return { ...actual, createCallback: vi.fn(actual.createCallback) };
+});
+
+const createCallbackMock = vi.mocked(createCallback);
+
 const NAME_CALLBACK = {
   type: callbackType.NameCallback,
   input: [{ name: 'IDToken1', value: 'jdoe@example.com' }],
@@ -106,6 +115,7 @@ function createPollingStepMetadata(options: {
 }
 
 afterEach(() => {
+  vi.clearAllMocks();
   vi.useRealTimers();
 });
 
@@ -189,6 +199,24 @@ describe('real CallbackMapper preview/runtime parity', () => {
 
     expect(preview.texts).toContain('User Name');
     expect(preview.inputs[0]).toEqual({ type: 'text', value: 'jdoe@example.com' });
+  });
+
+  it('isolates caller payloads from hydrated callback mutations', () => {
+    const callback = {
+      ...NAME_CALLBACK,
+      input: [{ name: 'IDToken1', value: 'before@example.com' }],
+    };
+    renderPreview(callback);
+
+    const hydratedCallback = createCallbackMock.mock.results.at(-1)?.value;
+    expect(hydratedCallback).toBeDefined();
+    if (hydratedCallback === undefined) {
+      throw new Error('Expected the adapter to hydrate the name callback');
+    }
+
+    hydratedCallback.setInputValue('after@example.com');
+
+    expect(callback.input[0].value).toBe('before@example.com');
   });
 
   it('renders non-default style and callback metadata in both lanes', () => {

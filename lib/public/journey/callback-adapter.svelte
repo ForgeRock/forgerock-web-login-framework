@@ -46,7 +46,10 @@
   $: hydrate(callback);
   function hydrate(current: CallbackView) {
     try {
-      hydratedCallback = createCallback({ ...current.payload, type: current.type } as Callback);
+      // Hydrated callback setters mutate nested inputs; clone the caller's payload first.
+      hydratedCallback = createCallback(
+        structuredClone({ ...current.payload, type: current.type }) as Callback,
+      );
       hydrationFailed = hydratedCallback === undefined;
     } catch {
       hydratedCallback = undefined;
