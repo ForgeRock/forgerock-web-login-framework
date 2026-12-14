@@ -52,7 +52,7 @@ export default {
 
 export const Welcome = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -90,7 +90,7 @@ export const WelcomeWithError = {
 
 export const VerifyCode = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -138,7 +138,7 @@ export const VerifyCode = {
 
 export const VerifyCodeBusy = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: true,
@@ -176,7 +176,7 @@ export const VerifyCodeBusy = {
 
 export const VerifyCodeError = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'error', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -192,7 +192,7 @@ export const VerifyCodeError = {
 
 export const VerifyCodeResend = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -240,7 +240,7 @@ export const VerifyCodeWithError = {
 
 export const PrivacyPolicy = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -256,7 +256,7 @@ export const PrivacyPolicy = {
 
 export const PrivacyPolicyReady = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -306,7 +306,7 @@ export const PrivacyPolicyWithError = {
 
 export const InvalidInvite = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'error', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -324,7 +324,7 @@ export const InvalidInvite = {
 
 export const SetupPrompt = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -372,7 +372,7 @@ export const SetupPromptWithError = {
 
 export const DownloadApp = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
@@ -420,7 +420,7 @@ export const DownloadAppWithError = {
 
 export const AppStoreLinks = {
   args: {
-    form: { icon: true, message: '', status: '', submit: fn() },
+    form: { icon: true, message: '', status: 'ok', submit: fn() },
     journey: {
       configuredJourneys: configuredJourneysStore,
       loading: false,
