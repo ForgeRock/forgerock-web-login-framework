@@ -58,15 +58,5 @@ export interface CallbackView {
   readonly payload: Readonly<Record<string, unknown>>;
 }
 
-/**
- * Callback context exposed by this API. A callback component owns its
- * controls and calls commands such as `submit()` when supplied with this shape.
- */
-export interface CallbackContext<TCallback> {
-  readonly callback: TCallback;
-  /** Runs the guarded submission lifecycle from a callback override. */
-  submit(): Promise<void>;
-}
-
 /** Per-callback metadata supplied to the real renderer. */
 export type CallbackMetadataView = CallbackMetadata;

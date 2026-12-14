@@ -18,7 +18,6 @@
 // ─── Prop contracts ──────────────────────────────────────────────────────────
 
 export type {
-  CallbackContext,
   CallbackMetadataView,
   CallbackView,
   ComponentStyle,
