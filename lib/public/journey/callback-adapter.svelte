@@ -19,7 +19,7 @@
 
   import CallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
 
-  import type { BaseCallback, Callback } from '@forgerock/journey-client/types';
+  import type { BaseCallback } from '@forgerock/journey-client/types';
 
   import type { Maybe } from '$public/interfaces';
   import type { SelfSubmitFunction, StepMetadata } from '$public/journey/journey.interfaces';
@@ -48,7 +48,7 @@
     try {
       // Hydrated callback setters mutate nested inputs; clone the caller's payload first.
       hydratedCallback = createCallback(
-        structuredClone({ ...current.payload, type: current.type }) as Callback,
+        structuredClone({ ...current.payload, type: current.type }),
       );
       hydrationFailed = hydratedCallback === undefined;
     } catch {

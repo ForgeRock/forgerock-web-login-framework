@@ -6,7 +6,12 @@
  *
  **/
 
-import type { JourneyStep, StartParam } from '@forgerock/journey-client/types';
+import type {
+  Callback,
+  CallbackType,
+  JourneyStep,
+  StartParam,
+} from '@forgerock/journey-client/types';
 
 import type {
   CallbackMetadata,
@@ -52,11 +57,15 @@ export interface StageProps {
   readonly step: JourneyStepView;
 }
 
-/** Minimal callback shape: its AM type discriminator and immutable wire payload. */
-export interface CallbackView {
-  readonly type: string;
-  readonly payload: Readonly<Record<string, unknown>>;
-}
+type CallbackPayload = Readonly<Omit<Callback, 'type'>>;
+
+/** Supported callback discriminator paired with its AM wire payload. */
+export type CallbackView = {
+  [TCallbackType in CallbackType]: {
+    readonly type: TCallbackType;
+    readonly payload: CallbackPayload;
+  };
+}[CallbackType];
 
 /** Per-callback metadata supplied to the real renderer. */
 export type CallbackMetadataView = CallbackMetadata;

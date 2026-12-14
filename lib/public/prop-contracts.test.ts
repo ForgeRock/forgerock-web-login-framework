@@ -12,6 +12,7 @@ import type { JourneyStep } from '@forgerock/journey-client/types';
 
 import type {
   CallbackMetadataView,
+  CallbackView,
   JourneyControls,
   JourneyStepView,
   StageForm,
@@ -47,5 +48,36 @@ describe('stage prop contracts', () => {
 
   it('describes the complete metadata supplied to callbacks', () => {
     expectTypeOf<CallbackMetadataView>().toEqualTypeOf<CallbackMetadata>();
+  });
+});
+
+function acceptCallbackView(callback: CallbackView): CallbackView {
+  return callback;
+}
+
+describe('callback prop contracts', () => {
+  it('accepts a supported callback with its wire payload', () => {
+    const callback = acceptCallbackView({
+      type: 'NameCallback',
+      payload: { output: [{ name: 'prompt', value: 'User Name' }] },
+    });
+    expectTypeOf(callback).toMatchTypeOf<CallbackView>();
+  });
+
+  it('rejects unsupported callback types', () => {
+    // @ts-expect-error Unsupported discriminators must not be accepted.
+    acceptCallbackView({ type: 'UnsupportedCallback', payload: { output: [] } });
+  });
+
+  it('rejects arbitrary payload properties', () => {
+    // @ts-expect-error Payloads must use the callback wire properties.
+    acceptCallbackView({ type: 'NameCallback', payload: { unexpected: true } });
+  });
+
+  it('requires the callback output array and complete named values', () => {
+    // @ts-expect-error The SDK callback payload requires output values.
+    acceptCallbackView({ type: 'NameCallback', payload: { input: [] } });
+    // @ts-expect-error Each output entry requires both name and value.
+    acceptCallbackView({ type: 'NameCallback', payload: { output: [{ name: 'prompt' }] } });
   });
 });
