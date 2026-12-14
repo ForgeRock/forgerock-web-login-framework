@@ -227,7 +227,7 @@ describe('public artifact closure', () => {
 
   it('hosts the real mapper and callback components under public/', () => {
     expect(exists(resolve(PUBLIC_ROOT, 'journey/_utilities/callback-mapper.svelte'))).toBe(true);
-    expect(exists(resolve(PUBLIC_ROOT, 'journey/callback-mapper.svelte'))).toBe(true);
+    expect(exists(resolve(PUBLIC_ROOT, 'journey/callback-adapter.svelte'))).toBe(true);
     expect(exists(resolve(PUBLIC_ROOT, 'journey/callbacks/username/name.svelte'))).toBe(true);
     expect(exists(resolve(INTERNAL_ROOT, 'journey/_utilities/callback-mapper.svelte'))).toBe(false);
     expect(exists(resolve(INTERNAL_ROOT, 'journey/callbacks/username/name.svelte'))).toBe(false);

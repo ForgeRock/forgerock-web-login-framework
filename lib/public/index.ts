@@ -34,7 +34,7 @@ export type {
 // ─── Real callback rendering ─────────────────────────────────────────────────
 
 /** Renders the built-in or custom callback component for one AM callback payload. */
-export { default as CallbackMapper } from './journey/callback-mapper.svelte';
+export { default as CallbackMapper } from './journey/callback-adapter.svelte';
 
 // ─── Authored stages ──────────────────────────────────────────────────────────
 
