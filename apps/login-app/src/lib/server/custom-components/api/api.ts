@@ -7,14 +7,21 @@
  *
  * */
 
-import { Effect } from 'effect';
+import { Effect, Schema } from 'effect';
 
 import { pickFields } from '../fields.utilities';
 import { type ComponentLogger, Log } from '../log';
-import { BUNDLE_ENTRY_PATH, Publish } from '../publish/publish';
+import {
+  BUNDLE_ENTRY_PATH,
+  BUNDLE_MANIFEST_PATH,
+  Publish,
+  PublishStorageError,
+} from '../publish/publish';
 import { Store } from '../store/store';
+import { catchFsErrors } from '../writer/fs-errors';
 import { auditMutation, guardRequest, readBody } from './api.effects';
 import {
+  BundleManifestSchema,
   CreateComponentRequestSchema,
   HttpError,
   PublishRequestSchema,
@@ -29,6 +36,8 @@ import {
   validateId,
   validateType,
 } from './api.utilities';
+
+import type { FileSystem, Path } from '@effect/platform';
 
 import type { AuthService } from '../auth/auth';
 import type { PublishService } from '../publish/publish';
@@ -225,5 +234,52 @@ export const publishComponent = (
           return new Response(null, { status: 204 });
         }),
       );
+    }),
+  );
+
+/**
+ * Returns the runtime resource manifest: the URL a host imports for the latest bundle,
+ * as committed by the last publish.
+ *
+ * @param configDir - Component config directory holding the published pointer file.
+ * @param fileSystem - File-system service to read the pointer file.
+ * @param path - Path service to join the directory and file name.
+ * @returns 200 with the manifest JSON, 404 when nothing is published, 500 for an unreadable or invalid pointer file.
+ */
+export const getBundleManifest = (
+  configDir: string,
+  fileSystem: FileSystem.FileSystem,
+  path: Path.Path,
+): Effect.Effect<Response, never, never> =>
+  toResponse(
+    Effect.gen(function* () {
+      const pointer = yield* fileSystem
+        .readFileString(path.join(configDir, BUNDLE_MANIFEST_PATH))
+        .pipe(
+          catchFsErrors(PublishStorageError, 'Unable to read published bundle manifest', {
+            notFound: (cause) =>
+              new HttpError({ status: 404, message: 'No published component bundle', cause }),
+          }),
+          Effect.catchTag('PublishStorageError', (error) =>
+            Effect.fail(new HttpError({ status: 500, message: error.message, cause: error.cause })),
+          ),
+          // Written by publish but read back untrusted: decode validates, 500 on invalid content.
+          Effect.flatMap((text) =>
+            Schema.decodeUnknown(Schema.parseJson(BundleManifestSchema))(text).pipe(
+              Effect.catchTag(
+                'ParseError',
+                (cause) =>
+                  new HttpError({
+                    status: 500,
+                    message: 'Published bundle manifest is invalid',
+                    cause,
+                  }),
+              ),
+            ),
+          ),
+        );
+      return Response.json(pointer, {
+        headers: { 'cache-control': 'no-cache' },
+      });
     }),
   );

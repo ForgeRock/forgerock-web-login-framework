@@ -121,6 +121,7 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: true,
     rollupOptions: {
+      external: [/^svelte/],
       output: {
         entryFileNames: 'index.js',
         assetFileNames: 'widget.[ext]',

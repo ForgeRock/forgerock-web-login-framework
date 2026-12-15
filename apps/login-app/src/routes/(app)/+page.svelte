@@ -29,6 +29,8 @@
   } from '$journey/journey.store';
   import Journey from '$journey/journey.svelte';
   import { loginAppStages } from '$lib/stages';
+  import { customBundleUrlStore } from '$public/custom-bundle-url.store';
+  import { loadCustomBundle } from '$public/journey/_utilities/registry/load-custom-bundle.effects';
   import { styleStore } from '$public/style.store';
   import {
     attachLegacyHashListener,
@@ -218,7 +220,13 @@
 <div bind:this={journeyRootEl} class="tw_h-full tw_flex tw_flex-col">
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      <Header {journeyName} />
+      {#await loadCustomBundle($customBundleUrlStore) then customBundle}
+        {#if customBundle?.header}
+          <svelte:component this={customBundle.header.component} {journeyName} />
+        {:else}
+          <Header {journeyName} />
+        {/if}
+      {/await}
     </div>
   {/if}
 
@@ -249,7 +257,13 @@
 
   {#if wrappersVisible}
     <div class="tw_shrink-0" data-journey-name={journeyName}>
-      <Footer {journeyName} />
+      {#await loadCustomBundle($customBundleUrlStore) then customBundle}
+        {#if customBundle?.footer}
+          <svelte:component this={customBundle.footer.component} {journeyName} />
+        {:else}
+          <Footer {journeyName} />
+        {/if}
+      {/await}
     </div>
   {/if}
 </div>

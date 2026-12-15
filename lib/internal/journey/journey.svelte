@@ -10,7 +10,7 @@
 <script lang="ts">
   import { afterUpdate, onDestroy } from 'svelte';
 
-  import { mapStepToStage } from '$journey/_utilities/map-stage.utilities';
+  import { mapStepToStage } from '$journey/_utilities/stage-mapper.effects';
   import { configuredJourneysStore } from '$journey/config.store';
   import { stack } from '$journey/journey.store';
   import T from '$public/components/_utilities/locale-strings.svelte';
@@ -21,7 +21,12 @@
 
   import type { SvelteComponent } from 'svelte';
 
-  import type { JourneyStore, StageRegistryEntry } from '$public/journey/journey.interfaces';
+  import type {
+    JourneyStore,
+    StageComponent,
+    StageRegistryEntry,
+    StepTypes,
+  } from '$public/journey/journey.interfaces';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
   export let displayIcon: boolean;
@@ -42,8 +47,26 @@
   }
 
   let alertNeedsFocus = false;
+  let mappedStep: StepTypes = null;
+  let stage: StageComponent | null = null;
 
   const passkeyAutofill = journeyStore ? setupPasskeyAutofill(journeyStore) : null;
+
+  async function resolveStage(step: StepTypes): Promise<void> {
+    if (mappedStep === step) {
+      return;
+    }
+
+    mappedStep = step;
+    const nextStage = step ? await mapStepToStage(step, externalStages) : null;
+
+    // Retain the same component instance when a later step resolves to the same stage.
+    if (mappedStep === step) {
+      stage = nextStage;
+    }
+  }
+
+  $: resolveStage($journeyStore?.step?.type === 'Step' ? $journeyStore.step : null);
 
   function submitForm() {
     if ($journeyStore.loading) {
@@ -74,28 +97,34 @@
       <Spinner colorClass="tw_text-primary-light" layoutClasses="tw_h-28 tw_w-28" />
     </div>
   {:else if $journeyStore.step?.type === 'Step'}
-    <svelte:component
-      this={mapStepToStage($journeyStore.step, externalStages) as typeof SvelteComponent}
-      bind:formEl
-      {componentStyle}
-      form={{
-        icon: displayIcon,
-        message: $journeyStore.error?.message || '',
-        status: $journeyStore.error?.code ? 'error' : 'ok',
-        submit: submitForm,
-      }}
-      journey={{
-        configuredJourneys: configuredJourneysStore,
-        loading: $journeyStore.loading,
-        pop: journeyStore.pop,
-        push: journeyStore.push,
-        stack,
-        redirect: journeyStore.redirect,
-        restart: journeyStore.restart,
-      }}
-      metadata={$journeyStore.metadata}
-      step={$journeyStore.step}
-    />
+    {#if stage}
+      <svelte:component
+        this={stage as typeof SvelteComponent}
+        bind:formEl
+        {componentStyle}
+        form={{
+          icon: displayIcon,
+          message: $journeyStore.error?.message || '',
+          status: $journeyStore.error?.code ? 'error' : 'ok',
+          submit: submitForm,
+        }}
+        journey={{
+          configuredJourneys: configuredJourneysStore,
+          loading: $journeyStore.loading,
+          pop: journeyStore.pop,
+          push: journeyStore.push,
+          stack,
+          redirect: journeyStore.redirect,
+          restart: journeyStore.restart,
+        }}
+        metadata={$journeyStore.metadata}
+        step={$journeyStore.step}
+      />
+    {:else}
+      <div class="tw_text-center tw_w-full tw_py-4">
+        <Spinner colorClass="tw_text-primary-light" layoutClasses="tw_h-28 tw_w-28" />
+      </div>
+    {/if}
   {/if}
 {:else if $journeyStore && $journeyStore.successful}
   <div class="tw_text-center tw_w-full tw_py-4">

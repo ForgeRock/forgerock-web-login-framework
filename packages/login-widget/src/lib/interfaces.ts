@@ -11,11 +11,12 @@ import type { SignalsInitializationOptions } from '@forgerock/protect/types';
 import type { z } from 'zod';
 
 import type {
+  customComponentsConfigSchema,
   loggerConfigSchema,
   middlewareSchema,
   serverConfigSchema,
   storageConfigSchema,
-} from './widget.config';
+} from './widget.schemas';
 import type { captchaConfigSchema } from '$internal/captcha.config';
 import type { partialStringsSchema } from '$internal/locale.store';
 import type { OAuthTokenStoreValue } from '$internal/oauth/oauth.store';
@@ -69,6 +70,7 @@ export interface WidgetConfigOptions {
   middleware?: z.infer<typeof middlewareSchema>;
   storage?: z.infer<typeof storageConfigSchema>;
   captcha?: z.infer<typeof captchaConfigSchema>;
+  customComponents?: z.infer<typeof customComponentsConfigSchema>;
   oidcClient?: Omit<z.infer<typeof oidcClientConfigSchema>, 'serverConfig'>;
   content?: z.infer<typeof partialStringsSchema>;
   journeys?: z.infer<typeof journeyConfigSchema>;

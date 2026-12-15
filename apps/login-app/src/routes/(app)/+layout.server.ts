@@ -7,13 +7,22 @@
  *
  **/
 
+import { FileSystem, Path } from '@effect/platform';
+import { NodeFileSystem } from '@effect/platform-node';
 import { error } from '@sveltejs/kit';
+import { Effect, Layer } from 'effect';
 
 import { env } from '$env/dynamic/private';
+import { getBundleManifest } from '$server/custom-components/api/api';
+import { getImportMap } from '$server/custom-components/import-map.config';
+import { componentConfigDir, SettingsLive } from '$server/custom-components/settings';
 import { fetchIdmTheme } from '$server/idm-theme.effects';
 import { resolveRealm } from '$server/realm/realm.effects';
 
 import type { LayoutServerLoad } from './$types';
+
+/** Services for the manifest read, matching the manifest endpoint's composition. */
+const ManifestLive = Layer.mergeAll(NodeFileSystem.layer, Path.layer, SettingsLive);
 
 export const load: LayoutServerLoad = async ({ url }) => {
   const amUrl = env.FR_AM_URL;
@@ -49,9 +58,33 @@ export const load: LayoutServerLoad = async ({ url }) => {
     ? await fetchIdmTheme(idmBaseUrl, realmResolution.requestedRealm, journeyName)
     : { theme: undefined, themeCatalog: {}, backgroundImageUrl: undefined };
 
+  // The bundle URL resolves server-side through the manifest contract; null
+  // (nothing published or unreadable) leaves the client on core components.
+  const customBundleUrl = await Effect.runPromise(
+    Effect.gen(function* () {
+      const configDir = yield* componentConfigDir;
+      const fileSystem = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const response = yield* getBundleManifest(configDir, fileSystem, path);
+      // 200 carries the pointer JSON; any other status is "nothing to import".
+      if (response.status !== 200) {
+        return null;
+      }
+      const manifest = (yield* Effect.promise(() => response.json())) as {
+        customBundleUrl: string;
+      };
+      return manifest.customBundleUrl;
+    }).pipe(
+      Effect.provide(ManifestLive),
+      Effect.orElseSucceed(() => null),
+    ),
+  );
+
   return {
     amUrl,
     backgroundImageUrl,
+    importMap: getImportMap(),
+    customBundleUrl,
     idmTheme,
     themeCatalog,
     wellknown: realmResolution.wellknown,

@@ -11,8 +11,11 @@ import { callbackType } from '@forgerock/journey-client';
 import { QRCode } from '@forgerock/journey-client/qr-code';
 import { RecoveryCodes } from '@forgerock/journey-client/recovery-codes';
 import { WebAuthn } from '@forgerock/journey-client/webauthn';
+import { get } from 'svelte/store';
 
+import { customBundleUrlStore } from '$public/custom-bundle-url.store';
 import { customStageRegistry } from '$public/journey/_utilities/registry/custom-registry';
+import { loadCustomBundle } from '$public/journey/_utilities/registry/load-custom-bundle.effects';
 import { isMixedLoginWebAuthnStep } from '$public/journey/stages/_utilities/webauthn.utilities';
 import EmailSuspend from '$public/journey/stages/email-suspend.svelte';
 import Generic from '$public/journey/stages/generic.svelte';
@@ -35,20 +38,25 @@ import type {
  * @function mapStepToStage - Maps the current step to the proper stage component.
  * @param {object} currentStep - The current step to check
  * @param {object} externalStages - Optional map of externally-provided stage names to registry entries with detect functions
- * @returns {StageComponent} - The resolved Svelte stage component
+ * @returns {Promise<StageComponent>} - The resolved Svelte stage component
  */
-export function mapStepToStage(
+export async function mapStepToStage(
   currentStep: StepTypes,
   externalStages: Record<string, StageRegistryEntry> = {},
-): StageComponent {
+): Promise<StageComponent> {
   // Handle unlikely error state
   if (!currentStep || currentStep.type !== 'Step') {
     return Generic;
   }
 
+  const runtimeStages = (await loadCustomBundle(get(customBundleUrlStore)))?.stages ?? {};
   const stageName = currentStep?.getStage?.()?.trim();
 
-  // Check custom registry first — handles both overrides of known stages
+  if (stageName && runtimeStages[stageName]) {
+    return runtimeStages[stageName].component as unknown as StageComponent;
+  }
+
+  // Check custom registry next — handles both overrides of known stages
   // (e.g. DefaultLogin) and brand-new stage names for custom AM nodes.
   if (stageName && customStageRegistry[stageName]) {
     // custom-registry.ts is auto-generated and types component as Svelte 5 Component;
