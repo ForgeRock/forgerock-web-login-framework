@@ -1,0 +1,69 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": false,
+    "sourceMap": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "paths": {
+      "$internal": ["."],
+      "$internal/*": ["./*"],
+      "$internal/_utilities/i18n.utilities": ["../public/i18n.utilities"],
+      "$internal/locale.store": ["../public/locale.store"],
+      "$internal/locales": ["../public/locales"],
+      "$internal/locales/*": ["../public/locales/*"],
+      "$public": ["../public"],
+      "$components/_utilities/locale-strings.svelte": [
+        "../public/components/_utilities/locale-strings.svelte"
+      ],
+      "$components/_utilities/locale-strings/*": [
+        "../public/components/_utilities/locale-strings/*"
+      ],
+      "$components/primitives": ["../public/components/primitives"],
+      "$components/primitives/*": ["../public/components/primitives/*"],
+      "$components/icons": ["../public/components/icons"],
+      "$components/icons/*": ["../public/components/icons/*"],
+      "$components": ["./components"],
+      "$components/*": ["./components/*"],
+      "$public/*": ["../public/*"],
+      "$journey": ["./journey"],
+      "$journey/*": ["./journey/*"],
+      "$components/compositions/checkbox": ["../public/components/compositions/checkbox"],
+      "$components/compositions/checkbox/*": ["../public/components/compositions/checkbox/*"],
+      "$components/compositions/input-floating": [
+        "../public/components/compositions/input-floating"
+      ],
+      "$components/compositions/input-floating/*": [
+        "../public/components/compositions/input-floating/*"
+      ],
+      "$components/compositions/input-stacked": ["../public/components/compositions/input-stacked"],
+      "$components/compositions/input-stacked/*": [
+        "../public/components/compositions/input-stacked/*"
+      ],
+      "$components/compositions/radio": ["../public/components/compositions/radio"],
+      "$components/compositions/radio/*": ["../public/components/compositions/radio/*"],
+      "$components/compositions/select-floating": [
+        "../public/components/compositions/select-floating"
+      ],
+      "$components/compositions/select-floating/*": [
+        "../public/components/compositions/select-floating/*"
+      ],
+      "$components/compositions/select-stacked": [
+        "../public/components/compositions/select-stacked"
+      ],
+      "$components/compositions/select-stacked/*": [
+        "../public/components/compositions/select-stacked/*"
+      ]
+    }
+  },
+  "include": ["**/*.ts", "**/*.svelte"],
+  "exclude": ["node_modules", "**/*.test.ts", "**/*.stories.ts", "**/*.stories.js"]
+}

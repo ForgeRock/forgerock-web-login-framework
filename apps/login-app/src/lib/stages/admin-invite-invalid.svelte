@@ -10,7 +10,7 @@
 <script lang="ts">
   import T from '$components/_utilities/locale-strings.svelte';
   import Text from '$components/primitives/text/text.svelte';
-  import { styleStore } from '$core/style.store';
+  import { styleStore } from '$public/style.store';
 
   export let componentStyle: 'app' | 'inline' | 'modal';
 

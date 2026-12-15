@@ -16,16 +16,16 @@ import type {
   serverConfigSchema,
   storageConfigSchema,
 } from './widget.config';
-import type { captchaConfigSchema } from '$core/captcha.config';
-import type { partialLinksSchema } from '$core/links.store';
-import type { partialStringsSchema } from '$core/locale.store';
-import type { OAuthTokenStoreValue } from '$core/oauth/oauth.store';
-import type { oidcClientConfigSchema } from '$core/oidc/oidc.store';
-import type { ProtectConfig } from '$core/protect/protect.store';
-import type { partialStyleSchema } from '$core/style.store';
-import type { UserStoreValue } from '$core/user/user.store';
+import type { captchaConfigSchema } from '$internal/captcha.config';
+import type { partialStringsSchema } from '$internal/locale.store';
+import type { OAuthTokenStoreValue } from '$internal/oauth/oauth.store';
+import type { oidcClientConfigSchema } from '$internal/oidc/oidc.store';
+import type { UserStoreValue } from '$internal/user/user.store';
 import type { journeyConfigSchema } from '$journey/config.store';
-import type { JourneyStoreValue } from '$journey/journey.interfaces';
+import type { JourneyStoreValue } from '$public/journey/journey.interfaces';
+import type { partialLinksSchema } from '$public/links.store';
+import type { ProtectConfig } from '$public/protect/protect.store';
+import type { partialStyleSchema } from '$public/style.store';
 
 export interface JourneyOptions {
   oauth?: boolean; // defaults to true

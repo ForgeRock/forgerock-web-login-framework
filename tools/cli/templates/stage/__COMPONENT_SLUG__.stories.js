@@ -29,7 +29,7 @@ export const Base = {
     form: {
       icon: true,
       message: '',
-      status: '',
+      status: 'ok',
       submit: fn(),
     },
     journey: {

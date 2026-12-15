@@ -614,7 +614,7 @@ await configure({
 
 ### Content Configuration
 
-Override the widget's default content with custom text. For the full schema, see the [en-US locale file](https://github.com/ForgeRock/forgerock-web-login-framework/tree/main/core/locales).
+Override the widget's default content with custom text. For the full schema, see the [en-US locale file](https://github.com/ForgeRock/forgerock-web-login-framework/tree/main/lib/public/locales).
 
 ```js
 await configure({

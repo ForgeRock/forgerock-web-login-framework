@@ -10,7 +10,8 @@
 import { fn } from 'storybook/test';
 import { writable } from 'svelte/store';
 
-import { createJourneyStep } from '$journey/_utilities/step.mock';
+import { configuredJourneysStore } from '$journey/config.store';
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
 import { customLoginStep } from './custom-login.mock';
 import Story from './custom-login.story.svelte';
 
@@ -58,7 +59,7 @@ export default {
  *
  * form.submit   — spy function; Storybook Actions panel logs calls to it.
  * form.message  — empty string means no error banner is shown.
- * form.status   — empty string (no validation state on first render).
+ * form.status   — `ok` when no validation error is present.
  * form.icon     — true enables the status icon in the form header.
  *
  * journey.loading — false; the submit button is enabled.
@@ -71,10 +72,11 @@ const baseArgs = {
   form: {
     icon: true,
     message: '',
-    status: '',
+    status: 'ok',
     submit: fn(),
   },
   journey: {
+    configuredJourneys: configuredJourneysStore,
     loading: false,
     pop: fn(),
     push: fn(),
@@ -112,6 +114,7 @@ export const WithError = {
     form: {
       ...baseArgs.form,
       message: 'Invalid credentials. Please try again.',
+      status: 'error',
       // Use a fresh fn() so the Actions panel tracks submit calls independently
       // from the Base story's spy.
       submit: fn(),

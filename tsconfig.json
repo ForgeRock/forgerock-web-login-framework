@@ -11,9 +11,9 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"]
   },
   "references": [
-    { "path": "core" },
+    { "path": "lib/internal" },
     { "path": "packages/login-widget" },
     { "path": "apps/login-app" }
   ],
-  "exclude": ["node_modules", "packages", "apps", "e2e", "core", "experimental", "tools", "themes"]
+  "exclude": ["node_modules", "packages", "apps", "e2e", "lib", "experimental", "tools", "themes"]
 }

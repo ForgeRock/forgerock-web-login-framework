@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { createJourneyStep } from '$journey/_utilities/step.mock';
+import { createJourneyStep } from '$public/journey/_utilities/step.mock';
 import { loginAppStages } from './index';
 import {
   adminRegInvalidInviteStep,

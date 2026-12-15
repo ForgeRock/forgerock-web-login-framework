@@ -19,7 +19,7 @@
 
   import type { JourneyStep } from '@forgerock/journey-client/types';
 
-  import type { StageFormObject, StageJourneyObject } from '$journey/journey.interfaces';
+  import type { StageFormObject, StageJourneyObject } from '$public/journey/journey.interfaces';
 
   export let form: StageFormObject;
   export let journey: StageJourneyObject;
