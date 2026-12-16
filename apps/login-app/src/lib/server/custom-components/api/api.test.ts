@@ -25,7 +25,12 @@ vi.mock('$env/dynamic/private', () => ({
   },
 }));
 
-import { Auth, AuthLive } from '../auth/auth';
+import { Auth } from '../auth/auth';
+import {
+  AuthForbiddenError,
+  AuthUnauthenticatedError,
+  AuthUnavailableError,
+} from '../auth/auth.errors';
 import { type ComponentLogger, Log } from '../log';
 import { Publish, PublishLive, PublishStorageError } from '../publish/publish';
 import { componentConfigDir } from '../settings';
@@ -48,26 +53,22 @@ import {
 } from './api.schemas';
 
 import type { AuthService } from '../auth/auth';
-import type { AmSessionReader } from '../auth/auth';
 import type { PublishService } from '../publish/publish';
 import type { ComponentStoreApi } from '../store/store';
-import type { AmSession } from '$server/sessions';
 
 const temporaryDirectories: string[] = [];
 
 process.env.COMPONENT_API_ENABLED = 'true';
 
-/** AM readers accepting every session as an admin, standing in for a valid AM admin session. */
-const adminReader: AmSessionReader = () =>
-  Promise.resolve({
-    userId: 'test-admin',
-    roles: ['ui-realm-admin'],
-    unreachable: false,
-  } satisfies AmSession);
+/** Success/failure auth-layer doubles for handler tests; token validation is tested in auth.test.ts. */
+const allowlistedAuth: Layer.Layer<AuthService> = Layer.succeed(Auth, {
+  authorize: () => Effect.succeed({ uid: 'test-admin' }),
+});
 
-/** AM readers rejecting every session, standing in for an invalid session. */
-const unauthenticatedReader: AmSessionReader = () =>
-  Promise.resolve({ userId: null, roles: [], unreachable: false } satisfies AmSession);
+const unauthenticatedAuth: Layer.Layer<AuthService> = Layer.succeed(Auth, {
+  authorize: () =>
+    Effect.fail(new AuthUnauthenticatedError({ message: 'The access token is not valid' })),
+});
 
 const makeTemporaryDirectory = async (): Promise<string> => {
   const directory = await mkdtemp(join(tmpdir(), 'api-'));
@@ -78,10 +79,9 @@ const makeTemporaryDirectory = async (): Promise<string> => {
 /** Builds the component layer graph over a fresh temporary repository with a spy logger. */
 const makeGraph = (
   log: ComponentLogger,
-  authReader: AmSessionReader,
+  authLayer: Layer.Layer<AuthService>,
   configValues: Record<string, string> = {
     COMPONENT_CONFIG_DIR: '',
-    ORIGIN: 'http://localhost:3000',
     COMPONENT_API_ENABLED: 'true',
   },
 ) =>
@@ -111,7 +111,7 @@ const makeGraph = (
         Layer.provide(Path.layer),
         Layer.provide(Layer.succeed(Log, log)),
       ),
-      AuthLive(authReader),
+      authLayer,
       PublishLive.pipe(Layer.provide(writerLayer), Layer.provide(Layer.succeed(Log, log))),
       Layer.succeed(Log, log),
     ).pipe(Layer.provide(configProvider));
@@ -125,10 +125,10 @@ const runWith = <A, R>(
     ComponentStoreApi | AuthService | PublishService | ComponentLogger | R
   >,
   log: ComponentLogger,
-  authReader: AmSessionReader = adminReader,
+  authLayer: Layer.Layer<AuthService> = allowlistedAuth,
   configValues?: Record<string, string>,
 ) =>
-  Effect.flatMap(makeGraph(log, authReader, configValues), (layer) =>
+  Effect.flatMap(makeGraph(log, authLayer, configValues), (layer) =>
     Effect.scoped(Effect.provide(effect, layer)),
   );
 
@@ -138,7 +138,7 @@ const runWith = <A, R>(
  * object is wired into the graph, so spy assertions see the graph's audit lines.
  */
 const withGraph =
-  (log: ComponentLogger, authReader: AmSessionReader = adminReader) =>
+  (log: ComponentLogger, authLayer: Layer.Layer<AuthService> = allowlistedAuth) =>
   <A, R>(
     body: Effect.Effect<
       A,
@@ -146,7 +146,7 @@ const withGraph =
       ComponentStoreApi | AuthService | PublishService | ComponentLogger | R
     >,
   ) =>
-    Effect.flatMap(makeGraph(log, authReader), (layer) =>
+    Effect.flatMap(makeGraph(log, authLayer), (layer) =>
       Effect.scoped(Effect.provide(body, layer)),
     );
 
@@ -156,7 +156,7 @@ const makeLog = (): ComponentLogger => ({ error: vi.fn(), warn: vi.fn(), info: v
 const authorizedRequest = (url: string, init?: RequestInit): Request =>
   new Request(url, {
     ...init,
-    headers: { ...(init?.headers ?? {}), authorization: 'Bearer am-session-token' },
+    headers: { ...(init?.headers ?? {}), authorization: 'Bearer test-token' },
   });
 
 const componentBody = () =>
@@ -337,7 +337,7 @@ describe('Component Endpoint Handlers', () => {
             'callbacks',
           ),
           makeLog(),
-          unauthenticatedReader,
+          unauthenticatedAuth,
         );
         expect(response.status).toBe(401);
       }),
@@ -355,14 +355,20 @@ describe('Component Endpoint Handlers', () => {
             'callbacks',
           ),
           makeLog(),
-          unauthenticatedReader,
+          unauthenticatedAuth,
         );
         expect(response.status).toBe(401);
       }),
     );
 
-    it.effect('returns 403 for an authenticated non-admin session', () =>
+    it.effect('returns 403 for an authentication failure tagged forbidden', () =>
       Effect.gen(function* () {
+        const forbiddenAuth: Layer.Layer<AuthService> = Layer.succeed(Auth, {
+          authorize: () =>
+            Effect.fail(
+              new AuthForbiddenError({ message: 'Not permitted', uid: 'user-forbidden' }),
+            ),
+        });
         const response = yield* runWith(
           createComponent(
             authorizedRequest('http://localhost/api/components/callbacks', {
@@ -373,12 +379,7 @@ describe('Component Endpoint Handlers', () => {
             'callbacks',
           ),
           makeLog(),
-          () =>
-            Promise.resolve({
-              userId: 'regular-user',
-              roles: ['ui-enduser'],
-              unreachable: false,
-            } satisfies AmSession),
+          forbiddenAuth,
         );
         expect(response.status).toBe(403);
       }),
@@ -393,7 +394,7 @@ describe('Component Endpoint Handlers', () => {
             'callbacks',
           ),
           log,
-          adminReader,
+          allowlistedAuth,
           { COMPONENT_API_ENABLED: 'false' },
         );
         const create = yield* runWith(
@@ -406,7 +407,7 @@ describe('Component Endpoint Handlers', () => {
             'callbacks',
           ),
           log,
-          adminReader,
+          allowlistedAuth,
           { COMPONENT_API_ENABLED: 'false' },
         );
         expect(list.status).toBe(404);
@@ -581,7 +582,9 @@ describe('Component Endpoint Handlers', () => {
         const layer = Layer.mergeAll(
           failingPublish,
           Layer.succeed(Log, log),
-          Layer.succeed(Auth, { authenticate: () => Effect.succeed({ uid: 'test-admin' }) }),
+          Layer.succeed(Auth, {
+            authorize: () => Effect.succeed({ uid: 'test-admin' }),
+          }),
         );
         const response = yield* Effect.provide(
           publishComponent(
@@ -645,7 +648,7 @@ describe('Component Endpoint Handlers', () => {
           expect(response.headers.get('cache-control')).toBe('no-cache');
           const manifest = yield* json(response);
           expect(manifest).toEqual({
-            customBundleUrl: 'http://localhost:3000/bundle.js',
+            customBundleUrl: 'http://localhost/bundle.js',
           });
         }),
         Layer.mergeAll(NodeFileSystem.layer, Path.layer),
@@ -679,12 +682,10 @@ describe('Component Endpoint Handlers', () => {
 describe('Component API logging', () => {
   const missingId = 'd677e9a2-9ea5-4fc9-a7db-8668468a91c0';
 
-  const nonAdminReader: AmSessionReader = () =>
-    Promise.resolve({
-      userId: 'regular-user',
-      roles: ['ui-enduser'],
-      unreachable: false,
-    } satisfies AmSession);
+  const forbiddenAuth: Layer.Layer<AuthService> = Layer.succeed(Auth, {
+    authorize: () =>
+      Effect.fail(new AuthForbiddenError({ message: 'Not permitted', uid: 'user-forbidden' })),
+  });
 
   const createRequest = (): Request =>
     authorizedRequest('http://localhost/api/components/callbacks', {
@@ -851,7 +852,9 @@ describe('Component API logging', () => {
           Layer.provide(Path.layer),
         ),
         Layer.succeed(Log, log),
-        Layer.succeed(Auth, { authenticate: () => Effect.succeed({ uid: 'test-admin' }) }),
+        Layer.succeed(Auth, {
+          authorize: () => Effect.succeed({ uid: 'test-admin' }),
+        }),
       );
       const response = yield* Effect.provide(createComponent(createRequest(), 'callbacks'), layer);
 
@@ -903,7 +906,9 @@ describe('Component API logging', () => {
       const layer = Layer.mergeAll(
         failingPublish,
         Layer.succeed(Log, log),
-        Layer.succeed(Auth, { authenticate: () => Effect.succeed({ uid: 'test-admin' }) }),
+        Layer.succeed(Auth, {
+          authorize: () => Effect.succeed({ uid: 'test-admin' }),
+        }),
       );
       const response = yield* Effect.provide(
         publishComponent(publishRequest({ code: 'bundle code' })),
@@ -929,26 +934,26 @@ describe('Component API logging', () => {
     Effect.gen(function* () {
       const log = makeLog();
 
-      yield* runWith(listComponents(listRequest(), 'callbacks'), log, nonAdminReader);
+      yield* runWith(listComponents(listRequest(), 'callbacks'), log, forbiddenAuth);
 
       expect(log.warn).toHaveBeenCalledWith('[components] audit', {
         action: 'access',
         outcome: 'denied',
         reason: 'AuthForbiddenError',
-        detail: 'An AM admin role is required',
-        uid: 'regular-user',
+        detail: 'Not permitted',
+        uid: 'user-forbidden',
       });
     }),
   );
 
-  it.effect('does not log a request without a valid session', () =>
+  it.effect('does not log a request without a valid access token', () =>
     Effect.gen(function* () {
       const log = makeLog();
 
       const response = yield* runWith(
         listComponents(listRequest(), 'callbacks'),
         log,
-        unauthenticatedReader,
+        unauthenticatedAuth,
       );
 
       expect(response.status).toBe(401);
@@ -962,8 +967,13 @@ describe('Component API logging', () => {
       const cause = new Error('AM down');
       const log = makeLog();
 
-      const response = yield* runWith(listComponents(listRequest(), 'callbacks'), log, () =>
-        Promise.reject(cause),
+      const unavailableAuth: Layer.Layer<AuthService> = Layer.succeed(Auth, {
+        authorize: () => Effect.fail(new AuthUnavailableError({ message: cause.message, cause })),
+      });
+      const response = yield* runWith(
+        listComponents(listRequest(), 'callbacks'),
+        log,
+        unavailableAuth,
       );
 
       expect(response.status).toBe(503);
@@ -978,7 +988,7 @@ describe('Component API logging', () => {
   it.effect('logs nothing while the API is disabled', () =>
     Effect.gen(function* () {
       const log = makeLog();
-      yield* runWith(listComponents(listRequest(), 'callbacks'), log, unauthenticatedReader, {
+      yield* runWith(listComponents(listRequest(), 'callbacks'), log, unauthenticatedAuth, {
         COMPONENT_API_ENABLED: 'false',
       });
       expect(log.warn).not.toHaveBeenCalled();

@@ -10,11 +10,25 @@
 <!-- Journey Components list — tabs, table, global publish, per-row delete (IAM-12074). -->
 <script lang="ts">
   import { isHttpError } from '@sveltejs/kit';
+  import { getContext, onMount } from 'svelte';
 
   import { goto } from '$app/navigation';
-  import { createRecord, deleteRecord, publishBundle } from '../commands.remote';
+  import { createRecord, deleteRecord, listRecords, publishBundle } from '../commands.remote';
+  import { getAccessToken } from '../oauth.effects';
 
+  import type { ComponentRecord } from '../commands.remote';
+  import type { EditorOAuthContext } from '../oauth.effects';
   import type { PageData } from './$types';
+  import type { ComponentType } from '$lib/server/custom-components/api/api.schemas';
+
+  interface EditorComponentEntry {
+    readonly type: ComponentType;
+    readonly record: ComponentRecord;
+  }
+
+  export let data: PageData;
+
+  const oauth = getContext<EditorOAuthContext>('editor-oidc-client');
 
   const TAB_LABELS: Record<string, string> = {
     stage: 'Stage Components',
@@ -33,8 +47,6 @@
     callback: 'Create Callback Component',
   };
 
-  export let data: PageData;
-
   let searchTerm = '';
   let confirmingId = '';
   let publishing = false;
@@ -47,9 +59,31 @@
   let createError = '';
   let createBusy = false;
 
-  $: createType = data.tabTypes[0];
+  $: createType = data.tabTypes[0] as ComponentType;
 
-  let entries: typeof data.entries = data.entries;
+  let entries: EditorComponentEntry[] = [];
+  let loading = true;
+  let failed = false;
+
+  onMount(async () => {
+    try {
+      const token = await getAccessToken(oauth);
+      const results = await Promise.allSettled(
+        data.tabTypes.map(async (type) => {
+          const records = await listRecords({ token, type });
+          return records.map((record) => ({ type, record }));
+        }),
+      );
+      failed = results.some((result) => result.status === 'rejected');
+      entries = failed
+        ? []
+        : results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
+    } catch {
+      failed = true;
+    } finally {
+      loading = false;
+    }
+  });
 
   $: visibleEntries = entries.filter((entry) => {
     const needle = searchTerm.trim().toLowerCase();
@@ -76,7 +110,7 @@
       year: 'numeric',
     });
 
-  async function remove(type: string, id: string): Promise<void> {
+  async function remove(type: ComponentType, id: string): Promise<void> {
     // Arm in place: re-rendering would collapse the open <details> menu.
     if (confirmingId !== id) {
       confirmingId = id;
@@ -87,7 +121,8 @@
       return;
     }
     try {
-      await deleteRecord({ type, id });
+      const token = await getAccessToken(oauth);
+      await deleteRecord({ token, type, id });
     } catch {
       return;
     }
@@ -98,7 +133,8 @@
   async function publish(): Promise<void> {
     publishing = true;
     try {
-      await publishBundle(bundleCode);
+      const token = await getAccessToken(oauth);
+      await publishBundle({ token, code: bundleCode });
       publishResult = 'Published ✓';
     } catch {
       publishResult = '';
@@ -116,6 +152,7 @@
     let created: { id: string };
     try {
       created = await createRecord({
+        token: await getAccessToken(oauth),
         type: createType,
         src: `<!--\n@component\nType: ${
           createType === 'stages' ? 'stage' : 'callback'
@@ -204,7 +241,9 @@
     </p>
   {/if}
 
-  {#if data.failed}
+  {#if loading}
+    <p class="tw_text-sm tw_text-gray-500">Loading components…</p>
+  {:else if failed}
     <p class="tw_text-sm tw_text-error-dark">
       Failed to load components. Is the Component API enabled and are you signed in as an admin?
     </p>

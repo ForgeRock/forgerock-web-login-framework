@@ -33,7 +33,7 @@ export const GET: RequestHandler = ({ request, params }) =>
 /**
  * Updates an existing component record by type and id.
  *
- * Requires an authenticated AM admin session (cookie or `Authorization: Bearer <AM session token>`) and `COMPONENT_API_ENABLED=true` in the deployment environment.
+ * Requires an AM-authorized OAuth access token (`Authorization: Bearer <access token>`) and `COMPONENT_API_ENABLED=true` in the deployment environment.
  *
  * @param event - Request event containing `type` and UUID `id` path parameters plus a JSON component body.
  * @returns A response with 200 for the updated record; 400 for malformed input or mismatched id, 401 for
@@ -48,7 +48,7 @@ export const PUT: RequestHandler = ({ request, params }) =>
 /**
  * Deletes a component record by type and id.
  *
- * Requires an authenticated AM admin session (cookie or `Authorization: Bearer <AM session token>`) and `COMPONENT_API_ENABLED=true` in the deployment environment.
+ * Requires an AM-authorized OAuth access token (`Authorization: Bearer <access token>`) and `COMPONENT_API_ENABLED=true` in the deployment environment.
  *
  * @param event - Request event containing `type` and UUID `id` path parameters.
  * @returns A response with 204 and no body, 400 for an invalid id, 401 for an invalid Bearer token,

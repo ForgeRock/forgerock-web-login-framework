@@ -7,27 +7,36 @@
  *
  * */
 
-/**
- * Gate for the /editor subtree: every editor page load runs the Component API's own
- * guard (enablement + AM admin session) before rendering. The handlers re-run the
- * same guard per call; this protects the page shell between handler calls.
- */
-
 import { error } from '@sveltejs/kit';
 import { Effect } from 'effect';
-import { isLeft } from 'effect/Either';
+import { match } from 'effect/Either';
 
-import { guardRequest } from '$lib/server/custom-components/api/api.effects';
-import { ComponentApiLive } from '$lib/server/custom-components/runtime';
+import { HttpError } from '$lib/server/custom-components/api/api.schemas';
+import { publicOAuthConfig } from '$lib/server/custom-components/auth/auth.config';
+import { componentApiEnabled, SettingsLive } from '$lib/server/custom-components/settings';
 
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = async ({ request }) => {
-  const outcome = await Effect.runPromise(
-    Effect.either(Effect.provide(guardRequest(request), ComponentApiLive)),
+export const load: LayoutServerLoad = async ({ url }) => {
+  const config = componentApiEnabled.pipe(
+    Effect.mapError(
+      (cause) => new HttpError({ status: 503, message: 'Component API is misconfigured', cause }),
+    ),
+    Effect.filterOrElse(
+      (enabled) => enabled,
+      () => new HttpError({ status: 404, message: 'Not found' }),
+    ),
+    Effect.flatMap(() => publicOAuthConfig(url.origin)),
+    Effect.filterOrElse(
+      ({ clientId, serverConfig }) => clientId !== '' && serverConfig.wellknown !== '',
+      () => new HttpError({ status: 503, message: 'Component API OAuth is not configured' }),
+    ),
+    Effect.map((oauthConfig) => ({ oauthConfig })),
+    Effect.provide(SettingsLive),
   );
-  if (isLeft(outcome)) {
-    error(outcome.left.status, outcome.left.message);
-  }
-  return {};
+  const outcome = await Effect.runPromise(Effect.either(config));
+  return match(outcome, {
+    onLeft: ({ status, message }) => error(status, message),
+    onRight: (oauthConfig) => oauthConfig,
+  });
 };

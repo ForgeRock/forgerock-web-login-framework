@@ -15,11 +15,13 @@ import { componentApiEnabled } from '../settings';
 import { COMPONENT_BUNDLE_SIZE_MESSAGE, HttpError, MAX_COMPONENT_BUNDLE_SIZE } from './api.schemas';
 import { type AuditFields, causeDetails } from './api.utilities';
 
-import type { AuthService, AuthUser, ComponentAuthError } from '../auth/auth';
+import type { AuthService } from '../auth/auth';
+import type { ComponentAuthError } from '../auth/auth.errors';
+import type { AuthUser } from '../auth/auth.interfaces';
 import type { ComponentStoreError } from '../store/store';
 
 /**
- * Enforces API enablement (`COMPONENT_API_ENABLED=true`) and AM admin authentication. Disabled
+ * Enforces API enablement (`COMPONENT_API_ENABLED=true`) and interactive-admin OAuth. Disabled
  * deployments 404; authentication fails closed; an unresolvable enablement value is 503, not a
  * silent disable, so misconfiguration is visible. Requires the Auth and Log services.
  */
@@ -39,7 +41,7 @@ export const guardRequest = (
       return yield* Effect.fail(new HttpError({ status: 404, message: 'Not found' }));
     }
     const auth = yield* Auth;
-    return yield* auth.authenticate(request).pipe(
+    return yield* auth.authorize(request).pipe(
       Effect.tapError(auditAuthFailure(log)),
       Effect.catchTags({
         AuthUnauthenticatedError: (error) =>
@@ -68,7 +70,6 @@ export const auditAuthFailure = (log: ComponentLogger) => (error: ComponentAuthE
             outcome: 'failed',
             reason: error._tag,
             detail: error.message,
-            uid: error.uid,
           },
           ...causeDetails(error.cause),
         ),

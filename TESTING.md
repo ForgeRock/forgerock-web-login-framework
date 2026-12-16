@@ -77,9 +77,11 @@ E2E tests require ForgeRock AM connection details. Set these in your environment
 The AM connection defaults are hardcoded in `e2e/playwright.config.ts`, so the
 suite runs locally without them when current.
 
-`FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** (repository
-secrets): the Component API tests authenticate as an AM admin and never run in
-normal local development — do not add them to a local `.env`.
+`FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** repository
+secrets used to obtain real user OAuth tokens for the Component API tests.
+`FR_OAUTH_CONFIDENTIAL_CLIENT` and `FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET` are also
+required for server-side introspection. These tests do not run in normal local
+development
 
 ## Linting
 
