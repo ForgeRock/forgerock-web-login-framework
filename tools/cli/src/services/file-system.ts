@@ -2,9 +2,8 @@ import { FileSystem, Path } from '@effect/platform';
 import { Effect } from 'effect';
 import path from 'node:path';
 
-import { isExcluded } from '../config/exclusions.js';
+import { isExcluded, isSandboxPath } from '../config/exclusions.js';
 import { FileSystemError } from '../errors.js';
-import { normalizeSeparators } from '../utils.js';
 
 import type { PlatformError } from '@effect/platform/Error';
 
@@ -32,15 +31,10 @@ export const isFrameworkDirectory = Effect.fnUntraced(function* (dir: string) {
   return hasPkgJson && (hasCustom || hasExperimental || hasPnpmWorkspace);
 });
 
-const PROTECTED_DIRS = ['custom/components/callbacks/', 'custom/components/stages/'] as const;
-
 /**
  * Framework-shipped custom wrapper files. Each is a fixed, user-editable file
- * rendered by the login app (`+page.svelte` imports it directly). The bulk
- * copy skips them so `update` can never overwrite customer edits;
- * `copyWrapperFiles` backfills any the target is missing from the CLI's own
- * wrapper templates (see WRAPPER_TEMPLATE_ELEMENTS) so a project updated onto
- * a framework version whose app imports the wrappers still gets the defaults.
+ * rendered by the login app. Init places missing wrappers from the CLI's own
+ * templates. Update never writes them; the build-time seeder fills any absence.
  */
 export const CUSTOM_WRAPPER_FILES = [
   'custom/components/layout/header.svelte',
@@ -69,12 +63,9 @@ export function expandTilde(p: string): string {
   return p;
 }
 
-function isProtected(relativePath: string): boolean {
-  const normalized = normalizeSeparators(relativePath);
-  return (
-    PROTECTED_DIRS.some((dir) => `${normalized}/`.startsWith(dir)) ||
-    (CUSTOM_WRAPPER_FILES as readonly string[]).includes(normalized)
-  );
+export interface CopyWithExclusionsOptions {
+  /** Init opts in to copy the initial sandbox. Updates keep the default deny behavior. */
+  readonly includeSandbox?: boolean;
 }
 
 const walk = (
@@ -82,6 +73,7 @@ const walk = (
   sourceDir: string,
   targetDir: string,
   dir: string,
+  options: CopyWithExclusionsOptions,
 ): Effect.Effect<void, FileSystemError> =>
   Effect.gen(function* () {
     const entries = yield* fs.readDirectory(dir).pipe(wrapFsCall('readDirectory', dir));
@@ -89,7 +81,10 @@ const walk = (
     yield* Effect.forEach(
       entries.filter((entry) => {
         const relativePath = path.relative(sourceDir, path.join(dir, entry));
-        return !isExcluded(relativePath) && !isProtected(relativePath);
+        return (
+          !isExcluded(relativePath) &&
+          (options.includeSandbox === true || !isSandboxPath(relativePath))
+        );
       }),
       (entry) =>
         Effect.gen(function* () {
@@ -104,7 +99,7 @@ const walk = (
                 .makeDirectory(targetPath, { recursive: true })
                 .pipe(
                   wrapFsCall('makeDirectory', targetPath),
-                  Effect.andThen(walk(fs, sourceDir, targetDir, fullPath)),
+                  Effect.andThen(walk(fs, sourceDir, targetDir, fullPath, options)),
                 ),
             onFalse: () => {
               const parentDir = path.dirname(targetPath);
@@ -123,20 +118,20 @@ const walk = (
     );
   });
 
-export const copyWithExclusions = (sourceDir: string, targetDir: string) =>
+export const copyWithExclusions = (
+  sourceDir: string,
+  targetDir: string,
+  options: CopyWithExclusionsOptions = {},
+) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    yield* walk(fs, sourceDir, targetDir, sourceDir);
+    yield* walk(fs, sourceDir, targetDir, sourceDir, options);
   });
 
 /**
- * Backfills the framework-shipped wrapper files into `targetDir`, skipping any
- * the target already has. Customer edits are never overwritten — a file is
- * copied only when absent. The copy reads from the CLI's own wrapper templates
- * (`templates/wrapper/`, passed as `templatesDir`), mirroring the
- * callback/stage scaffold templates. A missing template is a no-op, which
- * keeps older CLI versions (whose paired framework app does not import
- * wrappers) safe.
+ * Places missing wrapper files during init without overwriting existing files.
+ * Templates come from the CLI package. A missing template is a no-op so init
+ * also supports framework sources that predate wrappers.
  */
 export const copyWrapperFiles = (targetDir: string, templatesDir: string) =>
   Effect.gen(function* () {

@@ -1,7 +1,7 @@
 import { NodeContext } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 import { Effect, Either, Option } from 'effect';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect } from 'vitest';
@@ -128,6 +128,55 @@ function executeTool<Result, Failure>(
 ) {
   return mcpToolkit.pipe(Effect.provide(handlerLayer), Effect.flatMap(handle), Effect.scoped);
 }
+
+describe('MCP update tool handler', () => {
+  it.effect('uses update preservation semantics for the complete sandbox', () =>
+    Effect.gen(function* () {
+      const sourceDir = join(tmpDir, 'source');
+      const projectDir = join(tmpDir, 'project');
+      yield* Effect.promise(() =>
+        Promise.all([
+          mkdir(join(sourceDir, 'custom/components/demo'), { recursive: true }),
+          mkdir(join(projectDir, 'custom/components/demo'), { recursive: true }),
+        ]),
+      );
+      yield* Effect.promise(() =>
+        Promise.all([
+          writeFile(
+            join(projectDir, '.generator-version'),
+            `${JSON.stringify({ version: '1.0.0', generatedAt: new Date().toISOString() })}\n`,
+          ),
+          writeFile(join(projectDir, 'custom/components/README.md'), '# Customer notes'),
+          writeFile(join(projectDir, 'custom/components/demo/example.svelte'), 'customer demo'),
+          writeFile(join(sourceDir, 'package.json'), '{"name":"updated-framework"}'),
+          writeFile(join(sourceDir, 'custom/components/README.md'), '# Framework guide'),
+          writeFile(join(sourceDir, 'custom/components/demo/example.svelte'), 'framework demo'),
+          writeFile(join(sourceDir, 'custom/components/source-only.txt'), 'must not be added'),
+        ]),
+      );
+
+      const result = yield* executeTool((toolkit) =>
+        toolkit.handle('update', { directory: projectDir, local: sourceDir }),
+      );
+
+      expect(result.isFailure).toBe(false);
+      yield* Effect.promise(async () => {
+        await expect(
+          readFile(join(projectDir, 'custom/components/README.md'), 'utf8'),
+        ).resolves.toBe('# Customer notes');
+        await expect(
+          readFile(join(projectDir, 'custom/components/demo/example.svelte'), 'utf8'),
+        ).resolves.toBe('customer demo');
+        await expect(
+          access(join(projectDir, 'custom/components/source-only.txt')),
+        ).rejects.toThrow();
+        await expect(readFile(join(projectDir, 'package.json'), 'utf8')).resolves.toBe(
+          '{"name":"updated-framework"}',
+        );
+      });
+    }),
+  );
+});
 
 describe('MCP generation tool handlers', () => {
   beforeEach(async () => {

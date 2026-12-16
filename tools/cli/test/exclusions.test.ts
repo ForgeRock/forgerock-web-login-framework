@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { isExcluded } from '../src/config/exclusions.js';
+import { isExcluded, isSandboxPath } from '../src/config/exclusions.js';
 
 describe('isExcluded', () => {
   it('excludes known files', () => {
     expect(isExcluded('.env')).toBe(true);
+    expect(isExcluded('.gitignore')).toBe(true);
     expect(isExcluded('pnpm-lock.yaml')).toBe(true);
     expect(isExcluded('CLAUDE.md')).toBe(true);
     expect(isExcluded('.generator-version')).toBe(true);
@@ -72,4 +73,24 @@ describe('isExcluded', () => {
     expect(isExcluded('custom/components/README.md')).toBe(false);
     expect(isExcluded('README.md')).toBe(false);
   });
+});
+
+describe('isSandboxPath', () => {
+  it.each([
+    'custom',
+    'custom/components/README.md',
+    'custom/components/demo/example.svelte',
+    'custom/components/future-file.txt',
+    'custom/theme/tokens.json',
+    'custom\\components\\callbacks\\callback.svelte',
+  ])('matches the complete customer sandbox: %s', (relativePath) => {
+    expect(isSandboxPath(relativePath)).toBe(true);
+  });
+
+  it.each(['customize/file.ts', 'src/custom/file.ts', 'packages/custom/file.ts'])(
+    'does not match paths outside the sandbox: %s',
+    (relativePath) => {
+      expect(isSandboxPath(relativePath)).toBe(false);
+    },
+  );
 });

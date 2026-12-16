@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+apps/login-app/build/
+apps/login-app/.svelte-kit/
+packages/login-widget/dist/
+packages/login-widget/svelte-package/
+
+# Environment
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# Generated declarations and registry
+lib/internal/**/*.d.ts
+lib/public/**/*.d.ts
+lib/public/journey/_utilities/registry/custom-registry.ts
+
+# Test output
+test-results/
+playwright-report/
+blob-report/
+
+# Misc
+.DS_Store
+.eslintcache
+.playwright-mcp/
+package-lock.json
+yarn.lock

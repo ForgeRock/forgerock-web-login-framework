@@ -24,10 +24,7 @@ const PNPM_WORKSPACE = `packages:
   - 'e2e'
 `;
 
-/**
- * Custom component directories scaffolded (with .gitkeep) at project init.
- * Protected during `ping-lf update` — see PROTECTED_DIRS in services/file-system.
- */
+/** Custom component directories scaffolded with `.gitkeep` at project init. */
 export const CUSTOM_COMPONENT_DIRS = ['callbacks', 'stages'] as const;
 
 const nextStepsMessage = (dir: string) => `
@@ -86,27 +83,24 @@ export const initProject = ({ directory, local, version }: InitProjectOptions) =
         // ── 2. Create target directory + copy framework (with exclusions) ──
         yield* Console.log('Copying framework files...');
         yield* fs.makeDirectory(resolvedDir, { recursive: true });
-        yield* copyWithExclusions(sourceDir, resolvedDir);
+        yield* copyWithExclusions(sourceDir, resolvedDir, { includeSandbox: true });
 
-        // ── 2b. Place the framework-shipped wrapper files ──────────────────
-        // The bulk copy skips them (they are file-protected: customer edits
-        // to them must survive `update`), so init places them explicitly from
-        // the CLI's own wrapper templates. The app's +page.svelte imports them
-        // directly, so a project without them cannot build.
+        // Init fills any wrappers absent from the source sandbox.
         yield* copyWrapperFiles(resolvedDir, getTemplatesDir());
 
         return resolvedVersion;
       }),
     );
 
-    // ── 3. Write pnpm-workspace.yaml (omits tools/ present in upstream) ────
+    // ── 3. Write project files supplied by CLI templates ─────────────────
     yield* fs.writeFileString(path.join(resolvedDir, 'pnpm-workspace.yaml'), PNPM_WORKSPACE);
+    const gitignoreTemplate = path.join(getTemplatesDir(), 'gitignore');
+    const gitignoreSource = yield* fs.readFileString(gitignoreTemplate);
+    yield* fs.writeFileString(path.join(resolvedDir, '.gitignore'), gitignoreSource);
 
     // ── 4. Scaffold custom/components/ ──────────────────────────────────
-    // copyWithExclusions already copies custom/components/demo/ and README.md
-    // from the source.
-    // Only the custom component dirs are protected (they hold user components).
-    // Create them as empty dirs with .gitkeep — components come via `ping-lf generate`.
+    // Init has already copied the initial demos and authoring guide. Create
+    // empty component directories; components come via `ping-lf generate`.
     yield* Console.log('Scaffolding custom component directories...');
     yield* Effect.forEach(
       CUSTOM_COMPONENT_DIRS,
