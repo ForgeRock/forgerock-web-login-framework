@@ -1,9 +1,10 @@
 # Custom Components (`custom/components`)
 
-This directory contains customer-owned journey components. Components under
-`stages/` and `callbacks/`, plus the layout wrappers, survive framework updates.
-Framework-owned rendering code and the curated `login-framework` entry live under
-`lib/public/`.
+This directory contains customer-owned journey components. Framework updates
+leave everything under `custom/` unchanged, including components, layout
+wrappers, demos, authoring docs, IDE config, unknown files, and future
+directories. Framework-owned rendering code and the curated `login-framework`
+entry live under `lib/public/`.
 
 ## Directory structure
 
@@ -91,8 +92,9 @@ There is exactly one wrapper per element. They have no registry lookup,
 
 The Vite plugin seeds a missing wrapper at build start and never overwrites an
 existing one. `ping-lf init` places both wrappers in a new project. `ping-lf
-update` backfills only wrappers that are absent. Customer edits survive rebuilds
-and updates.
+update` never modifies or adds files under `custom/`, including missing
+wrappers. After an update, the next build seeds only missing wrappers. Customer
+edits survive rebuilds and updates.
 
 Each wrapper receives one prop:
 
