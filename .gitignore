@@ -37,7 +37,7 @@ lib/public/**/*.d.ts
 lib/public/journey/_utilities/registry/custom-registry.ts
 
 # Custom component implementations (developer-authored; gitignored so customer forks don't conflict)
-# The stage/ and callback/ folders themselves (with .gitkeep) remain tracked as scaffolding references.
+# The stages/ and callbacks/ directories themselves (with .gitkeep) remain tracked as scaffolding references.
 custom/components/stages/*/
 custom/components/callbacks/*/
 custom/components/layout/

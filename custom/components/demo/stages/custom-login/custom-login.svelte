@@ -16,9 +16,9 @@
 
     "DefaultLogin" → this component
 
-  map-stage.utilities.ts checks that registry before the built-in switch, so
-  this component takes over the full form layout for every step whose AM stage
-  name is "DefaultLogin".
+  After any runtime bundle override, stage-mapper.effects.ts checks that
+  registry before the built-in switch, so this component takes over the full
+  form layout for every step whose AM stage name is "DefaultLogin".
 
   HOW EXTENSIONS WORK
   ───────────────────

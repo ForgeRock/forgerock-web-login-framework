@@ -107,21 +107,22 @@ stores from `lib/internal/` and `lib/public/` into the exported public functions
 
 Run from the repository root.
 
-| Command               | Description                                                  |
-| --------------------- | ------------------------------------------------------------ |
-| `pnpm dev`            | Build widget, then start the SvelteKit dev app               |
-| `pnpm build:widget`   | Build the widget package only                                |
-| `pnpm build:app`      | Build widget + SvelteKit app                                 |
-| `pnpm build:release`  | Full release build (widget + IIFE + types)                   |
-| `pnpm test`           | Run Vitest unit tests (watch mode)                           |
-| `pnpm test -- --run`  | Run unit tests once (CI mode)                                |
-| `pnpm storybook`      | Launch Storybook on port 6006                                |
-| `pnpm test:storybook` | Run Storybook interaction tests (requires running Storybook) |
-| `pnpm check:lint`     | Prettier + ESLint check                                      |
-| `pnpm check:svelte`   | Run svelte-check on the login-app                            |
-| `pnpm format`         | Auto-format with Prettier                                    |
-| `pnpm ci:e2e`         | Run Playwright E2E tests                                     |
-| `pnpm changeset`      | Create a changeset for release management                    |
+| Command                   | Description                                                  |
+| ------------------------- | ------------------------------------------------------------ |
+| `pnpm dev`                | Build widget, then start the SvelteKit dev app               |
+| `pnpm build:widget`       | Build the widget package only                                |
+| `pnpm build:app`          | Build widget + SvelteKit app                                 |
+| `pnpm build:release`      | Full release build (widget + IIFE + types)                   |
+| `pnpm test`               | Run Vitest unit tests (watch mode)                           |
+| `pnpm test -- --run`      | Run unit tests once (CI mode)                                |
+| `pnpm storybook`          | Launch Storybook on port 6006                                |
+| `pnpm test:storybook`     | Run Storybook interaction tests (requires running Storybook) |
+| `pnpm check:dependencies` | Check circular dependencies with Madge                       |
+| `pnpm check:lint`         | Prettier + ESLint check                                      |
+| `pnpm check:svelte`       | Run svelte-check on the login-app                            |
+| `pnpm format`             | Auto-format with Prettier                                    |
+| `pnpm ci:e2e`             | Run Playwright E2E tests                                     |
+| `pnpm changeset`          | Create a changeset for release management                    |
 
 ### Running a Single Test
 
