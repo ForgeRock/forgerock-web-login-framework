@@ -9,6 +9,14 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('$env/dynamic/private', () => ({
+  env: {
+    FR_AM_URL: 'https://am.example.com/am',
+    FR_AM_COOKIE_NAME: 'iPlanetDirectoryPro',
+    FR_REALM_PATH: 'alpha',
+  },
+}));
+
 // The memoized realm is module state, so each test imports a fresh module
 // instance via vi.resetModules() instead of resetting the cache through an
 // exported test hook.

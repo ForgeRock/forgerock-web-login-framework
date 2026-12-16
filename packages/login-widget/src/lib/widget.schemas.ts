@@ -69,3 +69,9 @@ export const storageConfigSchema = z.discriminatedUnion('type', [
     }),
   }),
 ]);
+
+export const customComponentsConfigSchema = z
+  .object({
+    url: z.string().url({ message: 'customComponents.url must be a full URL' }),
+  })
+  .strict();

@@ -9,6 +9,7 @@
 
 import '../../app.css';
 import { initialize as initializeJourneys } from '$journey/config.store';
+import { setCustomBundleUrl } from '$public/custom-bundle-url.store';
 import { initialize as initializeLinks } from '$public/links.store';
 import { initialize as initializeStyles } from '$public/style.store';
 
@@ -16,6 +17,7 @@ import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = ({ data }) => {
   initializeJourneys();
+  setCustomBundleUrl(data.customBundleUrl ?? null);
 
   initializeLinks({
     termsAndConditions: 'https://www.forgerock.com/terms',
