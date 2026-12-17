@@ -33,7 +33,8 @@ function externalizedSvelte(): Plugin {
       return {
         build: {
           rollupOptions: {
-            external: [/^svelte/],
+            external: (specifier) =>
+              /^svelte(?:\/|$)/.test(specifier) && specifier !== 'svelte/compiler',
             input: Object.fromEntries(
               SVELTE_FACADES.map(({ name, source }) => [name, resolve(SVELTE_PACKAGE_DIR, source)]),
             ),

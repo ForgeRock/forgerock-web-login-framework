@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@forgerock/login-widget": "workspace:*",
+    "@forgerock/oidc-client": "^2.3.1",
     "@forgerock/sdk-logger": "^2.3.1"
   },
   "devDependencies": {

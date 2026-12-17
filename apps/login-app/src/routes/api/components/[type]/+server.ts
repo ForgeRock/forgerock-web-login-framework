@@ -27,7 +27,7 @@ export const GET: RequestHandler = ({ request, params }) =>
 /**
  * Creates a record for a component type.
  *
- * Requires an authenticated AM admin session (cookie or `Authorization: Bearer <AM session token>`) and `COMPONENT_API_ENABLED=true` in the deployment environment.
+ * Requires an AM-authorized OAuth access token (`Authorization: Bearer <access token>`) and `COMPONENT_API_ENABLED=true` in the deployment environment.
  *
  * @param event - Request event containing the `type` path parameter and JSON component body.
  * @returns A response with 201 for the created record; 400 for malformed input, 401 for an invalid Bearer

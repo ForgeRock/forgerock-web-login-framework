@@ -17,7 +17,7 @@ import type { RequestHandler } from './$types';
 /**
  * Publishes a component source bundle to the repository.
  *
- * Requires an authenticated AM admin session (cookie or `Authorization: Bearer <AM session token>`) and `COMPONENT_API_ENABLED=true` in the deployment environment.
+ * Requires an AM-authorized OAuth access token (`Authorization: Bearer <access token>`) and `COMPONENT_API_ENABLED=true` in the deployment environment.
  *
  * @param event - Request event containing the JSON code bundle.
  * @returns A response with 204 and no body — the bundle is persisted to the component repository and served through the separate publish channel; 400 for malformed input, 401 for an invalid Bearer token, 413 for an oversized body, 415 for non-JSON, or 500 for a

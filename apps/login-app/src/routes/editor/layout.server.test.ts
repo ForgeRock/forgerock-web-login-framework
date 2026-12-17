@@ -15,6 +15,9 @@ const mockEnv = vi.hoisted(() => {
   env.FR_AM_URL = 'https://am.example.com/am';
   env.FR_AM_COOKIE_NAME = 'iPlanetDirectoryPro';
   env.FR_REALM_PATH = 'alpha';
+  env.FR_AM_WELLKNOWN_URL =
+    'https://am.example.com/am/oauth2/alpha/.well-known/openid-configuration';
+  env.FR_OAUTH_PUBLIC_CLIENT = 'WebOAuthClient';
   return env;
 });
 
@@ -26,7 +29,7 @@ import { load } from './+layout.server';
 
 const runLoad = async (): Promise<{ thrown?: boolean; status?: number; message?: string }> => {
   try {
-    await load({ request: new Request('https://app.test/editor') } as never);
+    await load({ url: new URL('https://app.test/editor') } as never);
     return {};
   } catch (cause) {
     return {
@@ -42,11 +45,10 @@ afterEach(() => {
 });
 
 describe('editor layout gate', () => {
-  it('rejects an unauthenticated request with 401', async () => {
+  it('serves the shell without a token so the browser can start OAuth', async () => {
     process.env.COMPONENT_API_ENABLED = 'true';
-    const outcome = await runLoad(); // the fake request carries no AM credential
-    expect(outcome.thrown).toBe(true);
-    expect(outcome.status).toBe(401);
+    const outcome = await runLoad();
+    expect(outcome).toEqual({});
   });
 
   it('throws 404 when the Component API is disabled', async () => {

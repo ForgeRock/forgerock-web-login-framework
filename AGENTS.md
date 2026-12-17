@@ -215,7 +215,10 @@ ES, IIFE, and type-declaration outputs (see [Widget Build](#widget-build)).
 admin-only CRUD + publish API for Custom Components source files, served under
 `/api/components/*` with an OpenAPI description at `/api/openapi` and
 interactive docs at `/api-docs`. Disabled unless `COMPONENT_API_ENABLED=true`.
-Auth validates an AM session (cookie or Bearer) and requires an AM admin role.
+Auth for protected Component API routes accepts OAuth Bearer tokens, introspects
+them in the configured realm using a confidential client, and requires AM
+authorization for the requested resource and method. Session cookies and
+machine-account tokens are not accepted for those routes.
 One route is public (no auth, served regardless of the flag):
 `/api/components/manifest` — the runtime resource manifest whose
 `customBundleUrl` is the bundle location recorded by the last publish.
@@ -228,10 +231,13 @@ land as JSON files in `COMPONENT_CONFIG_DIR` (default `/config/config`)
 — one `<id>.json` per component — where the platform config-saver pipeline
 picks them up. Writes are durable: temp file + fsync + atomic rename (see
 `writer/`). Internal layout: `api/` (HTTP handlers, schemas, OpenAPI),
-`auth/` (session + role + CSRF checks), `publish/`, `store/` (record
+`auth/` (OAuth introspection + authorization), `publish/`, `store/` (record
 repository), `writer/` (atomic file writes).
-Config parsing lives in `settings.ts`; the store seam (`store/store.ts`) is the
-swap point if storage ever moves off the filesystem.
+Editor uses browser authorization-code + PKCE and native SvelteKit commands;
+those commands invoke the guarded handlers in-process. Component feature and
+storage settings live in `settings.ts`; public OAuth bootstrap and confidential
+introspection settings live in `auth/auth.config.ts`. The store seam
+(`store/store.ts`) is the swap point if storage ever moves off the filesystem.
 
 ## Project Structure
 

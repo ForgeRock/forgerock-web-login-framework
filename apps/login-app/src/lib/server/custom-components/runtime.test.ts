@@ -86,7 +86,7 @@ describe('ComponentApiLive', () => {
       yield* Effect.scoped(
         Effect.provide(
           Effect.flatMap(Publish, (publish: PublishService) =>
-            publish.publish({ code: 'export const bundle = "runtime";' }),
+            publish.publish({ code: 'export const bundle = "runtime";' }, 'http://localhost:3000'),
           ),
           ComponentApiLive,
         ),

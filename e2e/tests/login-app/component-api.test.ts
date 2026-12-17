@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { AM_REALM, AM_URL, componentsApiUrl, componentsRepoDir } from '../../playwright.config';
 import { password as adminPassword, username as adminUsername } from '../utilities/admin-user.js';
 import { password as demoPassword, username as demoUsername } from '../utilities/demo-user.js';
+import { mintAccessToken } from '../utilities/oauth-token';
 
 // The shared port-3000 preview server serves the Component API with
 // COMPONENT_API_ENABLED=true and COMPONENT_CONFIG_DIR under componentsRepoDir.
@@ -24,7 +25,7 @@ let adminToken: string | undefined;
 const jsonRequest = (
   path: string,
   method: string,
-  body: unknown,
+  body?: unknown,
 ): Promise<{ status: number; json: () => Promise<unknown> }> =>
   fetch(`${api}${path}`, {
     method,
@@ -45,8 +46,7 @@ const meta = {
 
 const configDir = join(componentsRepoDir, 'config');
 
-// The app's session reader posts tokenId to AM's sessions validate endpoint with the
-// token in both the cookie header and the body, so a bare authenticate tokenId works as a Bearer credential.
+// An opaque AM session must be rejected: the API accepts interactive-admin OAuth only.
 const authenticate = async (user: string, pass: string): Promise<string> => {
   if (!user || !pass) {
     throw new Error(
@@ -68,17 +68,8 @@ const authenticate = async (user: string, pass: string): Promise<string> => {
 };
 
 test.beforeAll(async () => {
-  // These tests authenticate as an AM admin — CI-only (repo secrets).
   test.skip(!process.env.CI, 'Component API tests run only in CI');
-
-  try {
-    adminToken = await authenticate(adminUsername, adminPassword);
-  } catch {
-    throw new Error(
-      'AM rejected the Component API admin credentials — check FR_AM_ADMIN_USERNAME/FR_AM_ADMIN_PASSWORD',
-    );
-  }
-
+  adminToken = await mintAccessToken(adminUsername, adminPassword);
   await rm(componentsRepoDir, { recursive: true, force: true });
 });
 
@@ -227,12 +218,20 @@ test.describe('Component API file persistence', () => {
     expect(body.error.length).toBeGreaterThan(0);
   });
 
-  test('rejects a valid non-admin session with 403', async () => {
+  test('rejects a valid non-admin OAuth token with 403', async () => {
+    const userToken = await mintAccessToken(demoUsername, demoPassword);
+    const response = await fetch(`${api}/callbacks`, {
+      headers: { authorization: `Bearer ${userToken}` },
+    });
+    expect(response.status).toBe(403);
+  });
+
+  test('rejects a valid AM session after the OAuth conversion', async () => {
     const demoToken = await authenticate(demoUsername, demoPassword);
     const response = await fetch(`${api}/callbacks`, {
       headers: { authorization: `Bearer ${demoToken}` },
     });
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(401);
 
     const written = await readFile(
       join(configDir, 'callbacks', 'non-admin-write.json'),
