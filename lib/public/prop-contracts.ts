@@ -76,16 +76,6 @@ export type CallbackView = {
   };
 }[CallbackType];
 
-/**
- * Props for callback adapters with an explicit asynchronous submit command.
- * Registry-driven custom callback overrides use `CallbackProps` instead.
- */
-export interface CallbackContext<TCallback> {
-  readonly callback: TCallback;
-  /** Runs the guarded submission lifecycle from a callback override. */
-  submit(): Promise<void>;
-}
-
 /** Per-callback metadata supplied to the real renderer. */
 export type CallbackMetadataView = CallbackMetadata;
 
