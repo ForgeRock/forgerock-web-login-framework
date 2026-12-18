@@ -400,13 +400,32 @@ export const seedMissingWrappers = (projectDir: string) =>
           ),
         );
         yield* fs.makeDirectory(path.dirname(seedPath), { recursive: true });
-        // Write to a temp sibling then rename: a build interrupted mid-seed can
-        // never leave a torn wrapper file behind that later runs would treat as
-        // a customer edit.
-        const tempPath = `${seedPath}.seed-tmp`;
-        yield* fs.writeFileString(tempPath, template);
-        yield* fs.rename(tempPath, seedPath);
-        yield* Console.log(`[custom-registry] seeded missing wrapper: ${path.basename(seedPath)}`);
+        // A scoped sibling temp file prevents collisions. Hard-link publication
+        // is atomic and never replaces a customer file saved after the exists check.
+        const created = yield* fs
+          .makeTempFileScoped({
+            directory: path.dirname(seedPath),
+            prefix: `${path.basename(seedPath)}.`,
+            suffix: '.seed-tmp',
+          })
+          .pipe(
+            Effect.tap((tempPath) => fs.writeFileString(tempPath, template)),
+            Effect.flatMap((tempPath) =>
+              fs.link(tempPath, seedPath).pipe(
+                Effect.as(true),
+                Effect.catchIf(
+                  (error) => error._tag === 'SystemError' && error.reason === 'AlreadyExists',
+                  () => Effect.succeed(false),
+                ),
+              ),
+            ),
+            Effect.scoped,
+          );
+        if (created) {
+          yield* Console.log(
+            `[custom-registry] seeded missing wrapper: ${path.basename(seedPath)}`,
+          );
+        }
       }),
     );
   });

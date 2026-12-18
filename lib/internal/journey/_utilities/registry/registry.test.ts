@@ -1,10 +1,11 @@
-import { Path } from '@effect/platform';
+import { FileSystem, Path } from '@effect/platform';
 import { NodeContext } from '@effect/platform-node';
-import { Effect } from 'effect';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { it } from '@effect/vitest';
+import { Effect, Layer } from 'effect';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
 import {
   buildRegistryContent,
@@ -517,6 +518,23 @@ describe('seedMissingWrappers', () => {
 
   const readSeed = async (element: 'header' | 'footer') => readFile(seedPath(element), 'utf8');
 
+  const lateCustomerWriteLayer = (customerContent: string) =>
+    Layer.unwrapEffect(
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const interceptedFileSystem: typeof fileSystem = {
+          ...fileSystem,
+          writeFileString: (filePath, data, options) =>
+            filePath.startsWith(`${seedPath('header')}.`) && filePath.endsWith('.seed-tmp')
+              ? Effect.promise(() => writeFile(seedPath('header'), customerContent, 'utf8')).pipe(
+                  Effect.zipRight(fileSystem.writeFileString(filePath, data, options)),
+                )
+              : fileSystem.writeFileString(filePath, data, options),
+        };
+        return Layer.succeed(FileSystem.FileSystem, interceptedFileSystem);
+      }),
+    ).pipe(Layer.provideMerge(NodeContext.layer));
+
   it('seeds both wrappers when they are absent', async () => {
     await writeTemplates();
     await run();
@@ -554,6 +572,34 @@ describe('seedMissingWrappers', () => {
     expect(await readSeed('header')).toBe('<!-- template header -->');
     expect(await readSeed('footer')).toBe('<!-- template footer -->');
   });
+
+  it.effect('allows concurrent seeders without temporary-file collisions', () =>
+    Effect.gen(function* () {
+      yield* Effect.promise(() => writeTemplates());
+
+      yield* Effect.all([seedMissingWrappers(tmpDir), seedMissingWrappers(tmpDir)], {
+        concurrency: 'unbounded',
+      });
+
+      expect(yield* Effect.promise(() => readSeed('header'))).toBe('<!-- template header -->');
+      expect(yield* Effect.promise(() => readSeed('footer'))).toBe('<!-- template footer -->');
+      const layoutFiles = yield* Effect.promise(() =>
+        readdir(join(tmpDir, 'custom', 'components', 'layout')),
+      );
+      expect(layoutFiles.some((fileName) => fileName.endsWith('.seed-tmp'))).toBe(false);
+    }).pipe(Effect.provide(NodeContext.layer)),
+  );
+
+  it.effect('preserves a customer wrapper saved after the initial missing-file check', () =>
+    Effect.gen(function* () {
+      yield* Effect.promise(() => writeTemplates());
+      const customerContent = '<!-- late customer header -->';
+
+      yield* seedMissingWrappers(tmpDir);
+
+      expect(yield* Effect.promise(() => readSeed('header'))).toBe(customerContent);
+    }).pipe(Effect.provide(lateCustomerWriteLayer('<!-- late customer header -->'))),
+  );
 
   it('fails loudly naming the seed step when a template is missing', async () => {
     // Only the header template exists; footer's read fails.
