@@ -19,8 +19,10 @@
 
 export type {
   CallbackMetadataView,
+  CallbackProps,
   CallbackView,
   ComponentStyle,
+  CustomWrapperProps,
   FormStatus,
   JourneyControls,
   JourneyStartOptions,
@@ -34,6 +36,9 @@ export type {
 
 /** Renders the built-in or custom callback component for one AM callback payload. */
 export { default as CallbackMapper } from './journey/callback-adapter.svelte';
+
+/** Routes configured journey links through the host's push/pop navigation. */
+export { captureLinks } from './journey/stages/_utilities/stage.utilities';
 
 // ─── Authored stages ──────────────────────────────────────────────────────────
 

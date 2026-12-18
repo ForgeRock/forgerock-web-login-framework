@@ -8,9 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { scaffoldComponent } from './commands/generate.js';
 import { initProject } from './commands/init.js';
-import { resolveSource } from './commands/source.js';
-import { assertValidProject, writeVersion } from './config/version.js';
-import { copyWithExclusions, expandTilde } from './services/file-system.js';
+import { updateProject } from './commands/update.js';
 import { GithubReleaseLayer, Release } from './services/release.js';
 
 import type { FileSystem, Path } from '@effect/platform';
@@ -105,7 +103,7 @@ const directoryParam = Schema.optional(Schema.String).annotations({
 
 const GenerateCallbackTool = Tool.make('generate_callback', {
   description:
-    'Scaffold a new custom callback component under experimental/custom/callbacks/. Run from an initialized project root.',
+    'Scaffold a new custom callback component under custom/components/callbacks/. Run from an initialized project root.',
   parameters: {
     name: Schema.String.annotations({
       description:
@@ -122,7 +120,7 @@ const GenerateCallbackTool = Tool.make('generate_callback', {
 
 const GenerateStageTool = Tool.make('generate_stage', {
   description:
-    'Scaffold a new custom stage component under experimental/custom/stages/. Run from an initialized project root.',
+    'Scaffold a new custom stage component under custom/components/stages/. Run from an initialized project root.',
   parameters: {
     name: Schema.String.annotations({
       description:
@@ -139,7 +137,7 @@ const GenerateStageTool = Tool.make('generate_stage', {
 
 const UpdateTool = Tool.make('update', {
   description:
-    'Fetch the latest (or specified) framework version and overwrite core files while preserving experimental/custom/. Run from an initialized project root.',
+    'Fetch a framework version and overwrite framework-owned files without modifying anything under custom/. Run from an initialized project root.',
   parameters: {
     directory: directoryParam,
     version: Schema.optional(Schema.String).annotations({
@@ -180,7 +178,7 @@ export const mcpToolkit = Toolkit.make(
 
 // ── Tool handlers ─────────────────────────────────────────────────────────────
 
-const handlerLayer = mcpToolkit.toLayer({
+export const handlerLayer = mcpToolkit.toLayer({
   init: ({ directory, version: ver, local }) =>
     catchToolErrors(
       initProject({
@@ -206,29 +204,11 @@ const handlerLayer = mcpToolkit.toLayer({
 
   update: ({ version: ver, local, directory }) =>
     catchToolErrors(
-      Effect.gen(function* () {
-        const cwd = resolve(expandTilde(directory ?? process.cwd()));
-        const currentVersion = yield* assertValidProject(cwd);
-
-        const resolvedVersion = yield* Effect.scoped(
-          Effect.gen(function* () {
-            const { sourceDir, resolvedVersion } = yield* resolveSource(
-              Option.fromNullable(local),
-              Option.fromNullable(ver),
-              cwd,
-            );
-            yield* copyWithExclusions(sourceDir, cwd);
-            return resolvedVersion;
-          }),
-        );
-
-        yield* writeVersion(cwd, {
-          version: resolvedVersion,
-          generatedAt: new Date().toISOString(),
-        });
-
-        return `Updated from ${currentVersion.version} to ${resolvedVersion}. Run "pnpm install" if dependencies changed.`;
-      }),
+      updateProject({
+        directory: Option.fromNullable(directory),
+        local: Option.fromNullable(local),
+        tag: Option.fromNullable(ver),
+      }).pipe(Effect.map(() => 'Project updated successfully.')),
     ),
 
   list_releases: () =>

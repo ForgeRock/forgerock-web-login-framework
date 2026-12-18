@@ -8,38 +8,35 @@ Custom callback component. Replace this description with your own.
 
 <script lang="ts">
   import type { BaseCallback } from '@forgerock/journey-client/types';
+  import type { CallbackProps } from 'login-framework';
+
+  type ComponentProps = CallbackProps<BaseCallback>;
 
   /**
-   * The callback instance for this component. Use `callback.getInputValue()`
-   * and `callback.setInputValue()` to read/write values sent back to the server.
+   * The host supplies only these props. Do not add required props of your own.
+   * Use callback.getInputValue() and callback.setInputValue() for submitted values.
    */
-  export let callback: BaseCallback;
+  export let callback: ComponentProps['callback'];
+  export let callbackMetadata: ComponentProps['callbackMetadata'] = null;
+  export let selfSubmitFunction: ComponentProps['selfSubmitFunction'] = () => {};
+  export let stepMetadata: ComponentProps['stepMetadata'] = null;
+  export let style: ComponentProps['style'] = {};
 
-  // Optionally declare any of these if your component needs them:
-  // import type { CallbackMetadata, Maybe, SelfSubmitFunction, StepMetadata, StyleObject } from '$login-framework';
-  // export let selfSubmitFunction: Maybe<SelfSubmitFunction> = null;
-  // export let stepMetadata: Maybe<StepMetadata> = null;
-  // export let callbackMetadata: Maybe<CallbackMetadata> = null;
-  // export let style: StyleObject = {};
-
-  // Suppress the "unused export" warning — remove `void` once you use `callback`.
   void callback;
+  void callbackMetadata;
+  void selfSubmitFunction;
+  void stepMetadata;
+  void style;
 </script>
 
-<!-- Replace the markup below with your custom callback UI. -->
 <div
   class="__COMPONENT_SLUG__ tw_p-4 tw_rounded-lg tw_border tw_border-secondary-light dark:tw_border-secondary-dark"
 >
   <p class="tw_text-base tw_text-secondary-dark dark:tw_text-secondary-light">
-    __COMPONENT_NAME__ callback — replace this with your implementation.
+    __COMPONENT_NAME__ callback. Replace this with your implementation.
   </p>
 </div>
 
-<!--
-  Scoped styles for this callback.
-  These styles only apply to this component — they won't leak to the rest of the widget.
-  You can also use Tailwind utility classes (prefixed with `tw_`) in the markup above.
--->
 <style>
   .__COMPONENT_SLUG__ {
     display: flex;

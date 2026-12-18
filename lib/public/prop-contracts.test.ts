@@ -8,10 +8,11 @@
 
 import { describe, expectTypeOf, it } from 'vitest';
 
-import type { JourneyStep } from '@forgerock/journey-client/types';
+import type { BaseCallback, JourneyStep } from '@forgerock/journey-client/types';
 
 import type {
   CallbackMetadataView,
+  CallbackProps,
   CallbackView,
   JourneyControls,
   JourneyStepView,
@@ -19,12 +20,24 @@ import type {
   StageMetadata,
   StageProps,
 } from './prop-contracts';
+import type { Maybe } from '$public/interfaces';
 import type {
   CallbackMetadata,
   JourneyStoreValue,
+  SelfSubmitFunction,
   StageFormObject,
   StageJourneyObject,
+  StepMetadata,
 } from '$public/journey/journey.interfaces';
+import type { StyleObject } from '$public/style.store';
+
+interface RegistryCallbackProps {
+  readonly callback: BaseCallback;
+  readonly callbackMetadata: Maybe<CallbackMetadata>;
+  readonly selfSubmitFunction: SelfSubmitFunction;
+  readonly stepMetadata: Maybe<StepMetadata>;
+  readonly style: StyleObject;
+}
 
 describe('stage prop contracts', () => {
   it('describes the form and navigation objects supplied by the runtime', () => {
@@ -79,5 +92,9 @@ describe('callback prop contracts', () => {
     acceptCallbackView({ type: 'NameCallback', payload: { input: [] } });
     // @ts-expect-error Each output entry requires both name and value.
     acceptCallbackView({ type: 'NameCallback', payload: { output: [{ name: 'prompt' }] } });
+  });
+
+  it('describes every prop forwarded by the callback registry', () => {
+    expectTypeOf<CallbackProps<BaseCallback>>().toEqualTypeOf<RegistryCallbackProps>();
   });
 });

@@ -30,6 +30,13 @@ A **pnpm** monorepo (`pnpm@10.6.0`). Workspaces: `packages/*`, `apps/*`, `e2e`,
 - `lib/public/` — public artifact for custom components: contract module,
   real callback mapper/renderers, shared stores, UI primitives/icons/compositions,
   i18n chain, locales (**not** a workspace)
+- `custom/components/` — customer-owned `callbacks/` and `stages/`, fixed
+  `layout/header.svelte` and `layout/footer.svelte` wrappers, and unscanned `demo/`
+  examples
+
+Stages and callbacks are scanned for registration; demos and layout wrappers are
+not. The generated registry remains in the framework host lane under
+`lib/public/journey/_utilities/registry/`, never in customer source.
 
 ### The `lib/` Directories
 
@@ -42,12 +49,20 @@ surface overlaps), public never imports from internal.
 **Path aliases** (defined in `lib/internal/tsconfig.json` and
 `lib/public/tsconfig.json`, mirrored in each consumer's Vite config):
 
-| Alias         | Resolves To                |
-| ------------- | -------------------------- |
-| `$internal`   | `lib/internal/`            |
-| `$components` | `lib/internal/components/` |
-| `$journey`    | `lib/internal/journey/`    |
-| `$public`     | `lib/public/`              |
+| Alias                  | Resolves To                |
+| ---------------------- | -------------------------- |
+| `$internal`            | `lib/internal/`            |
+| `$components`          | `lib/internal/components/` |
+| `$journey`             | `lib/internal/journey/`    |
+| `$public`              | `lib/public/`              |
+| `login-framework`      | `lib/public/index.ts`      |
+| `$custom`, `$custom/*` | `custom/components/`       |
+
+Exact bare `login-framework` is the only supported framework import for customer
+production components. Deep framework imports, internal aliases, and framework
+stores are forbidden there. `*.story.svelte`, `*.stories.js`, `*.mock.ts`, and
+`*.test.ts` support files may use host-only aliases for fixtures and setup;
+production modules must not import those files.
 
 Selected `$internal/*` and `$components/*` subpaths (the editor-facing surface
 that moved into the public artifact) are re-pointed into `lib/public/` in
@@ -92,21 +107,22 @@ stores from `lib/internal/` and `lib/public/` into the exported public functions
 
 Run from the repository root.
 
-| Command               | Description                                                  |
-| --------------------- | ------------------------------------------------------------ |
-| `pnpm dev`            | Build widget, then start the SvelteKit dev app               |
-| `pnpm build:widget`   | Build the widget package only                                |
-| `pnpm build:app`      | Build widget + SvelteKit app                                 |
-| `pnpm build:release`  | Full release build (widget + IIFE + types)                   |
-| `pnpm test`           | Run Vitest unit tests (watch mode)                           |
-| `pnpm test -- --run`  | Run unit tests once (CI mode)                                |
-| `pnpm storybook`      | Launch Storybook on port 6006                                |
-| `pnpm test:storybook` | Run Storybook interaction tests (requires running Storybook) |
-| `pnpm check:lint`     | Prettier + ESLint check                                      |
-| `pnpm check:svelte`   | Run svelte-check on the login-app                            |
-| `pnpm format`         | Auto-format with Prettier                                    |
-| `pnpm ci:e2e`         | Run Playwright E2E tests                                     |
-| `pnpm changeset`      | Create a changeset for release management                    |
+| Command                   | Description                                                  |
+| ------------------------- | ------------------------------------------------------------ |
+| `pnpm dev`                | Build widget, then start the SvelteKit dev app               |
+| `pnpm build:widget`       | Build the widget package only                                |
+| `pnpm build:app`          | Build widget + SvelteKit app                                 |
+| `pnpm build:release`      | Full release build (widget + IIFE + types)                   |
+| `pnpm test`               | Run Vitest unit tests (watch mode)                           |
+| `pnpm test -- --run`      | Run unit tests once (CI mode)                                |
+| `pnpm storybook`          | Launch Storybook on port 6006                                |
+| `pnpm test:storybook`     | Run Storybook interaction tests (requires running Storybook) |
+| `pnpm check:dependencies` | Check circular dependencies with Madge                       |
+| `pnpm check:lint`         | Prettier + ESLint check                                      |
+| `pnpm check:svelte`       | Run svelte-check on the login-app                            |
+| `pnpm format`             | Auto-format with Prettier                                    |
+| `pnpm ci:e2e`             | Run Playwright E2E tests                                     |
+| `pnpm changeset`          | Create a changeset for release management                    |
 
 ### Running a Single Test
 
@@ -139,12 +155,13 @@ secrets) for the Component API e2e tests — never needed in a local `.env`.
 
 ## Tests and Stories
 
-- **Unit tests** live alongside source in `lib/internal/` and `lib/public/` (e.g.
-  `lib/public/i18n.utilities.test.ts`). Vitest config is at
-  `packages/login-widget/vitest.config.ts` — it includes the `lib/` test
-  globs and resolves the same path aliases.
-- **Storybook stories** also live alongside source in `lib/` as `*.stories.js`
-  files with companion `*.story.svelte` components.
+- **Unit tests** live alongside source in `lib/internal/`, `lib/public/`, and
+  `custom/components/` (e.g. `lib/public/i18n.utilities.test.ts`). Vitest config
+  is at `packages/login-widget/vitest.config.ts` — it includes those test globs
+  and resolves the same path aliases.
+- **Storybook stories** also live alongside source in `lib/` and
+  `custom/components/demo/` as `*.stories.js` files with companion
+  `*.story.svelte` components.
 
 ## Tech Stack
 
@@ -280,6 +297,15 @@ lib/public/                    # Public artifact — NOT a workspace, compiled p
 ├── style.store.ts             # Styling configuration store
 ├── interfaces.ts              # Shared type contracts
 └── locales/                   # i18n message catalogs
+
+custom/                        # Customer author sandbox — NOT a workspace
+├── tsconfig.json              # Exact login-framework IDE resolution
+└── components/
+    ├── README.md              # Component authoring guide
+    ├── callbacks/             # Scanned custom callback components
+    ├── stages/                # Scanned custom stage components
+    ├── layout/                # Fixed header.svelte and footer.svelte wrappers
+    └── demo/                  # Unscanned reference components and stories
 
 packages/login-widget/         # @forgerock/login-widget — published package
 ├── src/lib/index.svelte       # Entry point; module context exports the public API

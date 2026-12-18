@@ -6,7 +6,8 @@ packages/login-widget/dist
 packages/login-widget/svelte-package
 package-lock.json
 pnpm-lock.yaml
-core/**/*.d.ts
+lib/internal/**/*.d.ts
+lib/public/**/*.d.ts
 .opencode/
 
 # Local POC directory — not committed

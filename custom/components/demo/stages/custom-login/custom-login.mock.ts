@@ -24,7 +24,7 @@ import type { Step } from '@forgerock/journey-client/types';
  *   callbacks   — ordered array of AM callback objects. The stage component
  *                 iterates `step.callbacks` and passes each to <CallbackMapper>.
  *   stage       — the stage name reported by the AM node; drives the
- *                 map-stage.utilities.ts lookup that selects this component.
+ *                 stage-mapper.effects.ts lookup that selects this component.
  *   header      — maps to the `loginHeader` locale key shown as the page title.
  *   description — HTML string rendered as journey links (register, forgot pw).
  *                 In modal mode, captureLinks() intercepts these anchor clicks.

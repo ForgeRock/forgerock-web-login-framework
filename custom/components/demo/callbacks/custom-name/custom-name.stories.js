@@ -102,8 +102,8 @@ export const Interaction = {
     // the story mounted with (step is module-level, so it's the same object).
     const cb = step.getCallbackOfType(callbackType.NameCallback);
 
-    // Find the text input by its implicit ARIA role.
-    const element = canvas.getByRole('textbox');
+    const element = canvas.getByRole('textbox', { name: 'Username' });
+    expect(canvas.getByText('Enter the username for your account.')).toBeInTheDocument();
 
     // Simulate the user typing a value and tabbing away.
     await userEvent.type(element, 'custom-user');

@@ -26,6 +26,7 @@ const EXCLUDED_PREFIXES = [
 
 const EXCLUDED_FILES = [
   '.env',
+  '.gitignore',
   '.mcp.json',
   'pnpm-lock.yaml',
   'package-lock.json',
@@ -48,6 +49,12 @@ const EXCLUDED_PATTERNS = [/^\.env\..*/, /\.d\.ts$/] as const;
 const ALLOW_LIST = ['.env.example', '.env.docker.example'] as const;
 
 import { normalizeSeparators } from '../utils.js';
+
+/** Matches the root customer sandbox and every file or future directory inside it. */
+export function isSandboxPath(relativePath: string): boolean {
+  const normalized = normalizeSeparators(relativePath);
+  return normalized === 'custom' || normalized.startsWith('custom/');
+}
 
 export function isExcluded(relativePath: string): boolean {
   const normalized = normalizeSeparators(relativePath);

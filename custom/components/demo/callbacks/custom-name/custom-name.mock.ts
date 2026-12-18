@@ -26,7 +26,7 @@ import { createJourneyStep } from '$public/journey/_utilities/step.mock';
  *   callbacks — array of AM callback objects; each has `type`, `output`, and
  *               `input` arrays. `output` carries server-to-client data (e.g.
  *               the prompt label); `input` carries the client response slot.
- *   stage     — the stage name reported by the AM node (drives map-stage lookup).
+ *   stage     — the stage name reported by the AM node (drives stage-mapper.effects.ts lookup).
  *   header    — displayed as the page/modal title (localization key: loginHeader).
  */
 export default createJourneyStep({

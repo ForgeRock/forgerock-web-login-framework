@@ -36,7 +36,8 @@
       "$public/*": ["../lib/public/*"],
       "$journey": ["../lib/internal/journey"],
       "$journey/*": ["../lib/internal/journey/*"],
-      "$login-framework": ["./custom/login-framework.ts"],
+      "login-framework": ["../lib/public/index.ts"],
+
       "$components/compositions/checkbox": ["../lib/public/components/compositions/checkbox"],
       "$components/compositions/checkbox/*": ["../lib/public/components/compositions/checkbox/*"],
       "$components/compositions/input-floating": [
