@@ -107,8 +107,7 @@ export default {
           $journey: resolve(__dirname, '../lib/internal/journey'),
           $public: resolve(__dirname, '../lib/public'),
           'login-framework': resolve(__dirname, '../lib/public/index.ts'),
-          $custom: resolve(__dirname, '../custom/components'),
-          '$custom/*': resolve(__dirname, '../custom/components/*'),
+
           $lib: resolve(__dirname, '../apps/login-app/src/lib'),
         },
       },

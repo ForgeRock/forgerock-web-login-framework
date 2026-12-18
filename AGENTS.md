@@ -299,7 +299,7 @@ lib/public/                    # Public artifact — NOT a workspace, compiled p
 └── locales/                   # i18n message catalogs
 
 custom/                        # Customer author sandbox — NOT a workspace
-├── tsconfig.json              # Exact login-framework and $custom IDE resolution
+├── tsconfig.json              # Exact login-framework IDE resolution
 └── components/
     ├── README.md              # Component authoring guide
     ├── callbacks/             # Scanned custom callback components
