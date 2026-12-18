@@ -40,7 +40,11 @@ lib/public/journey/_utilities/registry/custom-registry.ts
 # The stages/ and callbacks/ directories themselves (with .gitkeep) remain tracked as scaffolding references.
 custom/components/stages/*/
 custom/components/callbacks/*/
-custom/components/layout/
+custom/components/layout/*
+!custom/components/layout/header/
+!custom/components/layout/footer/
+custom/components/layout/*/*
+!custom/components/layout/*/.gitkeep
 
 # Claude Code
 .claude/
