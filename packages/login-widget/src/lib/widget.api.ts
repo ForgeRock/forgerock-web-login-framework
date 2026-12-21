@@ -92,6 +92,16 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     const customComponents =
       options.customComponents && customComponentsConfigSchema.parse(options.customComponents);
     setCustomBundleUrl(customComponents?.url ?? null);
+    const oidcClientConfig =
+      options.oidcClient && serverConfig.wellknown
+        ? {
+            ...options.oidcClient,
+            serverConfig: { wellknown: serverConfig.wellknown },
+          }
+        : undefined;
+    if (options.oidcClient && !oidcClientConfig) {
+      throw new Error('serverConfig.wellknown is required when `oidcClient` is configured');
+    }
 
     // initialize journey client
     journeyStore = initializeJourney(
@@ -106,19 +116,8 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     await getJourneyClient();
 
     // initialize oidc client, if present
-    if (options.oidcClient) {
-      if (!serverConfig.wellknown) {
-        throw new Error('serverConfig.wellknown is required when `oidcClient` is configured');
-      }
-      oidcClientStore = createOidcClientStore(
-        {
-          ...options.oidcClient,
-          serverConfig: { wellknown: serverConfig.wellknown },
-        },
-        middleware,
-        logger,
-        storage,
-      );
+    if (oidcClientConfig) {
+      oidcClientStore = createOidcClientStore(oidcClientConfig, middleware, logger, storage);
       const oidcClient = await oidcClientStore.getClient();
       if ('error' in oidcClient) {
         throw new Error(`Failed to construct the OIDC client: ${String(oidcClient.error)}`);

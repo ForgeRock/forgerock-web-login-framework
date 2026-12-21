@@ -335,6 +335,38 @@ describe('widgetApiFactory', () => {
       });
     });
 
+    it('rejects baseUrl-only config with oidcClient before constructing any client', async () => {
+      const api = await importSubject();
+
+      await expect(
+        api.configure({
+          serverConfig: { baseUrl: 'https://example.com/am' },
+          oidcClient: validOidcClient,
+        }),
+      ).rejects.toThrow('serverConfig.wellknown is required when `oidcClient` is configured');
+
+      expect(journeyMock).not.toHaveBeenCalled();
+      expect(oidcMock).not.toHaveBeenCalled();
+    });
+
+    it('uses only wellknown for OIDC when baseUrl and wellknown are both configured', async () => {
+      oidcMock.mockResolvedValueOnce(makeOidcClient());
+      const api = await importSubject();
+
+      await api.configure({
+        serverConfig: {
+          baseUrl: 'https://example.com/am',
+          wellknown: validServerConfig.wellknown,
+        },
+        oidcClient: validOidcClient,
+      });
+
+      expect(oidcMock).toHaveBeenCalledWith({
+        config: { ...validOidcClient, serverConfig: validServerConfig },
+        requestMiddleware: undefined,
+      });
+    });
+
     it('rejects when serverConfig.wellknown is missing', async () => {
       const api = await importSubject();
 
