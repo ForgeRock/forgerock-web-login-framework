@@ -20,8 +20,8 @@ vi.mock('$server/constants', () => ({
 import { Auth, AuthLive } from './auth';
 import { extractBearerToken } from './auth.utilities';
 
+import type { AuthUser } from './auth';
 import type { ComponentAuthError } from './auth.errors';
-import type { AuthUser } from './auth.interfaces';
 
 const introspectionPayload = {
   active: true,

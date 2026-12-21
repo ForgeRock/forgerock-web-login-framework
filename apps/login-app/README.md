@@ -59,7 +59,7 @@ The app requires environment variables to connect to a ForgeRock AM instance. Se
 | `FR_AM_WELLKNOWN_URL`                 | Yes             | ForgeRock AM Wellknown URL used to validate startup configuration (e.g., `https://openam-sdks.forgeblocks.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration`)                                                                                     |
 | `FR_AM_JOURNEY_LOGIN`                 | No              | Default login journey name. Used for IDM theme resolution when no `?journey=` query param is present, and used as the fallback journey for restarting failed suspended flows. Defaults to the AM realm's default journey if unset.                                      |
 | `FR_OAUTH_PUBLIC_CLIENT`              | With components | Public OAuth client whose access tokens the Component API accepts.                                                                                                                                                                                                      |
-| `FR_OAUTH_SCOPE`                      | No              | Scopes requested during browser/editor token acquisition. Defaults to `openid` when unset; not used for server introspection.                                                                                                                                           |
+| `FR_OAUTH_SCOPE`                      | No              | Scopes requested during editor token acquisition. Defaults to `openid` when unset; not used for server introspection.                                                                                                                                                   |
 | `COMPONENT_API_ENABLED`               | With components | Set to `true` to serve the admin routes under `/api/components/*` (CRUD + publish). Disabled unless opted in; intended for dev tenants only. The public `/api/components/manifest` route is served regardless of this flag.                                             |
 | `COMPONENT_CONFIG_DIR`                | With components | Absolute path of the tracked config directory the Component API reads and writes. Defaults to `/config/config` — the path the platform's config-saver watches in deployed tenants.                                                                                      |
 | `FR_OAUTH_CONFIDENTIAL_CLIENT`        | With components | Confidential client ID used to authenticate introspection requests.                                                                                                                                                                                                     |
@@ -69,6 +69,9 @@ The app requires environment variables to connect to a ForgeRock AM instance. Se
 
 Requests use a user's OAuth Bearer token. Register `<app-origin>/editor/callback`
 with the public client; `FR_OAUTH_SCOPE` defaults to `openid` when unset.
+The editor completes Authorization Code + PKCE on the server and stores the token
+in an HttpOnly cookie. Its server loaders and native commands resolve that cookie
+into Bearer requests to the same guarded handlers.
 
 The server introspects tokens with the confidential client and requires AM
 resource/action authorization. Session cookies and machine-account tokens are

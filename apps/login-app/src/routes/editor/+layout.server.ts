@@ -7,17 +7,19 @@
  *
  * */
 
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { Effect } from 'effect';
 import { match } from 'effect/Either';
 
 import { HttpError } from '$lib/server/custom-components/api/api.schemas';
 import { publicOAuthConfig } from '$lib/server/custom-components/auth/auth.config';
+import { createOidcClient } from '$lib/server/custom-components/oidc/oidc.effects';
 import { componentApiEnabled, SettingsLive } from '$lib/server/custom-components/settings';
 
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = async ({ url }) => {
+export const load: LayoutServerLoad = async (event) => {
+  const { url } = event;
   const config = componentApiEnabled.pipe(
     Effect.mapError(
       (cause) => new HttpError({ status: 503, message: 'Component API is misconfigured', cause }),
@@ -37,6 +39,16 @@ export const load: LayoutServerLoad = async ({ url }) => {
   const outcome = await Effect.runPromise(Effect.either(config));
   return match(outcome, {
     onLeft: ({ status, message }) => error(status, message),
-    onRight: (oauthConfig) => oauthConfig,
+    onRight: async ({ oauthConfig }) => {
+      const callbackPath = new URL(oauthConfig.redirectUri).pathname;
+      if (url.pathname !== callbackPath) {
+        const client = createOidcClient(event, oauthConfig);
+        if (!(await client.token.get())) {
+          const authorizationUrl = await client.authorize.url();
+          redirect(303, authorizationUrl);
+        }
+      }
+      return { oauthConfig };
+    },
   });
 };

@@ -9,6 +9,7 @@
 
 import * as Effect from 'effect/Effect';
 import * as Option from 'effect/Option';
+import * as Schema from 'effect/Schema';
 import { Buffer } from 'node:buffer';
 
 import { type AmUpstreamResponse, fetchAm } from '$server/sessions';
@@ -18,6 +19,7 @@ import {
   AuthUnavailableError,
   type ComponentAuthError,
 } from './auth.errors';
+import { IntrospectionConfigSchema, NormalizedIntrospectionResultSchema } from './auth.schemas';
 import {
   authorizationContext,
   extractBearerToken,
@@ -25,12 +27,8 @@ import {
   isExpectedRealm,
 } from './auth.utilities';
 
-import type {
-  AuthUser,
-  IntrospectionConfig,
-  IntrospectionResponse,
-  IntrospectionWithSubject,
-} from './auth.interfaces';
+import type { AuthUser } from './auth';
+import type { IntrospectionConfig, NormalizedIntrospectionResult } from './auth.schemas';
 
 /**
  *   request = a Component API request with an OAuth Bearer token
@@ -46,52 +44,46 @@ export const authorizeRequest = (
         Effect.fail(new AuthUnauthenticatedError({ message: 'An OAuth access token is required' })),
       onSome: (credential) =>
         introspectAccessToken(credential, request, config).pipe(
-          Effect.filterOrElse(
-            (result) => result.active === true,
+          Effect.filterOrFail(
+            (result) => result.active,
             () => new AuthUnauthenticatedError({ message: 'AM rejected the access token' }),
           ),
-          Effect.filterOrElse(
+          Effect.filterOrFail(
             (result) => isExpectedRealm(result.realm, config.realm),
             () =>
               new AuthUnauthenticatedError({
                 message: 'The access token is not for the configured realm',
               }),
           ),
-          Effect.filterOrElse(
+          Effect.filterOrFail(
             (result) => result.client_id === config.publicClientId,
             () =>
               new AuthUnauthenticatedError({
                 message: 'The token was not issued to the configured public client',
               }),
           ),
-          Effect.filterOrElse(
-            (result): result is IntrospectionWithSubject => {
-              const subject = result.sub ?? result.user_id;
-              return typeof subject === 'string' && subject !== '';
-            },
+          Effect.filterOrFail(
+            (result): result is NormalizedIntrospectionResult & { readonly uid: string } =>
+              result.uid !== undefined,
             () => new AuthUnauthenticatedError({ message: 'The token carries no subject' }),
           ),
-          Effect.filterOrElse(
+          Effect.filterOrFail(
             (result) => result.authorization_result !== undefined,
             (result) =>
               new AuthForbiddenError({
                 message: 'AM returned no authorization_result for this client and resource',
-                uid: result.sub ?? result.user_id,
+                uid: result.uid,
               }),
           ),
-          Effect.filterOrElse(
-            ({ authorization_result: decision }) =>
-              typeof decision === 'object' &&
-              decision !== null &&
-              'access' in decision &&
-              decision.access === true,
+          Effect.filterOrFail(
+            (result) => result.authorization_result?.access === true,
             (result) =>
               new AuthForbiddenError({
                 message: 'The access token does not permit this operation',
-                uid: result.sub ?? result.user_id,
+                uid: result.uid,
               }),
           ),
-          Effect.map((result) => ({ uid: result.sub ?? result.user_id })),
+          Effect.map((result) => ({ uid: result.uid })),
         ),
     }),
   );
@@ -104,16 +96,12 @@ const introspectAccessToken = (
   credential: string,
   request: Request,
   config: IntrospectionConfig,
-): Effect.Effect<IntrospectionResponse, AuthUnavailableError> =>
-  Effect.succeed(config).pipe(
-    Effect.filterOrElse(
-      (config) =>
-        config.amUrl !== '' &&
-        config.realm !== '' &&
-        config.publicClientId !== '' &&
-        config.clientId !== '' &&
-        config.clientSecret !== '',
-      () => new AuthUnavailableError({ message: 'OAuth introspection is not configured' }),
+): Effect.Effect<NormalizedIntrospectionResult, AuthUnavailableError> =>
+  Schema.decodeUnknown(IntrospectionConfigSchema)(config).pipe(
+    Effect.catchTag(
+      'ParseError',
+      (cause) =>
+        new AuthUnavailableError({ message: 'OAuth introspection is not configured', cause }),
     ),
     Effect.flatMap((config) =>
       Effect.promise(() => {
@@ -141,26 +129,28 @@ const introspectAccessToken = (
         });
       }),
     ),
-    Effect.filterOrElse(
+    Effect.filterOrFail(
       (response): response is AmUpstreamResponse => response.kind === 'response',
       (response) =>
         new AuthUnavailableError({ message: response.error.message, cause: response.error }),
     ),
-    Effect.filterOrElse(
+    Effect.filterOrFail(
       (response) => response.ok,
       (response) =>
         new AuthUnavailableError({ message: `AM introspection returned ${response.status}` }),
     ),
-    Effect.tryMap({
-      try: (response) => JSON.parse(response.body ?? '') as unknown,
-      catch: (error) =>
-        new AuthUnavailableError({
-          message: error instanceof Error ? error.message : String(error),
-        }),
-    }),
-    Effect.filterOrElse(
-      (payload): payload is IntrospectionResponse =>
-        typeof payload === 'object' && payload !== null && !Array.isArray(payload),
-      () => new AuthUnavailableError({ message: 'AM introspection returned invalid JSON' }),
+    Effect.flatMap((response) =>
+      Schema.decodeUnknown(Schema.parseJson(NormalizedIntrospectionResultSchema))(
+        response.body ?? '',
+      ).pipe(
+        Effect.catchTag(
+          'ParseError',
+          (cause) =>
+            new AuthUnavailableError({
+              message: 'AM introspection returned an invalid response',
+              cause,
+            }),
+        ),
+      ),
     ),
   );

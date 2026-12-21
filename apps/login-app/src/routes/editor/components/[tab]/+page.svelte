@@ -10,25 +10,14 @@
 <!-- Journey Components list — tabs, table, global publish, per-row delete (IAM-12074). -->
 <script lang="ts">
   import { isHttpError } from '@sveltejs/kit';
-  import { getContext, onMount } from 'svelte';
 
   import { goto } from '$app/navigation';
-  import { createRecord, deleteRecord, listRecords, publishBundle } from '../commands.remote';
-  import { getAccessToken } from '../oauth.effects';
+  import { createRecord, deleteRecord, publishBundle } from '../commands.remote';
 
-  import type { ComponentRecord } from '../commands.remote';
-  import type { EditorOAuthContext } from '../oauth.effects';
   import type { PageData } from './$types';
   import type { ComponentType } from '$lib/server/custom-components/api/api.schemas';
 
-  interface EditorComponentEntry {
-    readonly type: ComponentType;
-    readonly record: ComponentRecord;
-  }
-
   export let data: PageData;
-
-  const oauth = getContext<EditorOAuthContext>('editor-oidc-client');
 
   const TAB_LABELS: Record<string, string> = {
     stage: 'Stage Components',
@@ -61,29 +50,7 @@
 
   $: createType = data.tabTypes[0] as ComponentType;
 
-  let entries: EditorComponentEntry[] = [];
-  let loading = true;
-  let failed = false;
-
-  onMount(async () => {
-    try {
-      const token = await getAccessToken(oauth);
-      const results = await Promise.allSettled(
-        data.tabTypes.map(async (type) => {
-          const records = await listRecords({ token, type });
-          return records.map((record) => ({ type, record }));
-        }),
-      );
-      failed = results.some((result) => result.status === 'rejected');
-      entries = failed
-        ? []
-        : results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
-    } catch {
-      failed = true;
-    } finally {
-      loading = false;
-    }
-  });
+  let entries: typeof data.entries = data.entries;
 
   $: visibleEntries = entries.filter((entry) => {
     const needle = searchTerm.trim().toLowerCase();
@@ -103,6 +70,14 @@
     )
     .join('\n\n');
 
+  const reloadOnAuthExpiry = (cause: unknown): boolean => {
+    if (isHttpError(cause) && cause.status === 401) {
+      window.location.reload();
+      return true;
+    }
+    return false;
+  };
+
   const formatDate = (isoDate: string): string =>
     new Date(isoDate).toLocaleDateString('en-US', {
       month: 'short',
@@ -121,9 +96,9 @@
       return;
     }
     try {
-      const token = await getAccessToken(oauth);
-      await deleteRecord({ token, type, id });
-    } catch {
+      await deleteRecord({ type, id });
+    } catch (cause) {
+      reloadOnAuthExpiry(cause);
       return;
     }
     entries = entries.filter((candidate) => candidate.record.id !== id);
@@ -133,10 +108,12 @@
   async function publish(): Promise<void> {
     publishing = true;
     try {
-      const token = await getAccessToken(oauth);
-      await publishBundle({ token, code: bundleCode });
+      await publishBundle(bundleCode);
       publishResult = 'Published ✓';
-    } catch {
+    } catch (cause) {
+      if (reloadOnAuthExpiry(cause)) {
+        return;
+      }
       publishResult = '';
     }
     publishing = false;
@@ -152,7 +129,6 @@
     let created: { id: string };
     try {
       created = await createRecord({
-        token: await getAccessToken(oauth),
         type: createType,
         src: `<!--\n@component\nType: ${
           createType === 'stages' ? 'stage' : 'callback'
@@ -166,6 +142,9 @@
         },
       });
     } catch (cause) {
+      if (reloadOnAuthExpiry(cause)) {
+        return;
+      }
       createBusy = false;
       createError = isHttpError(cause) ? cause.body.message : 'Failed to create component';
       return;
@@ -241,9 +220,7 @@
     </p>
   {/if}
 
-  {#if loading}
-    <p class="tw_text-sm tw_text-gray-500">Loading components…</p>
-  {:else if failed}
+  {#if data.failed}
     <p class="tw_text-sm tw_text-error-dark">
       Failed to load components. Is the Component API enabled and are you signed in as an admin?
     </p>

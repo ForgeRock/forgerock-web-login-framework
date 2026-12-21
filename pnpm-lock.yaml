@@ -6,6 +6,18 @@ settings:
 
 catalogs:
   default:
+    '@forgerock/oidc-client':
+      specifier: ^2.3.1
+      version: 2.3.1
+    '@forgerock/sdk-logger':
+      specifier: ^2.3.1
+      version: 2.3.1
+    '@forgerock/sdk-oidc':
+      specifier: ^2.3.1
+      version: 2.3.1
+    '@forgerock/sdk-utilities':
+      specifier: ^2.3.1
+      version: 2.3.1
     svelte:
       specifier: ^5.57.3
       version: 5.57.3
@@ -188,10 +200,16 @@ importers:
         specifier: workspace:*
         version: link:../../packages/login-widget
       '@forgerock/oidc-client':
-        specifier: ^2.3.1
+        specifier: 'catalog:'
         version: 2.3.1(react-redux@9.3.0(@types/react@19.2.14)(react@19.2.4)(redux@5.0.1))(react@19.2.4)
       '@forgerock/sdk-logger':
-        specifier: ^2.3.1
+        specifier: 'catalog:'
+        version: 2.3.1
+      '@forgerock/sdk-oidc':
+        specifier: 'catalog:'
+        version: 2.3.1
+      '@forgerock/sdk-utilities':
+        specifier: 'catalog:'
         version: 2.3.1
     devDependencies:
       '@effect/vitest':

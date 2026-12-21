@@ -233,10 +233,11 @@ picks them up. Writes are durable: temp file + fsync + atomic rename (see
 `writer/`). Internal layout: `api/` (HTTP handlers, schemas, OpenAPI),
 `auth/` (OAuth introspection + authorization), `publish/`, `store/` (record
 repository), `writer/` (atomic file writes).
-Editor uses browser authorization-code + PKCE and native SvelteKit commands;
-those commands invoke the guarded handlers in-process. Component feature and
-storage settings live in `settings.ts`; public OAuth bootstrap and confidential
-introspection settings live in `auth/auth.config.ts`. The store seam
+Editor uses server-managed authorization-code + PKCE and an HttpOnly access-token
+cookie. Server loaders use the cookie to fetch protected data; native commands
+resolve it to a Bearer header and invoke the guarded handlers in-process. Component
+feature and storage settings live in `settings.ts`; public OAuth bootstrap and
+confidential introspection settings live in `auth/auth.config.ts`. The store seam
 (`store/store.ts`) is the swap point if storage ever moves off the filesystem.
 
 ## Project Structure

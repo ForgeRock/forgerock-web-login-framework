@@ -7,9 +7,15 @@
  *
  * */
 
+import * as Option from 'effect/Option';
 import { describe, expect, it } from 'vitest';
 
-import { authorizationContext, introspectionUrl, isExpectedRealm } from './auth.utilities';
+import {
+  authorizationContext,
+  extractBearerToken,
+  introspectionUrl,
+  isExpectedRealm,
+} from './auth.utilities';
 
 describe('authorizationContext', () => {
   it('uses the full request URL without query parameters and the uppercase method', () => {
@@ -41,11 +47,30 @@ describe('isExpectedRealm', () => {
     expect(isExpectedRealm('alpha', 'alpha')).toBe(true);
   });
 
-  it('rejects an absent, different, or non-string realm', () => {
+  it('rejects an absent or different realm', () => {
     expect(isExpectedRealm(undefined, 'root')).toBe(false);
     expect(isExpectedRealm('/alpha', 'root')).toBe(false);
-    expect(isExpectedRealm(42, 'alpha')).toBe(false);
   });
+});
+
+describe('extractBearerToken', () => {
+  it('extracts a valid bearer credential', () => {
+    const request = new Request('https://host.example', {
+      headers: { authorization: 'Bearer opaque-token' },
+    });
+    expect(Option.getOrNull(extractBearerToken(request))).toBe('opaque-token');
+  });
+
+  it.each([undefined, 'Basic opaque-token', 'Bearer', 'Bearer   '])(
+    'rejects an invalid Authorization header %j',
+    (header) => {
+      const request =
+        header === undefined
+          ? new Request('https://host.example')
+          : new Request('https://host.example', { headers: { authorization: header } });
+      expect(Option.isNone(extractBearerToken(request))).toBe(true);
+    },
+  );
 });
 
 describe('introspectionUrl', () => {

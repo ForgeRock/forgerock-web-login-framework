@@ -8,17 +8,16 @@
  * */
 
 import { Option } from 'effect';
+import * as Schema from 'effect/Schema';
 
 import { normalizeRealm, resolveOAuthRealmPath } from '$server/realm/realm.utilities';
-import { type TokenId, tokenIdSchema } from '$server/schemas';
-
-import type { AuthorizationContext } from './auth.interfaces';
+import { BearerAuthorizationHeaderSchema } from './auth.schemas';
 
 /**
  *   request = new Request('https://host/api/components/callbacks?fields=id', { method: 'post' })
  *   → returns { resource: 'https://host/api/components/callbacks', action: 'POST' }
  */
-export const authorizationContext = (request: Request): AuthorizationContext => {
+export const authorizationContext = (request: Request) => {
   const resource = new URL(request.url);
   return {
     resource: `${resource.origin}${resource.pathname.replace(/\/+$/, '') || '/'}`,
@@ -26,18 +25,14 @@ export const authorizationContext = (request: Request): AuthorizationContext => 
   };
 };
 
-export const isExpectedRealm = (realm: unknown, expectedRealm: string): boolean =>
-  typeof realm === 'string' && normalizeRealm(realm) === normalizeRealm(expectedRealm);
+export const isExpectedRealm = (realm: string | undefined, expectedRealm: string): boolean =>
+  realm !== undefined && normalizeRealm(realm) === normalizeRealm(expectedRealm);
 
 /** Extracts the OAuth access token; cookies and non-Bearer Authorization headers are ignored. */
-export const extractBearerToken = (request: Request): Option.Option<TokenId> => {
-  const authorization = request.headers.get('authorization');
-  if (authorization === null || !authorization.startsWith('Bearer ')) {
-    return Option.none();
-  }
-  const parsed = tokenIdSchema.safeParse(authorization.slice('Bearer '.length).trim());
-  return parsed.success ? Option.some(parsed.data) : Option.none();
-};
+export const extractBearerToken = (request: Request): Option.Option<string> =>
+  Schema.decodeUnknownOption(BearerAuthorizationHeaderSchema)(
+    request.headers.get('authorization'),
+  ).pipe(Option.map(([, credential]) => credential));
 
 /**
  *   amUrl = 'https://tenant.forgeblocks.com/am', realm = 'alpha'

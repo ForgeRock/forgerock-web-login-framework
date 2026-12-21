@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { authorizeRequest } from './auth.effects';
 
-import type { IntrospectionConfig } from './auth.interfaces';
+import type { IntrospectionConfig } from './auth.schemas';
 
 const AM_URL = 'https://mock-tenant.forgeblocks.com/am';
 const request = () =>
@@ -143,6 +143,17 @@ describe('authorizeRequest', () => {
     );
   });
 
+  it('rejects an active token without a realm', async () => {
+    vi.stubGlobal('fetch', mockResponse({ ...introspectionPayload(), realm: undefined }));
+    const result = await authorize('token', request(), config());
+    expect(result).toMatchObject(
+      Either.left({
+        _tag: 'AuthUnauthenticatedError',
+        message: 'The access token is not for the configured realm',
+      }),
+    );
+  });
+
   it('rejects a non-root-realm token', async () => {
     vi.stubGlobal('fetch', mockResponse({ ...introspectionPayload(), realm: '/alpha' }));
     const result = await authorize('token', request(), config());
@@ -172,8 +183,17 @@ describe('authorizeRequest', () => {
     expect(result).toMatchObject(Either.left({ _tag: 'AuthUnavailableError' }));
   });
 
-  it('reports malformed AM responses as unavailable', async () => {
-    vi.stubGlobal('fetch', mockResponse([]));
+  it.each([
+    { name: 'a non-object response', payload: [] },
+    { name: 'a missing active field', payload: { ...introspectionPayload(), active: undefined } },
+    { name: 'a non-boolean active field', payload: { ...introspectionPayload(), active: 'true' } },
+    { name: 'an empty subject', payload: { ...introspectionPayload(), sub: '' } },
+    {
+      name: 'a non-boolean access decision',
+      payload: { ...introspectionPayload(), authorization_result: { access: 'yes' } },
+    },
+  ])('reports $name as unavailable', async ({ payload }) => {
+    vi.stubGlobal('fetch', mockResponse(payload));
     const result = await authorize('token', request(), config());
     expect(result).toMatchObject(Either.left({ _tag: 'AuthUnavailableError' }));
   });

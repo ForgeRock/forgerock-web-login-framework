@@ -15,9 +15,8 @@ import { componentApiEnabled } from '../settings';
 import { COMPONENT_BUNDLE_SIZE_MESSAGE, HttpError, MAX_COMPONENT_BUNDLE_SIZE } from './api.schemas';
 import { type AuditFields, causeDetails } from './api.utilities';
 
-import type { AuthService } from '../auth/auth';
+import type { AuthService, AuthUser } from '../auth/auth';
 import type { ComponentAuthError } from '../auth/auth.errors';
-import type { AuthUser } from '../auth/auth.interfaces';
 import type { ComponentStoreError } from '../store/store';
 
 /**
