@@ -34,7 +34,7 @@ vi.mock('$server/idm-theme.effects', () => ({
 }));
 // The manifest read pulls the Component API handler chain (auth → $internal/constants →
 // $app/environment), which the vitest alias config cannot resolve; these tests cover
-// wellknown resolution only, so the manifest handler is stubbed to "nothing published".
+// server configuration resolution only, so the manifest handler is stubbed to "nothing published".
 vi.mock('$server/custom-components/api/api', async () => {
   const { Effect } = await import('effect');
   return {
@@ -61,25 +61,45 @@ async function loadFrom(requestUrl: string): Promise<LoadResult> {
 describe('(app)/+layout.server.ts', () => {
   beforeEach(() => {
     mockEnv.FR_AM_URL = 'https://openam.example.com/am';
+    mockEnv.FR_AM_BASE_URL = undefined;
     mockEnv.FR_AM_COOKIE_NAME = 'iPlanetDirectoryPro';
     mockEnv.FR_REALM_PATH = 'root';
     mockEnv.FR_AM_WELLKNOWN_URL = '/am/oauth2/realms/root/.well-known/openid-configuration';
     resolveRealm.mockResolvedValue({
       kind: 'ok',
       requestedRealm: 'root',
-      wellknown:
-        'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      serverConfig: {
+        wellknown:
+          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      },
     });
   });
 
   it('returns the resolved arrival with the theme payload', async () => {
     const result = await loadFrom('https://tenant.example.com/login/');
 
-    expect(result.wellknown).toBe(
-      'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
-    );
+    expect(result.serverConfig).toEqual({
+      wellknown:
+        'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+    });
+    expect(result.realmPath).toBe('root');
     expect(result.amUrl).toBe('https://openam.example.com/am');
     expect(result.fallbackJourney).toBeNull();
+  });
+
+  it('accepts baseUrl mode without a configured wellknown', async () => {
+    mockEnv.FR_AM_BASE_URL = 'https://login.example.com/am';
+    mockEnv.FR_AM_WELLKNOWN_URL = undefined;
+    resolveRealm.mockResolvedValue({
+      kind: 'ok',
+      requestedRealm: 'alpha',
+      serverConfig: { baseUrl: 'https://login.example.com/am' },
+    });
+
+    const result = await loadFrom('https://tenant.example.com/login/?realm=alpha');
+
+    expect(result.serverConfig).toEqual({ baseUrl: 'https://login.example.com/am' });
+    expect(result.realmPath).toBe('alpha');
   });
 
   it('surfaces a realm conflict as a 404 with the payload intact', async () => {
@@ -114,12 +134,30 @@ describe('(app)/+layout.server.ts', () => {
     });
   });
 
+  it('rejects configuration without baseUrl or wellknown', async () => {
+    mockEnv.FR_AM_WELLKNOWN_URL = undefined;
+
+    await expect(loadFrom('https://tenant.example.com/login/')).rejects.toMatchObject({
+      status: 500,
+      body: { message: expect.stringContaining('Login App is not configured') },
+    });
+  });
+
   it('rejects a malformed FR_AM_URL with the configuration error', async () => {
     mockEnv.FR_AM_URL = 'not-a-url';
 
     await expect(loadFrom('https://tenant.example.com/login/')).rejects.toMatchObject({
       status: 500,
       body: { message: expect.stringContaining('FR_AM_URL must be an absolute URL') },
+    });
+  });
+
+  it('rejects a malformed FR_AM_BASE_URL with the configuration error', async () => {
+    mockEnv.FR_AM_BASE_URL = 'not-a-url';
+
+    await expect(loadFrom('https://tenant.example.com/login/')).rejects.toMatchObject({
+      status: 500,
+      body: { message: expect.stringContaining('FR_AM_BASE_URL must be an absolute URL') },
     });
   });
 });

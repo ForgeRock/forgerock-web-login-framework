@@ -40,8 +40,11 @@
 
   import type { JourneyStore } from '$public/journey/journey.interfaces';
 
+  type JourneyInitialization = NonNullable<Parameters<typeof initializeJourney>[0]>;
+
   export let data: {
-    wellknown: string;
+    serverConfig: JourneyInitialization['serverConfig'];
+    realmPath: string;
     fallbackJourney?: string | null;
     redirectParams?: { goto?: string; gotoOnFail?: string; realm?: string };
     content: Record<string, string>;
@@ -77,7 +80,7 @@
     captchaModeRaw === 'visible' || captchaModeRaw === 'invisible' ? captchaModeRaw : null;
 
   const journeyStore: JourneyStore = initializeJourney(
-    { serverConfig: { wellknown: data.wellknown } },
+    { serverConfig: data.serverConfig, realmPath: data.realmPath },
     captchaModeParam ? { captcha: { mode: captchaModeParam } } : null,
   );
 

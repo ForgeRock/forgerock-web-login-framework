@@ -23,9 +23,8 @@
   export let data;
 
   const journeyStore: JourneyStore = initializeJourney({
-    serverConfig: {
-      wellknown: data.wellknown,
-    },
+    serverConfig: data.serverConfig,
+    realmPath: data.realmPath,
   });
 
   /**

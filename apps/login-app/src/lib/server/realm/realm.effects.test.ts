@@ -127,8 +127,10 @@ describe('resolveRealm', () => {
     await expect(resolveFresh('https://tenant.example.com/login/')).resolves.toEqual({
       kind: 'ok',
       requestedRealm: 'root',
-      wellknown:
-        'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      serverConfig: {
+        wellknown:
+          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      },
     });
   });
 
@@ -138,12 +140,51 @@ describe('resolveRealm', () => {
     await expect(resolveFresh('https://tenant.example.com/login/?realm=alpha')).resolves.toEqual({
       kind: 'ok',
       requestedRealm: 'alpha',
-      wellknown:
-        'https://openam.example.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
+      serverConfig: {
+        wellknown:
+          'https://openam.example.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
+      },
     });
   });
 
-  it('rejects a cross-realm arrival on a custom domain before resolving wellknown', async () => {
+  it('uses baseUrl without discovery when wellknown is absent', async () => {
+    vi.mocked(fetch).mockResolvedValue(serverInfoBody('/'));
+
+    await expect(
+      resolveFresh(
+        'https://tenant.example.com/login/?realm=alpha',
+        arrivalEnv({
+          configuredBaseUrl: 'https://login.example.com/am',
+          configuredWellknownUrl: undefined,
+        }),
+      ),
+    ).resolves.toEqual({
+      kind: 'ok',
+      requestedRealm: 'alpha',
+      serverConfig: { baseUrl: 'https://login.example.com/am' },
+    });
+  });
+
+  it('keeps the configured wellknown for OIDC in baseUrl mode', async () => {
+    vi.mocked(fetch).mockResolvedValue(serverInfoBody('/'));
+
+    await expect(
+      resolveFresh(
+        'https://tenant.example.com/login/?realm=alpha',
+        arrivalEnv({ configuredBaseUrl: 'https://login.example.com/am' }),
+      ),
+    ).resolves.toEqual({
+      kind: 'ok',
+      requestedRealm: 'alpha',
+      serverConfig: {
+        baseUrl: 'https://login.example.com/am',
+        wellknown:
+          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      },
+    });
+  });
+
+  it('rejects a cross-realm arrival on a custom domain before resolving server config', async () => {
     vi.mocked(fetch).mockResolvedValue(serverInfoBody('/alpha'));
 
     await expect(
@@ -168,8 +209,10 @@ describe('resolveRealm', () => {
     await expect(resolveFresh('https://tenant.example.com/login/?realm=bravo')).resolves.toEqual({
       kind: 'ok',
       requestedRealm: 'bravo',
-      wellknown:
-        'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      serverConfig: {
+        wellknown:
+          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      },
     });
   });
 });

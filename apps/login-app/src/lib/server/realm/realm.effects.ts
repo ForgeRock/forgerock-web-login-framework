@@ -18,7 +18,7 @@ import {
   resolveRequestedRealm,
 } from './realm.utilities';
 
-import type { RealmResolution } from './realm.types';
+import type { RealmEnvironment, RealmResolution } from './realm.types';
 
 let servedRealmCache: { readonly url: string; readonly realm: string } | undefined;
 
@@ -51,24 +51,34 @@ export async function fetchServedRealm(amUrl: string): Promise<string | null> {
 /**
  *   resolveRealm(requestedUrl '?realm=bravo', amUrl 'https://id.petrov.ca/am')
  *     → { kind: 'conflict', conflict }   (serverinfo answers '/alpha')
- *     → { kind: 'ok', requestedRealm: 'bravo', wellknown }   (serverinfo answers '/')
+ *     → { kind: 'ok', requestedRealm: 'bravo', serverConfig }   (serverinfo answers '/')
  *
- * The conflict check runs before wellknown resolution — a rejected arrival
- * never computes one.
+ * The conflict check runs before server config resolution. A rejected arrival
+ * never computes one. Base mode skips discovery and retains an explicitly
+ * configured well-known URL only for clients that still require it.
  */
 export async function resolveRealm(
   requestedUrl: URL,
-  env: {
-    readonly amUrl: string;
-    readonly configuredRealmPath: string | undefined;
-    readonly configuredWellknownUrl: string;
-  },
+  env: RealmEnvironment,
 ): Promise<RealmResolution> {
   const requestedRealm = resolveRequestedRealm(requestedUrl, env.configuredRealmPath);
   const servedRealm = await fetchServedRealm(env.amUrl);
 
   const conflict = getCustomDomainConflict(requestedUrl, requestedRealm, servedRealm);
   if (conflict) return { kind: 'conflict', conflict };
+
+  if (env.configuredBaseUrl !== undefined) {
+    return {
+      kind: 'ok',
+      requestedRealm,
+      serverConfig: {
+        baseUrl: env.configuredBaseUrl,
+        ...(env.configuredWellknownUrl && {
+          wellknown: new URL(env.configuredWellknownUrl, requestedUrl.origin).toString(),
+        }),
+      },
+    };
+  }
 
   const requestedWellknown = new URL(
     `${env.amUrl.replace(/\/+$/, '')}${resolveOAuthRealmPath(
@@ -77,20 +87,15 @@ export async function resolveRealm(
   ).toString();
   const configuredWellknown = new URL(env.configuredWellknownUrl, requestedUrl.origin).toString();
 
-  let wellknown = null;
-
-  if (
+  const wellknown =
     requestedRealm !== normalizeRealm(env.configuredRealmPath) &&
     isOriginInDefaultDomain(servedRealm)
-  ) {
-    wellknown = requestedWellknown;
-  } else {
-    wellknown = configuredWellknown;
-  }
+      ? requestedWellknown
+      : configuredWellknown;
 
   return {
     kind: 'ok',
     requestedRealm,
-    wellknown,
+    serverConfig: { wellknown },
   };
 }

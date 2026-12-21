@@ -7,6 +7,8 @@
  *
  **/
 
+import type { JourneyClientConfig } from '@forgerock/journey-client/types';
+
 /** The 404 payload a cross-realm arrival on a custom domain receives. */
 export interface CustomDomainConflict {
   readonly message: string;
@@ -14,10 +16,28 @@ export interface CustomDomainConflict {
   readonly customDomainRealm: string;
 }
 
+export type RealmEnvironment = {
+  readonly amUrl: string;
+  readonly configuredRealmPath: string | undefined;
+} & (
+  | {
+      readonly configuredBaseUrl: string;
+      readonly configuredWellknownUrl: string | undefined;
+    }
+  | {
+      readonly configuredBaseUrl?: undefined;
+      readonly configuredWellknownUrl: string;
+    }
+);
+
 /**
- * What resolveRealm answers: the realm a login runs in with its discovery
- * URL, or the conflict the route must surface as a 404.
+ * What resolveRealm answers: the realm a login runs in with its server
+ * configuration, or the conflict the route must surface as a 404.
  */
 export type RealmResolution =
-  | { readonly kind: 'ok'; readonly requestedRealm: string; readonly wellknown: string }
+  | {
+      readonly kind: 'ok';
+      readonly requestedRealm: string;
+      readonly serverConfig: JourneyClientConfig['serverConfig'];
+    }
   | { readonly kind: 'conflict'; readonly conflict: CustomDomainConflict };

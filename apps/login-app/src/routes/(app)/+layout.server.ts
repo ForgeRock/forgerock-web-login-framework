@@ -24,29 +24,47 @@ import type { LayoutServerLoad } from './$types';
 /** Services for the manifest read, matching the manifest endpoint's composition. */
 const ManifestLive = Layer.mergeAll(NodeFileSystem.layer, Path.layer, SettingsLive);
 
-export const load: LayoutServerLoad = async ({ url }) => {
-  const amUrl = env.FR_AM_URL;
-  const configuredWellknownUrl = env.FR_AM_WELLKNOWN_URL;
-  const idmBaseUrl = env.FR_IDM_URL ?? amUrl;
+function parseAbsoluteUrl(rawUrl: string, variableName: string): URL {
+  try {
+    return new URL(rawUrl);
+  } catch {
+    throw error(500, `Login App is not configured: ${variableName} must be an absolute URL.`);
+  }
+}
 
-  if (!amUrl || !configuredWellknownUrl) {
+export const load: LayoutServerLoad = async ({ url }) => {
+  const rawAmUrl = env.FR_AM_URL;
+  const rawBaseUrl = env.FR_AM_BASE_URL;
+  const configuredWellknownUrl = env.FR_AM_WELLKNOWN_URL;
+
+  if (!rawAmUrl || (!rawBaseUrl && !configuredWellknownUrl)) {
     throw error(
       500,
-      'Login App is not configured. Ensure the required environment variables FR_AM_URL, FR_AM_COOKIE_NAME, FR_REALM_PATH, and FR_AM_WELLKNOWN_URL are set before starting the app.',
+      'Login App is not configured. Ensure the required environment variables FR_AM_URL, FR_AM_COOKIE_NAME, FR_REALM_PATH, and either FR_AM_BASE_URL or FR_AM_WELLKNOWN_URL are set before starting the app.',
     );
   }
 
-  try {
-    new URL(amUrl);
-  } catch {
-    throw error(500, 'Login App is not configured: FR_AM_URL must be an absolute URL.');
-  }
+  const amUrl = parseAbsoluteUrl(rawAmUrl, 'FR_AM_URL').toString();
+  const configuredBaseUrl = rawBaseUrl
+    ? parseAbsoluteUrl(rawBaseUrl, 'FR_AM_BASE_URL').toString()
+    : undefined;
+  const idmBaseUrl = env.FR_IDM_URL ?? amUrl;
 
-  const realmResolution = await resolveRealm(url, {
-    amUrl,
-    configuredRealmPath: env.FR_REALM_PATH,
-    configuredWellknownUrl,
-  });
+  const realmResolution = await resolveRealm(
+    url,
+    configuredBaseUrl
+      ? {
+          amUrl,
+          configuredRealmPath: env.FR_REALM_PATH,
+          configuredBaseUrl,
+          configuredWellknownUrl,
+        }
+      : {
+          amUrl,
+          configuredRealmPath: env.FR_REALM_PATH,
+          configuredWellknownUrl,
+        },
+  );
   if (realmResolution.kind === 'conflict') throw error(404, realmResolution.conflict);
 
   const journeyName = url.searchParams.get('journey') ?? env.FR_AM_JOURNEY_LOGIN ?? null;
@@ -87,7 +105,8 @@ export const load: LayoutServerLoad = async ({ url }) => {
     customBundleUrl,
     idmTheme,
     themeCatalog,
-    wellknown: realmResolution.wellknown,
+    serverConfig: realmResolution.serverConfig,
+    realmPath: realmResolution.requestedRealm,
     fallbackJourney: env.FR_AM_JOURNEY_LOGIN ?? null,
   };
 };

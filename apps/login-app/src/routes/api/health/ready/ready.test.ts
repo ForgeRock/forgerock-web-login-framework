@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // internal/constants.ts (imported transitively through sessions.ts) throws at
 // module load when these are missing, so the mock factory must provide them;
-// the per-test values below then drive discoveryUrl().
+// the per-test values below then drive readinessUrl().
 const mockEnv = vi.hoisted(
   () =>
     ({
@@ -23,6 +23,10 @@ const mockEnv = vi.hoisted(
 
 vi.mock('$app/environment', () => ({ building: false }));
 vi.mock('$env/dynamic/private', () => ({ env: mockEnv }));
+
+beforeEach(() => {
+  mockEnv.FR_AM_BASE_URL = undefined;
+});
 
 import { GET } from './+server';
 
@@ -89,7 +93,7 @@ describe('api/health/ready upstream probe', () => {
   });
 });
 
-describe('api/health/ready discovery URL resolution', () => {
+describe('api/health/ready readiness URL resolution', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
@@ -146,5 +150,24 @@ describe('api/health/ready discovery URL resolution', () => {
     expect(response.status).toBe(503);
     expect(JSON.parse(await response.text())).toEqual({ status: 'not-ready' });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('probes serverinfo through FR_AM_BASE_URL without wellknown', async () => {
+    mockEnv.FR_AM_URL = 'https://openam.example.com/am';
+    mockEnv.FR_AM_BASE_URL = 'https://login.example.com/am/';
+    mockEnv.FR_AM_COOKIE_NAME = 'iPlanetDirectoryPro';
+    mockEnv.FR_REALM_PATH = 'root';
+    mockEnv.FR_AM_WELLKNOWN_URL = undefined;
+
+    const fetchMock = mockFetchOnce(200);
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await GET(noEvent);
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://login.example.com/am/json/serverinfo/*',
+      expect.anything(),
+    );
   });
 });
