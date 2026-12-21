@@ -132,7 +132,8 @@ E2E tests and the login-app require AM connection details via `.env` or shell:
 - `FR_AM_URL`: ForgeRock AM base URL
 - `FR_AM_COOKIE_NAME`: AM session cookie name
 - `FR_REALM_PATH`: AM realm path
-- `FR_AM_WELLKNOWN_URL`: AM OIDC discovery URL used to validate app configuration
+- `FR_AM_BASE_URL`: optional absolute AM base URL for journey requests without well-known discovery; takes precedence for journeys when both URL settings are present
+- `FR_AM_WELLKNOWN_URL`: AM OIDC discovery URL, required for OAuth/OIDC and for journey configuration when `FR_AM_BASE_URL` is unset
 
 `FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are CI-only (repository
 secrets) for the Component API e2e tests — never needed in a local `.env`.
