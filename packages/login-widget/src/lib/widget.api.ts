@@ -82,7 +82,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
    * @function configure - Configures the widget and constructs its clients.
    * @param {WidgetConfigOptions} options - The configuration options for the widget
    * @returns {Promise<void>} Resolves once the Journey Client (and the OIDC client, if configured) is constructed
-   * @throws {Error} If `serverConfig.wellknown` is missing, if config is invalid (Zod), or if a client fails to construct
+   * @throws {Error} If required server configuration is missing, if config is invalid (Zod), or if a client fails to construct
    */
   async function configure(options: WidgetConfigOptions): Promise<void> {
     const serverConfig = serverConfigSchema.parse(options.serverConfig);
@@ -104,10 +104,13 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
 
     // initialize oidc client, if present
     if (options.oidcClient) {
+      if (!serverConfig.wellknown) {
+        throw new Error('serverConfig.wellknown is required when `oidcClient` is configured');
+      }
       oidcClientStore = createOidcClientStore(
         {
           ...options.oidcClient,
-          serverConfig,
+          serverConfig: { wellknown: serverConfig.wellknown },
         },
         middleware,
         logger,

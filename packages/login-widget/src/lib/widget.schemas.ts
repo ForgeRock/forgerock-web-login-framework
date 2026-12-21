@@ -16,22 +16,36 @@ import type {
 } from '@forgerock/oidc-client/types';
 
 /**
- * Runtime validation for the widget's top-level options; `serverConfig`, `logger`, `middleware`
- * All three reach both the journey and OIDC clients
+ * Runtime validation for widget options consumed by the journey and OIDC clients.
  */
 
-export const serverConfigSchema = z
-  .object({
-    wellknown: z
-      .string({
-        error: (issue) =>
-          issue.input === undefined
-            ? 'serverConfig.wellknown is required to configure the widget'
-            : 'serverConfig.wellknown must be a URL string',
-      })
-      .url({ message: 'serverConfig.wellknown must be a full URL' }),
+const wellknownSchema = z
+  .string({
+    error: (issue) =>
+      issue.input === undefined
+        ? 'serverConfig.wellknown is required to configure the widget'
+        : 'serverConfig.wellknown must be a URL string',
   })
-  .strict();
+  .url({ message: 'serverConfig.wellknown must be a full URL' });
+
+const baseUrlSchema = z
+  .string({
+    error: (issue) =>
+      issue.input === undefined
+        ? 'serverConfig.baseUrl is required when wellknown is not provided'
+        : 'serverConfig.baseUrl must be a URL string',
+  })
+  .url({ message: 'serverConfig.baseUrl must be a full URL' });
+
+export const serverConfigSchema = z.union([
+  z.object({ wellknown: wellknownSchema }).strict(),
+  z
+    .object({
+      baseUrl: baseUrlSchema,
+      wellknown: wellknownSchema.optional(),
+    })
+    .strict(),
+]);
 
 export const loggerConfigSchema = z
   .object({

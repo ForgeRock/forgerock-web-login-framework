@@ -26,8 +26,31 @@ describe('widget.schemas — serverConfigSchema', () => {
     ).toMatchObject({ wellknown: 'https://example.com/.well-known/openid-configuration' });
   });
 
-  it('rejects when wellknown is missing', () => {
+  it('parses a valid baseUrl without wellknown', () => {
+    expect(serverConfigSchema.parse({ baseUrl: 'https://example.com/am' })).toEqual({
+      baseUrl: 'https://example.com/am',
+    });
+  });
+
+  it('parses baseUrl and wellknown together', () => {
+    const config = {
+      baseUrl: 'https://example.com/am',
+      wellknown: 'https://example.com/.well-known/openid-configuration',
+    };
+    expect(serverConfigSchema.parse(config)).toEqual(config);
+  });
+
+  it('rejects when both baseUrl and wellknown are missing', () => {
     expect(() => serverConfigSchema.parse({})).toThrow(/required/i);
+  });
+
+  it('rejects a non-URL baseUrl even when wellknown is valid', () => {
+    expect(() =>
+      serverConfigSchema.parse({
+        baseUrl: 'not-a-url',
+        wellknown: 'https://example.com/.well-known/openid-configuration',
+      }),
+    ).toThrow(/baseUrl/i);
   });
 
   it('rejects a non-URL wellknown', () => {

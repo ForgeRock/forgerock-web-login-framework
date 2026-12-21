@@ -66,6 +66,7 @@ export interface Protect {
 export interface WidgetConfigOptions {
   // serverConfig, logger, and middleware are passed to both the journey and OIDC clients.
   serverConfig: z.infer<typeof serverConfigSchema>;
+  realmPath?: string;
   logger?: z.infer<typeof loggerConfigSchema>;
   middleware?: z.infer<typeof middlewareSchema>;
   storage?: z.infer<typeof storageConfigSchema>;
