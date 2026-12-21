@@ -323,6 +323,18 @@ describe('widgetApiFactory', () => {
   });
 
   describe('configure() — serverConfig is required', () => {
+    it('passes baseUrl and realmPath to journey-client', async () => {
+      const api = await importSubject();
+      const serverConfig = { baseUrl: 'https://example.com/am' };
+
+      await api.configure({ serverConfig, realmPath: 'alpha' });
+
+      expect(journeyMock).toHaveBeenCalledWith({
+        config: { serverConfig, realmPath: 'alpha' },
+        requestMiddleware: undefined,
+      });
+    });
+
     it('rejects when serverConfig.wellknown is missing', async () => {
       const api = await importSubject();
 

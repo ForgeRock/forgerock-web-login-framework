@@ -95,7 +95,10 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
 
     // initialize journey client
     journeyStore = initializeJourney(
-      { serverConfig },
+      {
+        serverConfig,
+        ...(options.realmPath !== undefined && { realmPath: options.realmPath }),
+      },
       { ...(options.captcha && { captcha: captchaConfigSchema.parse(options.captcha) }) },
       middleware,
       logger,
