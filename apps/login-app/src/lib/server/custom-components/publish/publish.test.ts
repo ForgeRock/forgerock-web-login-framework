@@ -11,8 +11,6 @@ import { Path } from '@effect/platform';
 import { NodeFileSystem } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 vi.mock('$app/environment', () => ({ building: false }));
-// Importing publish.ts pulls in auth.ts → core/constants.ts, which throws at
-// module load without AM connection details.
 vi.mock('$env/dynamic/private', () => ({
   env: {
     FR_AM_URL: 'https://am.example.com/am',
@@ -70,8 +68,10 @@ const failingWriterLayer = PublishLive.pipe(
   ),
 );
 
+const APP_ORIGIN = 'http://localhost:3000';
+
 const publishEffect = (body: ReturnType<typeof publishRequest>) =>
-  Effect.flatMap(Publish, (publisher) => publisher.publish(body));
+  Effect.flatMap(Publish, (publisher) => publisher.publish(body, APP_ORIGIN));
 
 const readUtf8 = (path: string) => readFile(path, 'utf8');
 
@@ -104,7 +104,7 @@ describe('PublishLive', () => {
       const pointer = yield* Effect.promise(() =>
         readUtf8(join(repoDir, 'config', 'manifest.json')),
       );
-      expect(JSON.parse(pointer)).toEqual({ customBundleUrl: '/bundle.js' });
+      expect(JSON.parse(pointer)).toEqual({ customBundleUrl: 'http://localhost:3000/bundle.js' });
     }),
   );
 

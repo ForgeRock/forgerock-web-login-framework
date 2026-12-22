@@ -54,6 +54,10 @@
         meta: { ...record.meta, name, displayName },
       });
     } catch (cause) {
+      if (isHttpError(cause) && cause.status === 401) {
+        window.location.reload();
+        return;
+      }
       status = '';
       error = isHttpError(cause) ? cause.body.message : 'Failed to save component';
       return;

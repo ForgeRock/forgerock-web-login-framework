@@ -7,37 +7,46 @@
  *
  * */
 
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { Effect } from 'effect';
 
 import { getComponent } from '$lib/server/custom-components/api/api';
+import {
+  removeAccessToken,
+  requireAccessToken,
+} from '$lib/server/custom-components/oidc/oidc.effects';
 import { ComponentApiLive } from '$lib/server/custom-components/runtime';
 import { findTab } from '../../tabs';
 
+import type { ComponentRecord } from '../../commands.remote';
 import type { PageServerLoad } from './$types';
 
-/**
- * Loads the record to edit. The [tab] segment selects the record type the tab shows;
- * the record's own id picks the entry. Unknown tab or failed fetch → error.
- */
-export const load: PageServerLoad = async ({ params, request }) => {
-  const tab = findTab(params.tab);
+export const load: PageServerLoad = async (event) => {
+  const tab = findTab(event.params.tab);
   if (!tab) {
-    throw error(404, `Unknown component tab: ${params.tab}`);
+    error(404, `Unknown component tab: ${event.params.tab}`);
   }
-  // The editor needs the concrete API type; for layout tabs the id exists in
-  // exactly one of the tab's types — resolve by fetching until found.
+
   for (const type of tab.types) {
+    const request = new Request(new URL(`/api/components/${type}/${event.params.id}`, event.url), {
+      method: 'GET',
+      headers: { authorization: `Bearer ${requireAccessToken(event.cookies)}` },
+    });
     const response = await Effect.runPromise(
-      Effect.provide(getComponent(request, type, params.id), ComponentApiLive),
+      Effect.provide(getComponent(request, type, event.params.id), ComponentApiLive),
     );
+    if (response.status === 401) {
+      removeAccessToken(event.cookies);
+      redirect(303, `${event.url.pathname}${event.url.search}`);
+    }
     if (response.status === 404) {
       continue;
     }
     if (!response.ok) {
-      throw error(response.status, `Failed to load component: ${await response.text()}`);
+      error(response.status, (await response.text()) || 'Component API request failed');
     }
-    return { tabId: tab.id, type, id: params.id, record: await response.json() };
+    const record = (await response.json()) as ComponentRecord;
+    return { tabId: tab.id, type, id: event.params.id, record };
   }
-  throw error(404, 'Component not found');
+  error(404, 'Component not found');
 };

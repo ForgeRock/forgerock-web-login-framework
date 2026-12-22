@@ -15,6 +15,9 @@
   import { createRecord, deleteRecord, publishBundle } from '../commands.remote';
 
   import type { PageData } from './$types';
+  import type { ComponentType } from '$lib/server/custom-components/api/api.schemas';
+
+  export let data: PageData;
 
   const TAB_LABELS: Record<string, string> = {
     stage: 'Stage Components',
@@ -33,8 +36,6 @@
     callback: 'Create Callback Component',
   };
 
-  export let data: PageData;
-
   let searchTerm = '';
   let confirmingId = '';
   let publishing = false;
@@ -47,7 +48,7 @@
   let createError = '';
   let createBusy = false;
 
-  $: createType = data.tabTypes[0];
+  $: createType = data.tabTypes[0] as ComponentType;
 
   let entries: typeof data.entries = data.entries;
 
@@ -69,6 +70,14 @@
     )
     .join('\n\n');
 
+  const reloadOnAuthExpiry = (cause: unknown): boolean => {
+    if (isHttpError(cause) && cause.status === 401) {
+      window.location.reload();
+      return true;
+    }
+    return false;
+  };
+
   const formatDate = (isoDate: string): string =>
     new Date(isoDate).toLocaleDateString('en-US', {
       month: 'short',
@@ -76,7 +85,7 @@
       year: 'numeric',
     });
 
-  async function remove(type: string, id: string): Promise<void> {
+  async function remove(type: ComponentType, id: string): Promise<void> {
     // Arm in place: re-rendering would collapse the open <details> menu.
     if (confirmingId !== id) {
       confirmingId = id;
@@ -88,7 +97,8 @@
     }
     try {
       await deleteRecord({ type, id });
-    } catch {
+    } catch (cause) {
+      reloadOnAuthExpiry(cause);
       return;
     }
     entries = entries.filter((candidate) => candidate.record.id !== id);
@@ -100,7 +110,10 @@
     try {
       await publishBundle(bundleCode);
       publishResult = 'Published ✓';
-    } catch {
+    } catch (cause) {
+      if (reloadOnAuthExpiry(cause)) {
+        return;
+      }
       publishResult = '';
     }
     publishing = false;
@@ -129,6 +142,9 @@
         },
       });
     } catch (cause) {
+      if (reloadOnAuthExpiry(cause)) {
+        return;
+      }
       createBusy = false;
       createError = isHttpError(cause) ? cause.body.message : 'Failed to create component';
       return;
