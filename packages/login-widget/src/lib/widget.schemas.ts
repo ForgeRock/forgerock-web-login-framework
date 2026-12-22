@@ -35,7 +35,10 @@ const baseUrlSchema = z
         ? 'serverConfig.baseUrl is required when wellknown is not provided'
         : 'serverConfig.baseUrl must be a URL string',
   })
-  .url({ message: 'serverConfig.baseUrl must be a full URL' });
+  .url({
+    message: 'serverConfig.baseUrl must be an HTTP(S) URL',
+    protocol: /^https?$/,
+  });
 
 export const serverConfigSchema = z.union([
   z.object({ wellknown: wellknownSchema }).strict(),

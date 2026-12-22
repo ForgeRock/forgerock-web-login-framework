@@ -54,8 +54,9 @@ export async function fetchServedRealm(amUrl: string): Promise<string | null> {
  *     → { kind: 'ok', requestedRealm: 'bravo', serverConfig }   (serverinfo answers '/')
  *
  * The conflict check runs before server config resolution. A rejected arrival
- * never computes one. Base mode skips discovery and retains an explicitly
- * configured well-known URL only for clients that still require it.
+ * never computes one. Base mode skips discovery and supplies an OIDC
+ * well-known URL only when explicitly configured, using the same realm-selection
+ * rules as discovery-only mode.
  */
 export async function resolveRealm(
   requestedUrl: URL,
@@ -67,6 +68,15 @@ export async function resolveRealm(
   const conflict = getCustomDomainConflict(requestedUrl, requestedRealm, servedRealm);
   if (conflict) return { kind: 'conflict', conflict };
 
+  const requestedWellknown = new URL(
+    `${env.amUrl.replace(/\/+$/, '')}${resolveOAuthRealmPath(
+      requestedRealm,
+    )}/.well-known/openid-configuration`,
+  ).toString();
+  const useRequestedWellknown =
+    requestedRealm !== normalizeRealm(env.configuredRealmPath) &&
+    isOriginInDefaultDomain(servedRealm);
+
   if (env.configuredBaseUrl !== undefined) {
     return {
       kind: 'ok',
@@ -74,24 +84,16 @@ export async function resolveRealm(
       serverConfig: {
         baseUrl: env.configuredBaseUrl,
         ...(env.configuredWellknownUrl && {
-          wellknown: new URL(env.configuredWellknownUrl, requestedUrl.origin).toString(),
+          wellknown: useRequestedWellknown
+            ? requestedWellknown
+            : new URL(env.configuredWellknownUrl, requestedUrl.origin).toString(),
         }),
       },
     };
   }
 
-  const requestedWellknown = new URL(
-    `${env.amUrl.replace(/\/+$/, '')}${resolveOAuthRealmPath(
-      requestedRealm,
-    )}/.well-known/openid-configuration`,
-  ).toString();
   const configuredWellknown = new URL(env.configuredWellknownUrl, requestedUrl.origin).toString();
-
-  const wellknown =
-    requestedRealm !== normalizeRealm(env.configuredRealmPath) &&
-    isOriginInDefaultDomain(servedRealm)
-      ? requestedWellknown
-      : configuredWellknown;
+  const wellknown = useRequestedWellknown ? requestedWellknown : configuredWellknown;
 
   return {
     kind: 'ok',

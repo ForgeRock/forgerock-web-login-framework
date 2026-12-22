@@ -53,6 +53,13 @@ describe('widget.schemas — serverConfigSchema', () => {
     ).toThrow(/baseUrl/i);
   });
 
+  it.each(['javascript:alert(1)', 'file:///tmp/am', 'ftp://example.com/am'])(
+    'rejects a non-HTTP(S) baseUrl: %s',
+    (baseUrl: string) => {
+      expect(() => serverConfigSchema.parse({ baseUrl })).toThrow(/baseUrl/i);
+    },
+  );
+
   it('rejects a non-URL wellknown', () => {
     expect(() => serverConfigSchema.parse({ wellknown: 'not-a-url' })).toThrow(/wellknown/i);
   });

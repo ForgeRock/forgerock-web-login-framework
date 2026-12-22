@@ -165,7 +165,7 @@ describe('resolveRealm', () => {
     });
   });
 
-  it('keeps the configured wellknown for OIDC in baseUrl mode', async () => {
+  it('derives a realm-qualified wellknown for OIDC in baseUrl mode', async () => {
     vi.mocked(fetch).mockResolvedValue(serverInfoBody('/'));
 
     await expect(
@@ -179,7 +179,7 @@ describe('resolveRealm', () => {
       serverConfig: {
         baseUrl: 'https://login.example.com/am',
         wellknown:
-          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+          'https://openam.example.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
       },
     });
   });

@@ -33,6 +33,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_OAUTH_PUBLIC_CLIENT: 'WebOAuthClient',
           // Required: AM returns `invalid_scope` when no scope is requested and no default is configured.
@@ -59,6 +60,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
           FR_OAUTH_PUBLIC_CLIENT: 'WebOAuthClient',
@@ -85,6 +87,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
           FR_OAUTH_PUBLIC_CLIENT: 'WebOAuthClient',
@@ -108,6 +111,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
           FR_AM_WELLKNOWN_URL: `${AM_URL}/oauth2/${AM_REALM}/.well-known/openid-configuration`,
@@ -138,6 +142,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: 'https://id.petrov.ca/am',
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
           FR_AM_WELLKNOWN_URL: `https://id.petrov.ca/am/oauth2/${AM_REALM}/.well-known/openid-configuration`,

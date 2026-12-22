@@ -32,6 +32,17 @@ function parseAbsoluteUrl(rawUrl: string, variableName: string): URL {
   }
 }
 
+function parseAbsoluteHttpUrl(rawUrl: string, variableName: string): URL {
+  const parsedUrl = parseAbsoluteUrl(rawUrl, variableName);
+  if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+    throw error(
+      500,
+      `Login App is not configured: ${variableName} must be an absolute HTTP(S) URL.`,
+    );
+  }
+  return parsedUrl;
+}
+
 export const load: LayoutServerLoad = async ({ url }) => {
   const rawAmUrl = env.FR_AM_URL;
   const rawBaseUrl = env.FR_AM_BASE_URL;
@@ -46,7 +57,7 @@ export const load: LayoutServerLoad = async ({ url }) => {
 
   const amUrl = parseAbsoluteUrl(rawAmUrl, 'FR_AM_URL').toString();
   const configuredBaseUrl = rawBaseUrl
-    ? parseAbsoluteUrl(rawBaseUrl, 'FR_AM_BASE_URL').toString()
+    ? parseAbsoluteHttpUrl(rawBaseUrl, 'FR_AM_BASE_URL').toString()
     : undefined;
   const idmBaseUrl = env.FR_IDM_URL ?? amUrl;
 

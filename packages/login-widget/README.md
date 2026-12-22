@@ -143,7 +143,7 @@ import Widget, { configure, journey } from '@forgerock/login-widget';
 
 // 1. Configure — async; awaiting it ensures both clients are ready before use
 await configure({
-  // REQUIRED unless serverConfig.baseUrl is used for explicit journey URLs
+  // REQUIRED in this example because oidcClient is configured
   serverConfig: {
     wellknown:
       'https://your-tenant.forgeblocks.com/am/oauth2/alpha/.well-known/openid-configuration',

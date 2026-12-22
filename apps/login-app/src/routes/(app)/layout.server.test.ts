@@ -160,4 +160,15 @@ describe('(app)/+layout.server.ts', () => {
       body: { message: expect.stringContaining('FR_AM_BASE_URL must be an absolute URL') },
     });
   });
+
+  it('rejects a non-HTTP(S) FR_AM_BASE_URL with the configuration error', async () => {
+    mockEnv.FR_AM_BASE_URL = 'javascript:alert(1)';
+
+    await expect(loadFrom('https://tenant.example.com/login/')).rejects.toMatchObject({
+      status: 500,
+      body: {
+        message: expect.stringContaining('FR_AM_BASE_URL must be an absolute HTTP(S) URL'),
+      },
+    });
+  });
 });

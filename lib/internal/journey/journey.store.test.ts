@@ -75,6 +75,17 @@ describe('journey.store (Journey Client configuration)', () => {
     );
   });
 
+  it.each(['javascript:alert(1)', 'file:///tmp/am', 'ftp://example.com/am'])(
+    'rejects a non-HTTP(S) baseUrl: %s',
+    async (baseUrl: string) => {
+      const { journeyClientConfigSchema } = await importSubject();
+
+      expect(journeyClientConfigSchema.safeParse({ serverConfig: { baseUrl } }).success).toBe(
+        false,
+      );
+    },
+  );
+
   it('forwards baseUrl and realmPath to Journey Client', async () => {
     const { getJourneyClient, setJourneyClientConfig } = await importSubject();
     const config = {
