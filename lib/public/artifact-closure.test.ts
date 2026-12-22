@@ -72,6 +72,7 @@ const ARTIFACT_INTERNAL_FILE_ALLOWLIST: string[] = [];
 const ARTIFACT_NPM_ALLOWLIST = [
   '@forgerock/journey-client',
   '@forgerock/protect',
+  '@forgerock/recognize',
   'qrcode',
   'svelte',
   'svelte/store',

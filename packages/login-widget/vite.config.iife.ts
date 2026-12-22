@@ -7,6 +7,7 @@ import tailwindcss from 'tailwindcss';
 import { defineConfig } from 'vite';
 
 import { customRegistry } from '../../lib/internal/journey/_utilities/registry/vite-plugin';
+import { recognizeVitePlugin } from '../../tools/recognize-vite.utilities.mjs';
 
 /**
  * IIFE build config — produces a self-contained bundle for <script> tag usage.
@@ -54,9 +55,11 @@ export default defineConfig({
       }),
       configFile: false,
     }),
+    recognizeVitePlugin(),
   ],
   resolve: {
     alias: {
+      '@forgerock/recognize': resolve('./src/lib/recognize.iife.ts'),
       '$internal/_utilities/i18n.utilities': resolve('../../lib/public') + '/i18n.utilities',
       '$internal/locale.store': resolve('../../lib/public') + '/locale.store',
       '$internal/locales': resolve('../../lib/public') + '/locales',

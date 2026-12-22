@@ -29,6 +29,7 @@
   import Metadata from '$public/journey/callbacks/metadata/metadata.svelte';
   import Password from '$public/journey/callbacks/password/password.svelte';
   import ValidatedCreatePassword from '$public/journey/callbacks/password/validated-create-password.svelte';
+  import PingOneRecognize from '$public/journey/callbacks/ping-one-recognize/ping-one-recognize.svelte';
   import PingProtectEvaluation from '$public/journey/callbacks/ping-protect-evaluation/ping-protect-evaluation.svelte';
   import PingProtectInitialize from '$public/journey/callbacks/ping-protect-initialize/ping-protect-initialize.svelte';
   import PollingWait from '$public/journey/callbacks/polling-wait/polling-wait.svelte';
@@ -59,6 +60,7 @@
     PasswordCallback,
     PingOneProtectEvaluationCallback,
     PingOneProtectInitializeCallback,
+    PingOneRecognizeCallback,
     PollingWaitCallback,
     ReCaptchaCallback,
     ReCaptchaEnterpriseCallback,
@@ -123,6 +125,7 @@
   let _DeviceProfileCallback: DeviceProfileCallback;
   let _RecaptchaCallback: ReCaptchaCallback;
   let _RecaptchaEnterpriseCallback: ReCaptchaEnterpriseCallback;
+  let _PingOneRecognize: PingOneRecognizeCallback;
   let _PingProtectEvaluation: PingOneProtectEvaluationCallback;
   let _PingProtectInitialize: PingOneProtectInitializeCallback;
   let _BaseCallback: BaseCallback;
@@ -193,6 +196,9 @@
         break;
       case callbackType.MetadataCallback:
         _MetadataCallback = props.callback as MetadataCallback;
+        break;
+      case callbackType.PingOneRecognizeCallback:
+        _PingOneRecognize = props.callback as PingOneRecognizeCallback;
         break;
       case callbackType.PingOneProtectEvaluationCallback:
         _PingProtectEvaluation = props.callback as PingOneProtectEvaluationCallback;
@@ -350,6 +356,9 @@
       callback: _RecaptchaEnterpriseCallback,
     }}
     <RecaptchaEnterprise {...newProps} />
+  {:else if cbType === callbackType.PingOneRecognizeCallback}
+    {@const newProps = { ...props, callback: _PingOneRecognize }}
+    <PingOneRecognize {...newProps} />
   {:else if cbType === callbackType.PingOneProtectEvaluationCallback}
     {@const newProps = {
       ...props,

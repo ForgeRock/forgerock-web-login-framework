@@ -80,6 +80,20 @@ e2e/
 └── package.json
 ```
 
+### Recognize tenant tests
+
+These are opt-in while the tenant is pre-release. They use fake camera permission
+to validate SDK failure serialization and one-shot self-submission; they cannot
+prove successful biometric authentication or enrollment.
+
+From an allowed preview origin (currently `https://localhost:3000`), run:
+
+```shell
+RECOGNIZE_E2E=true PLAYWRIGHT_TEST_BASE_URL=https://localhost:3000 \
+  pnpm --filter @forgerock/login-widget-e2e exec playwright test \
+  tests/widget/modal/widget-modal.ping-one-recognize.test.ts --project=chromium
+```
+
 ## CI Configuration
 
 In CI, tests run with **4-shard parallelism** across both macOS and Ubuntu:
@@ -101,13 +115,14 @@ pnpm ci:e2e -- --shard=1/4
 
 Tests connect to a ForgeRock AM instance. The Playwright config provides defaults, but CI uses secrets:
 
-| Variable                   | Description                                              |
-| -------------------------- | -------------------------------------------------------- |
-| `FR_AM_URL`                | ForgeRock AM base URL                                    |
-| `FR_AM_COOKIE_NAME`        | AM session cookie name                                   |
-| `FR_REALM_PATH`            | AM realm path                                            |
-| `FR_AM_WELLKNOWN_URL`      | AM OIDC discovery URL used to validate app configuration |
-| `PLAYWRIGHT_TEST_BASE_URL` | Override the app URL (default: `http://localhost:3000`)  |
+| Variable                   | Description                                               |
+| -------------------------- | --------------------------------------------------------- |
+| `FR_AM_URL`                | ForgeRock AM base URL                                     |
+| `FR_AM_COOKIE_NAME`        | AM session cookie name                                    |
+| `FR_REALM_PATH`            | AM realm path                                             |
+| `FR_AM_WELLKNOWN_URL`      | AM OIDC discovery URL used to validate app configuration  |
+| `PLAYWRIGHT_TEST_BASE_URL` | Override the app URL (default: `http://localhost:3000`)   |
+| `RECOGNIZE_E2E`            | Opt in to Recognize tenant failure-path tests with `true` |
 
 `FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** repository secrets. `oauth-token.ts` uses them to obtain real user OAuth tokens with authorization code + PKCE, rather than authorizing API calls with AM session cookies. Component API tests also require `FR_OAUTH_CONFIDENTIAL_CLIENT` and `FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET` for server-side introspection. The public client ID, scope, and callback URI used by the preview server and token helper are shared in `e2e/playwright.config.ts`.
 
