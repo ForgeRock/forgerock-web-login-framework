@@ -16,7 +16,12 @@ import type { Component } from 'svelte';
  * are forwarded by the mapper.
  */
 export interface CustomRegistryEntry {
-  component: Component;
+  // Component props vary across customer stages and callbacks. `Component<{}>` rejects
+  // required props, so use Svelte's generic top type for arbitrary component contracts.
+  // acceptedProps limits what reaches each component:
+  // https://svelte.dev/docs/svelte/typescript#The-Component-type
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  component: Component<any>;
   acceptedProps: string[];
 }
 
