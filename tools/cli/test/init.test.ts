@@ -174,6 +174,10 @@ describe('initProject — wrapper files + scaffold dirs', () => {
               .split('\n')
               .some((line) => line.trim().startsWith('custom/') && !line.trim().startsWith('#')),
           ).toBe(false);
+          const workspace = await readFile(join(targetDir, 'pnpm-workspace.yaml'), 'utf8');
+          expect(workspace).toContain("- 'themes'");
+          expect(workspace).toContain('catalog:\n  svelte: ^5.57.3');
+          expect(workspace).toContain("overrides:\n  vite>rollup: 'npm:@rollup/wasm-node'");
         }),
       ),
     ),

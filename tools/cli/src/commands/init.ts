@@ -22,6 +22,13 @@ const PNPM_WORKSPACE = `packages:
   - 'packages/*'
   - 'apps/*'
   - 'e2e'
+  - 'themes'
+
+catalog:
+  svelte: ^5.57.3
+
+overrides:
+  vite>rollup: 'npm:@rollup/wasm-node'
 `;
 
 /** Custom component directories scaffolded with `.gitkeep` at project init. */
