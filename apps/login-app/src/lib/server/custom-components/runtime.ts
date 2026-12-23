@@ -12,7 +12,6 @@ import { NodeFileSystem } from '@effect/platform-node';
 import { Layer } from 'effect';
 
 import { log } from '$server/logger.effects';
-import { getUserRolesFromSession } from '$server/sessions';
 import { AuthLive } from './auth/auth';
 import { type ComponentLogger, Log } from './log';
 import { PublishLive } from './publish/publish';
@@ -52,7 +51,7 @@ export const ComponentApiLive: Layer.Layer<
       Layer.provide(Path.layer),
       Layer.provide(LogLive),
     ),
-    AuthLive(getUserRolesFromSession),
+    AuthLive(),
     PublishLive.pipe(Layer.provide(writerLive)),
     LogLive,
   );

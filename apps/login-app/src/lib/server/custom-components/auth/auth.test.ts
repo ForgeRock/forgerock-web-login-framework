@@ -9,209 +9,188 @@
 
 import { it } from '@effect/vitest';
 vi.mock('$app/environment', () => ({ building: false }));
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
 import { ConfigProvider, Effect, Layer, Option } from 'effect';
-import { describe, expect, vi } from 'vitest';
+import { afterEach, describe, expect, vi } from 'vitest';
 
-vi.mock('$app/environment', () => ({ building: false }));
-vi.mock('$server/constants', () => ({ AM_COOKIE_NAME: 'iPlanetDirectoryPro' }));
+vi.mock('$server/constants', () => ({
+  AM_COOKIE_NAME: 'iPlanetDirectoryPro',
+  AM_DOMAIN_PATH: 'https://mock-tenant.forgeblocks.com/am',
+}));
 
-import { AM_COOKIE_NAME } from '$server/constants';
-import { Auth, AuthLive, extractSessionToken } from './auth';
+import { Auth, AuthLive } from './auth';
+import { extractBearerToken } from './auth.utilities';
 
 import type { AuthUser } from './auth';
-import type { AmSessionReader, ComponentAuthError } from './auth';
-import type { AmSession } from '$server/sessions';
+import type { ComponentAuthError } from './auth.errors';
 
-const adminReader: AmSessionReader = () =>
-  Promise.resolve({
-    userId: 'admin-user',
-    roles: ['ui-realm-admin'],
-    unreachable: false,
-  } satisfies AmSession);
+const introspectionPayload = {
+  active: true,
+  client_id: 'idmAdminClient',
+  realm: '/',
+  sub: 'admin-user',
+  authorization_result: { access: true },
+};
 
-const enduserReader: AmSessionReader = () =>
-  Promise.resolve({
-    userId: 'regular-user',
-    roles: ['ui-enduser'],
-    unreachable: false,
-  } satisfies AmSession);
+interface IntrospectionOverrides {
+  readonly active?: unknown;
+  readonly client_id?: unknown;
+  readonly sub?: unknown;
+  readonly realm?: unknown;
+  readonly authorization_result?: unknown;
+}
 
-const failingReader: AmSessionReader = () => Promise.reject(new Error('AM down'));
-
-const authenticateWith = (reader: AmSessionReader, request: Request, origin?: string) =>
-  Effect.flatMap(Auth, (auth) => auth.authenticate(request)).pipe(
-    Effect.provide(AuthLive(reader)),
-    Effect.provide(
-      Layer.setConfigProvider(
-        ConfigProvider.fromMap(new Map(origin === undefined ? [] : [['ORIGIN', origin]])),
-      ),
-    ),
+const authenticateWith = (request: Request, credentials?: { id: string; secret: string }) => {
+  const configuration = new Map<string, string>([
+    ['FR_REALM_PATH', 'root'],
+    ['FR_OAUTH_PUBLIC_CLIENT', 'idmAdminClient'],
+  ]);
+  if (credentials !== undefined) {
+    configuration.set('FR_OAUTH_CONFIDENTIAL_CLIENT', credentials.id);
+    configuration.set('FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET', credentials.secret);
+  }
+  return Effect.flatMap(Auth, (auth) => auth.authorize(request)).pipe(
+    Effect.provide(AuthLive()),
+    Effect.provide(Layer.setConfigProvider(ConfigProvider.fromMap(configuration))),
   );
+};
 
-/** Runs an authentication effect, moving its error into the success channel for assertions. */
-const runAuth = (reader: AmSessionReader, request: Request, origin?: string) =>
-  Effect.flip(authenticateWith(reader, request, origin));
+const authenticatedWith = (request: Request) =>
+  authenticateWith(request, { id: 'component-resource-client', secret: 'test-secret' });
 
-describe('extractSessionToken', () => {
-  it('reads a bearer token', () => {
-    const request = new Request('http://localhost/api', {
-      headers: { authorization: 'Bearer am-token-123' },
-    });
-    expect(Option.getOrNull(extractSessionToken(request))).toBe('am-token-123');
+const requestWithToken = (token: string) =>
+  new Request('http://localhost/api/components/callbacks', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
   });
 
-  it('reads the AM session cookie when no bearer token is present', () => {
-    const request = new Request('http://localhost/api', {
-      headers: { cookie: 'other=1; ' + AM_COOKIE_NAME + '=cookie-token; x=2' },
-    });
-    expect(Option.getOrNull(extractSessionToken(request))).toBe('cookie-token');
+const mockIntrospection = (overrides: IntrospectionOverrides = {}) => {
+  vi.stubGlobal('fetch', async () => Response.json({ ...introspectionPayload, ...overrides }));
+};
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('extractBearerToken', () => {
+  it('reads an OAuth bearer credential', () => {
+    expect(Option.getOrNull(extractBearerToken(requestWithToken('token')))).toBe('token');
   });
 
-  it('prefers the bearer token over the cookie', () => {
+  it('never reads an AM session cookie or a non-Bearer Authorization header', () => {
     const request = new Request('http://localhost/api', {
       headers: {
-        authorization: 'Bearer header-token',
-        cookie: `${AM_COOKIE_NAME}=cookie-token`,
+        cookie: 'iPlanetDirectoryPro=opaque-session',
+        authorization: 'Basic dXNlcjpwYXNz',
       },
     });
-    expect(Option.getOrNull(extractSessionToken(request))).toBe('header-token');
-  });
-
-  it('returns none when neither credential is present', () => {
-    const request = new Request('http://localhost/api');
-    expect(Option.isNone(extractSessionToken(request))).toBe(true);
-  });
-
-  it('returns none when the bearer credential is empty', () => {
-    // Headers trims trailing whitespace, so 'Bearer ' arrives as 'Bearer' — a header
-    // that does not match the 'Bearer ' scheme and no cookie, which must be none.
-    const request = new Request('http://localhost/api', {
-      headers: { authorization: 'Bearer ' },
-    });
-    expect(Option.isNone(extractSessionToken(request))).toBe(true);
-  });
-
-  it('returns none for a bearer header without the scheme prefix', () => {
-    const request = new Request('http://localhost/api', {
-      headers: { authorization: 'Bearer' },
-    });
-    expect(Option.isNone(extractSessionToken(request))).toBe(true);
+    expect(Option.isNone(extractBearerToken(request))).toBe(true);
   });
 });
 
-describe('AuthLive', () => {
-  it.effect('authenticates an AM admin session from a bearer token', () =>
+describe('AuthLive requires AM-authorized OAuth', () => {
+  it.effect('rejects a request with no credential', () =>
     Effect.gen(function* () {
-      const request = new Request('http://localhost/api/components/callbacks', {
-        method: 'POST',
-        headers: { authorization: 'Bearer am-token' },
-      });
-      const user: AuthUser = yield* authenticateWith(adminReader, request);
-      expect(user.uid).toBe('admin-user');
-    }),
-  );
-
-  it.effect('authenticates an AM admin session from the session cookie', () =>
-    Effect.gen(function* () {
-      const request = new Request('http://localhost/api/components/callbacks', {
-        method: 'GET',
-        headers: { cookie: `${AM_COOKIE_NAME}=cookie-token` },
-      });
-      const user: AuthUser = yield* authenticateWith(adminReader, request);
-      expect(user.uid).toBe('admin-user');
-    }),
-  );
-
-  it.effect('fails unauthenticated when no credential is present', () =>
-    Effect.gen(function* () {
-      const request = new Request('http://localhost/api/components/callbacks');
-      const error: ComponentAuthError = yield* runAuth(adminReader, request);
+      const error: ComponentAuthError = yield* Effect.flip(
+        authenticatedWith(new Request('http://localhost/api/components/callbacks')),
+      );
       expect(error._tag).toBe('AuthUnauthenticatedError');
     }),
   );
 
-  it.effect('fails unauthenticated when AM rejects the session', () =>
+  it.effect('rejects an AM session cookie without contacting AM', () =>
     Effect.gen(function* () {
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
       const request = new Request('http://localhost/api/components/callbacks', {
-        headers: { authorization: 'Bearer invalid' },
+        headers: { cookie: 'iPlanetDirectoryPro=legacy-session' },
       });
-      const rejectingReader: AmSessionReader = () =>
-        Promise.resolve({ userId: null, roles: [], unreachable: false } satisfies AmSession);
-      const error: ComponentAuthError = yield* runAuth(rejectingReader, request);
+      const error: ComponentAuthError = yield* Effect.flip(authenticatedWith(request));
+      expect(error._tag).toBe('AuthUnauthenticatedError');
+      expect(fetchMock).not.toHaveBeenCalled();
+    }),
+  );
+
+  it.effect('authenticates an authorized interactive admin token', () =>
+    Effect.gen(function* () {
+      mockIntrospection();
+      const user: AuthUser = yield* authenticatedWith(requestWithToken('opaque-token'));
+      expect(user.uid).toBe('admin-user');
+    }),
+  );
+
+  it.effect('rejects a token AM marks inactive', () =>
+    Effect.gen(function* () {
+      const fetchMock = vi.fn(() => Promise.resolve(Response.json({ active: false })));
+      vi.stubGlobal('fetch', fetchMock);
+      const error: ComponentAuthError = yield* Effect.flip(
+        authenticatedWith(requestWithToken('opaque-token')),
+      );
+      expect(error._tag).toBe('AuthUnauthenticatedError');
+      expect(fetchMock).toHaveBeenCalledOnce();
+    }),
+  );
+
+  it.effect('returns forbidden when AM policy denies the operation', () =>
+    Effect.gen(function* () {
+      mockIntrospection({ authorization_result: { access: false } });
+      const error: ComponentAuthError = yield* Effect.flip(
+        authenticatedWith(requestWithToken('token')),
+      );
+      expect(error._tag).toBe('AuthForbiddenError');
+    }),
+  );
+
+  it.effect('returns forbidden rather than guessing when AM omits the policy decision', () =>
+    Effect.gen(function* () {
+      mockIntrospection({ authorization_result: undefined });
+      const error: ComponentAuthError = yield* Effect.flip(
+        authenticatedWith(requestWithToken('token')),
+      );
+      expect(error._tag).toBe('AuthForbiddenError');
+    }),
+  );
+
+  it.effect('rejects a token issued to an unsupported client', () =>
+    Effect.gen(function* () {
+      mockIntrospection({ client_id: 'AICRemoteMCPClient' });
+      const error: ComponentAuthError = yield* Effect.flip(
+        authenticatedWith(requestWithToken('token')),
+      );
       expect(error._tag).toBe('AuthUnauthenticatedError');
     }),
   );
 
-  it.effect('fails forbidden for a valid session without an admin role', () =>
+  it.effect('reports unavailable when introspection credentials are missing', () =>
     Effect.gen(function* () {
-      const request = new Request('http://localhost/api/components/callbacks', {
-        headers: { authorization: 'Bearer enduser-token' },
-      });
-      const error = yield* Effect.flip(authenticateWith(enduserReader, request));
-      if (error._tag !== 'AuthForbiddenError') {
-        return yield* Effect.die(new Error(`Expected AuthForbiddenError, got ${error._tag}`));
-      }
-      expect(error.uid).toBe('regular-user');
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      const error: ComponentAuthError = yield* Effect.flip(
+        authenticateWith(requestWithToken('token')),
+      );
+      expect(error._tag).toBe('AuthUnavailableError');
+      expect(fetchMock).not.toHaveBeenCalled();
     }),
   );
 
-  it.effect('fails unavailable when AM cannot be reached', () =>
+  it.effect('does not report a resource-client authentication failure as a bad caller token', () =>
     Effect.gen(function* () {
-      const request = new Request('http://localhost/api/components/callbacks', {
-        headers: { authorization: 'Bearer any' },
-      });
-      const error: ComponentAuthError = yield* runAuth(failingReader, request);
+      vi.stubGlobal('fetch', async () => Response.json({}, { status: 401 }));
+      const error: ComponentAuthError = yield* Effect.flip(
+        authenticatedWith(requestWithToken('token')),
+      );
       expect(error._tag).toBe('AuthUnavailableError');
     }),
   );
 
-  it.effect('rejects a mutating cookie-carried request whose origin does not match', () =>
+  it.effect('reports AM unavailability', () =>
     Effect.gen(function* () {
-      const request = new Request('http://localhost:3000/api/components/callbacks', {
-        method: 'POST',
-        headers: {
-          cookie: `${AM_COOKIE_NAME}=cookie-token`,
-          origin: 'http://evil.example',
-        },
+      vi.stubGlobal('fetch', async () => {
+        throw new TypeError('fetch failed');
       });
-      const error: ComponentAuthError = yield* runAuth(
-        adminReader,
-        request,
-        'http://localhost:3000',
+      const error: ComponentAuthError = yield* Effect.flip(
+        authenticatedWith(requestWithToken('token')),
       );
-      expect(error._tag).toBe('AuthForbiddenError');
-      expect(error._tag === 'AuthForbiddenError' && error.uid).toBe('admin-user');
-    }),
-  );
-
-  it.effect(
-    'fails closed for a mutating cookie-carried request when ORIGIN is not configured',
-    () =>
-      Effect.gen(function* () {
-        const request = new Request('http://localhost:3000/api/components/callbacks', {
-          method: 'POST',
-          headers: {
-            cookie: `${AM_COOKIE_NAME}=cookie-token`,
-            origin: 'http://localhost:3000',
-          },
-        });
-        const error: ComponentAuthError = yield* runAuth(adminReader, request);
-        expect(error._tag).toBe('AuthUnavailableError');
-      }),
-  );
-
-  it.effect('allows a mutating cookie-carried request with a matching origin', () =>
-    Effect.gen(function* () {
-      const request = new Request('http://localhost:3000/api/components/callbacks', {
-        method: 'POST',
-        headers: {
-          cookie: `${AM_COOKIE_NAME}=cookie-token`,
-          origin: 'http://localhost:3000',
-        },
-      });
-      const user: AuthUser = yield* authenticateWith(adminReader, request, 'http://localhost:3000');
-      expect(user.uid).toBe('admin-user');
+      expect(error._tag).toBe('AuthUnavailableError');
     }),
   );
 });

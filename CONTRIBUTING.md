@@ -76,11 +76,13 @@ The login-app requires environment variables for connecting to a ForgeRock AM in
 Optional, only when working with the Custom Components API (see
 [apps/login-app/README.md](apps/login-app/README.md) for details):
 
-| Variable                | Description                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------ |
-| `COMPONENT_API_ENABLED` | Set to `true` to serve the Custom Components API under `/api/components/*` (disabled by default) |
-| `COMPONENT_CONFIG_DIR`  | Directory the API reads/writes component records; defaults to `/config/config`                   |
-| `ORIGIN`                | App origin; required for cookie-carried admin mutations when the API is enabled                  |
+| Variable                              | Description                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `COMPONENT_API_ENABLED`               | Set to `true` to serve the Custom Components API under `/api/components/*` (disabled by default) |
+| `COMPONENT_CONFIG_DIR`                | Directory the API reads/writes component records; defaults to `/config/config`                   |
+| `FR_OAUTH_PUBLIC_CLIENT`              | Public OAuth client used for editor sign-in and Component API token validation                   |
+| `FR_OAUTH_CONFIDENTIAL_CLIENT`        | Confidential client ID used for server-side AM introspection                                     |
+| `FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET` | Confidential introspection client secret                                                         |
 
 `FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** (repository
 secrets) for the Component API e2e tests — never needed in a local `.env`.

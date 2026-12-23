@@ -7,12 +7,7 @@
  *
  * */
 
-/**
- * Editor write commands (kit RPC). Each runs the Component API handler in-process
- * and delivers handler failures to the browser as kit HttpErrors (401/403/…), so
- * the pages try/catch instead of unwrapping result values. Reads go through the
- * routes' +page.server.ts loads, not through here.
- */
+/** Each command invokes the Component API handler in-process using the server-readable OAuth cookie. */
 
 import { error } from '@sveltejs/kit';
 import { Effect, Schema } from 'effect';
@@ -25,34 +20,91 @@ import {
   updateComponent,
 } from '$lib/server/custom-components/api/api';
 import { ComponentRecordSchema } from '$lib/server/custom-components/api/api.schemas';
+import { requireAccessToken } from '$lib/server/custom-components/oidc/oidc.effects';
 import { ComponentApiLive } from '$lib/server/custom-components/runtime';
 
-import type { ComponentMetaSchema } from '$lib/server/custom-components/api/api.schemas';
+import type {
+  ComponentMetaSchema,
+  ComponentType,
+} from '$lib/server/custom-components/api/api.schemas';
 import type { AuthService } from '$lib/server/custom-components/auth/auth';
 import type { ComponentLogger } from '$lib/server/custom-components/log';
 import type { PublishService } from '$lib/server/custom-components/publish/publish';
 import type { ComponentStoreApi } from '$lib/server/custom-components/store/store';
 
-/** The editor's record type — the API's own schema shape, not a hand copy. */
 export type ComponentRecord = typeof ComponentRecordSchema.Type;
-
-/** Client-editable metadata; the server owns id and dates. */
 export type ClientComponentMeta = typeof ComponentMetaSchema.Type;
 
-/** The services a Component API handler can require; ComponentApiLive provides them. */
 type HandlerServices = ComponentStoreApi | AuthService | PublishService | ComponentLogger;
 
-/**
- * Runs one handler with the real graph and decodes its response through `schema`.
- *
- *   handler = <200 '{"id":…}'>  →  returns the validated record
- *   handler = <404 'Not found'>  →  throws error(404, 'Not found')
- */
-const run = async <A, I>(
+/** handler = a Component API Effect, schema = the response schema → decoded result. */
+const run = async <Value, Encoded>(
   handler: Effect.Effect<Response, never, HandlerServices>,
-  schema: Schema.Schema<A, I>,
-): Promise<A> => {
+  schema: Schema.Schema<Value, Encoded>,
+): Promise<Value> => {
   const response = await Effect.runPromise(Effect.provide(handler, ComponentApiLive));
+  return decodeResponse(response, schema);
+};
+
+export const createRecord = command(
+  'unchecked',
+  async (input: {
+    type: ComponentType;
+    src: string;
+    meta: ClientComponentMeta;
+  }): Promise<ComponentRecord> =>
+    run(
+      createComponent(
+        handlerRequest('POST', `/${input.type}`, { src: input.src, meta: input.meta }),
+        input.type,
+      ),
+      ComponentRecordSchema,
+    ),
+);
+
+export const updateRecord = command(
+  'unchecked',
+  async (input: {
+    type: ComponentType;
+    id: string;
+    src: string;
+    meta: ComponentRecord['meta'];
+  }): Promise<ComponentRecord> => {
+    const { createdDate: _createdDate, modifiedDate: _modifiedDate, ...clientMeta } = input.meta;
+    return run(
+      updateComponent(
+        handlerRequest('PUT', `/${input.type}/${input.id}`, {
+          src: input.src,
+          meta: clientMeta,
+        }),
+        input.type,
+        input.id,
+      ),
+      ComponentRecordSchema,
+    );
+  },
+);
+
+export const deleteRecord = command(
+  'unchecked',
+  async (input: { type: ComponentType; id: string }): Promise<null> =>
+    run(
+      deleteComponent(handlerRequest('DELETE', `/${input.type}/${input.id}`), input.type, input.id),
+      Schema.Null,
+    ),
+);
+
+export const publishBundle = command(
+  'unchecked',
+  async (code: string): Promise<null> =>
+    run(publishComponent(handlerRequest('POST', '/publish', { code })), Schema.Null),
+);
+
+/** schema = ComponentRecordSchema, response = <200> with a record body → validated record. */
+const decodeResponse = async <Value, Encoded>(
+  response: Response,
+  schema: Schema.Schema<Value, Encoded>,
+): Promise<Value> => {
   const text = await response.text();
   if (!response.ok) {
     error(response.status, text || 'Component API request failed');
@@ -64,55 +116,21 @@ const run = async <A, I>(
   }
 };
 
-/**
- * Rebuilds the handler request for a command. Kit consumes the command's own body
- * (its { payload, refreshes } envelope), so the handler's JSON body is rebuilt from
- * the parsed argument while the browser's auth headers ride along. Content-Length
- * is dropped because it described kit's envelope, not this body.
- */
-const handlerRequest = (method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Request => {
+/** path = '/stages', method = 'POST' → canonical Request with cookie token as Bearer; no HTTP is sent. */
+const handlerRequest = (
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Request => {
   const event = getRequestEvent();
+  const token = requireAccessToken(event.cookies);
   const headers = new Headers(event.request.headers);
+  // The command envelope's length does not describe this reconstructed body.
   headers.delete('content-length');
-  return new Request(event.url, {
+  headers.set('authorization', `Bearer ${token}`);
+  return new Request(new URL(`/api/components${path}`, event.url), {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 };
-
-/** Creates a record; returns the created record with server-owned id and dates. */
-export const createRecord = command(
-  'unchecked',
-  async (input: { type: string; src: string; meta: ClientComponentMeta }) =>
-    run(
-      createComponent(handlerRequest('POST', { src: input.src, meta: input.meta }), input.type),
-      ComponentRecordSchema,
-    ),
-);
-
-/** Updates the record (server-owned dates are rejected by the API and stripped here). */
-export const updateRecord = command(
-  'unchecked',
-  async (input: { type: string; id: string; src: string; meta: ComponentRecord['meta'] }) => {
-    const { createdDate: _createdDate, modifiedDate: _modifiedDate, ...clientMeta } = input.meta;
-    return run(
-      updateComponent(
-        handlerRequest('PUT', { src: input.src, meta: clientMeta }),
-        input.type,
-        input.id,
-      ),
-      ComponentRecordSchema,
-    );
-  },
-);
-
-/** Deletes a record. */
-export const deleteRecord = command('unchecked', async (input: { type: string; id: string }) =>
-  run(deleteComponent(handlerRequest('DELETE'), input.type, input.id), Schema.Null),
-);
-
-/** Publishes one global bundle of component source code. */
-export const publishBundle = command('unchecked', async (code: string) =>
-  run(publishComponent(handlerRequest('POST', { code })), Schema.Null),
-);

@@ -16,6 +16,9 @@ const customDomainConfiguredUrl = 'http://localhost:4200';
 // Shared location for the Component API file e2e tests; the tests wipe it per run.
 export const componentsRepoDir = join(tmpdir(), 'login-app-components-e2e');
 export const componentsApiUrl = `${url.replace(/\/$/, '')}/api/components`;
+export const componentsRedirectUri = `${new URL(componentsApiUrl).origin}/editor/callback`;
+export const componentsPublicClientId = 'WebOAuthClient';
+export const componentsOauthScope = 'openid profile email';
 // This forgeblocks tenant serves IDM at the tenant root, not under /am — FR_IDM_URL defaults
 // to FR_AM_URL, which 404s against /openidm/config/ui/themerealm, so it must be overridden.
 const IDM_URL = 'https://openam-sdks.forgeblocks.com';
@@ -33,14 +36,16 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         env: {
           FR_AM_URL: AM_URL,
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
-          FR_OAUTH_PUBLIC_CLIENT: 'WebOAuthClient',
+          FR_OAUTH_PUBLIC_CLIENT: componentsPublicClientId,
           // Required: AM returns `invalid_scope` when no scope is requested and no default is configured.
-          FR_OAUTH_SCOPE: 'openid profile email',
+          FR_OAUTH_SCOPE: componentsOauthScope,
           FR_REALM_PATH: AM_REALM,
           FR_AM_WELLKNOWN_URL: `${AM_URL}/oauth2/${AM_REALM}/.well-known/openid-configuration`,
           COMPONENT_API_ENABLED: 'true',
-          ORIGIN: url,
           COMPONENT_CONFIG_DIR: join(componentsRepoDir, 'config'),
+          FR_OAUTH_CONFIDENTIAL_CLIENT: 'CustomComponentsConfidentialClient',
+          FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET:
+            process.env.FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET ?? '',
         },
       },
       // Dedicated server with FR_AM_WELLKNOWN_URL missing, so the config-error test can hit
@@ -60,8 +65,8 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
           FR_AM_URL: AM_URL,
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
-          FR_OAUTH_PUBLIC_CLIENT: 'WebOAuthClient',
-          FR_OAUTH_SCOPE: 'openid profile email',
+          FR_OAUTH_PUBLIC_CLIENT: componentsPublicClientId,
+          FR_OAUTH_SCOPE: componentsOauthScope,
           // Explicitly blank out rather than omit — SvelteKit's vite plugin backfills unset
           // vars from the root .env file during preview, which would mask this guard.
           FR_AM_WELLKNOWN_URL: '',
@@ -86,8 +91,8 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
           FR_AM_URL: AM_URL,
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
-          FR_OAUTH_PUBLIC_CLIENT: 'WebOAuthClient',
-          FR_OAUTH_SCOPE: 'openid profile email',
+          FR_OAUTH_PUBLIC_CLIENT: componentsPublicClientId,
+          FR_OAUTH_SCOPE: componentsOauthScope,
           FR_AM_WELLKNOWN_URL: `${AM_URL}/oauth2/${AM_REALM}/.well-known/openid-configuration`,
           FR_IDM_URL: IDM_URL,
           FR_AM_JOURNEY_LOGIN: 'TEST_ThemeE2E',
