@@ -71,6 +71,49 @@ test('builds outgoing edges for the repository Svelte route', async () => {
       'lib/internal/_effects/theme.effects.ts',
     ),
   );
+  assert.ok(
+    graph['apps/login-app/src/routes/(app)/register/+page.svelte'].includes(
+      'apps/login-app/src/lib/stages/index.ts',
+    ),
+  );
+  assert.ok(
+    graph['lib/internal/journey/_utilities/stage-mapper.effects.test.ts'].includes(
+      'custom/components/demo/stages/custom-login/custom-login.svelte',
+    ),
+  );
+});
+
+test('builds repository TypeScript edges using app-specific aliases', async () => {
+  const graph = await buildDependencyGraph(repositoryRoot);
+
+  assert.ok(
+    graph['apps/login-app/src/routes/api/tokens/+server.ts'].includes(
+      'apps/login-app/src/lib/server/sessions.ts',
+    ),
+  );
+});
+
+test('resolves aliases from multiple TypeScript project configs', async (context) => {
+  const rootDirectory = createFixture(context, {
+    '.madgerc': JSON.stringify({
+      fileExtensions: ['ts', 'svelte'],
+      tsConfigs: ['app/tsconfig.json', 'widget/tsconfig.json'],
+    }),
+    'app/tsconfig.json': JSON.stringify({
+      compilerOptions: { baseUrl: '.', paths: { '$app/*': ['./src/*'] } },
+    }),
+    'widget/tsconfig.json': JSON.stringify({
+      compilerOptions: { baseUrl: '.', paths: { '$widget/*': ['./src/*'] } },
+    }),
+    'app/entry.svelte': `<script lang="ts">import '$app/shared.ts'; import '$widget/shared.ts';</script>`,
+    'app/src/shared.ts': `export const app = true;`,
+    'widget/src/shared.ts': `export const widget = true;`,
+  });
+
+  const graph = await buildDependencyGraph(rootDirectory);
+
+  assert.ok(graph['app/entry.svelte'].includes('app/src/shared.ts'));
+  assert.ok(graph['app/entry.svelte'].includes('widget/src/shared.ts'));
 });
 
 test('detects a mixed Svelte and TypeScript cycle', async (context) => {

@@ -36,21 +36,29 @@ export const extractSvelteImportSpecifiers = (source) => {
 const loadConfiguration = (rootDirectory) => {
   const configPath = join(rootDirectory, '.madgerc');
   const configuration = existsSync(configPath) ? JSON.parse(readFileSync(configPath, 'utf8')) : {};
+  const { tsConfig, tsConfigs, ...madgeOptions } = configuration;
+  const tsConfigPaths = [
+    ...new Set(
+      [tsConfig, ...(tsConfigs ?? [])]
+        .filter(Boolean)
+        .map((tsConfigPath) => resolve(rootDirectory, tsConfigPath)),
+    ),
+  ];
 
   return {
-    ...configuration,
+    ...madgeOptions,
     baseDir: rootDirectory,
     fileExtensions: uniqueSorted([
       ...sourceFileExtensions,
       ...(configuration.fileExtensions ?? []),
     ]),
     excludeRegExp: configuration.excludeRegExp ?? defaultExcludePatterns,
-    tsConfig: configuration.tsConfig ? resolve(rootDirectory, configuration.tsConfig) : undefined,
+    tsConfigPaths,
   };
 };
 
-const loadCompilerOptions = (tsConfigPath) => {
-  if (!tsConfigPath) {
+const loadCompilerOptions = (rootDirectory, tsConfigPaths) => {
+  if (tsConfigPaths.length === 0) {
     return {
       module: ts.ModuleKind.ESNext,
       moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -58,25 +66,43 @@ const loadCompilerOptions = (tsConfigPath) => {
     };
   }
 
-  const configuration = ts.readConfigFile(tsConfigPath, ts.sys.readFile);
-  if (configuration.error) {
-    throw new Error(ts.flattenDiagnosticMessageText(configuration.error.messageText, '\n'));
-  }
+  const parsedConfigurations = tsConfigPaths.map((tsConfigPath) => {
+    const configuration = ts.readConfigFile(tsConfigPath, ts.sys.readFile);
+    if (configuration.error) {
+      throw new Error(ts.flattenDiagnosticMessageText(configuration.error.messageText, '\n'));
+    }
 
-  const parsedConfiguration = ts.parseJsonConfigFileContent(
-    configuration.config,
-    ts.sys,
-    dirname(tsConfigPath),
-  );
-  if (parsedConfiguration.errors.length > 0) {
-    throw new Error(
-      parsedConfiguration.errors
-        .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
-        .join('\n'),
+    const parsedConfiguration = ts.parseJsonConfigFileContent(
+      configuration.config,
+      ts.sys,
+      dirname(tsConfigPath),
     );
-  }
+    if (parsedConfiguration.errors.length > 0) {
+      throw new Error(
+        parsedConfiguration.errors
+          .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
+          .join('\n'),
+      );
+    }
 
-  return parsedConfiguration.options;
+    return { options: parsedConfiguration.options, tsConfigPath };
+  });
+
+  const paths = parsedConfigurations
+    .flatMap(({ options, tsConfigPath }) =>
+      Object.entries(options.paths ?? {}).flatMap(([alias, targets]) =>
+        targets.map((target) => [alias, resolve(options.baseUrl ?? dirname(tsConfigPath), target)]),
+      ),
+    )
+    .reduce(
+      (mergedPaths, [alias, target]) => ({
+        ...mergedPaths,
+        [alias]: uniqueSorted([...(mergedPaths[alias] ?? []), target]),
+      }),
+      {},
+    );
+
+  return { ...parsedConfigurations[0].options, baseUrl: rootDirectory, paths };
 };
 
 const toGraphPath = (rootDirectory, absolutePath) =>
@@ -154,9 +180,12 @@ const collectSvelteFiles = (rootDirectory, excludeRegExp) => {
 
 export const buildDependencyGraph = async (rootDirectory) => {
   const absoluteRoot = resolve(rootDirectory);
-  const configuration = loadConfiguration(absoluteRoot);
-  const compilerOptions = loadCompilerOptions(configuration.tsConfig);
-  const madgeResult = await madge(absoluteRoot, configuration);
+  const { tsConfigPaths, ...configuration } = loadConfiguration(absoluteRoot);
+  const compilerOptions = loadCompilerOptions(absoluteRoot, tsConfigPaths);
+  const madgeResult = await madge(absoluteRoot, {
+    ...configuration,
+    tsConfig: { options: compilerOptions },
+  });
   const madgeTree = madgeResult.obj();
 
   const exclusionPatterns = configuration.excludeRegExp.map((pattern) => new RegExp(pattern));
