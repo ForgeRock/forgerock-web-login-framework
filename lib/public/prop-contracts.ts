@@ -7,6 +7,7 @@
  **/
 
 import type {
+  BaseCallback,
   Callback,
   CallbackType,
   JourneyStep,
@@ -80,7 +81,7 @@ export type CallbackView = {
 export type { CallbackMetadata };
 
 /** Props the registry supplies to a custom callback override. */
-export interface CallbackProps<TCallback> {
+export interface CallbackProps<TCallback extends BaseCallback> {
   readonly callback: TCallback;
   readonly callbackMetadata: CallbackMetadata | null | undefined;
   readonly selfSubmitFunction: SelfSubmitFunction;

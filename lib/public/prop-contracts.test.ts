@@ -97,6 +97,13 @@ describe('callback prop contracts', () => {
     acceptCallbackView({ type: 'NameCallback', payload: { output: [{ name: 'prompt' }] } });
   });
 
+  it('rejects arbitrary callback types', () => {
+    // @ts-expect-error Registry callbacks must be Journey Client instances.
+    type UnsupportedCallbackProps = CallbackProps<string>;
+
+    expectTypeOf<UnsupportedCallbackProps['callback']>().toEqualTypeOf<string>();
+  });
+
   it('describes every prop forwarded by the callback registry', () => {
     expectTypeOf<CallbackProps<BaseCallback>>().toEqualTypeOf<RegistryCallbackProps>();
   });
