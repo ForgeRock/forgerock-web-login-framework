@@ -43,7 +43,7 @@
 
   import type {
     JourneyControls,
-    JourneyStepView,
+    JourneyStep,
     StageForm,
     StageMetadata,
     StageProps,
@@ -54,7 +54,7 @@
   export let formEl: HTMLFormElement | null = null;
   export let journey: JourneyControls;
   export let metadata: StageMetadata | null;
-  export let step: JourneyStepView;
+  export let step: JourneyStep;
 
   let alertNeedsFocus = false;
   let formMessageKey = '';

@@ -10,13 +10,13 @@
   import { initialize as initializeStyles } from '$public/style.store';
   import __COMPONENT_NAME_PASCAL__ from './__COMPONENT_SLUG__.svelte';
 
-  import type { JourneyControls, JourneyStepView, StageForm } from 'login-framework';
+  import type { JourneyControls, JourneyStep, StageForm } from 'login-framework';
 
   import type { StyleObject } from '$public/style.store';
 
   export let form: StageForm;
   export let journey: JourneyControls;
-  export let step: JourneyStepView;
+  export let step: JourneyStep;
   export let style: StyleObject = {};
 
   const callbackMetadata = buildCallbackMetadata(step, initCheckValidation(), undefined);

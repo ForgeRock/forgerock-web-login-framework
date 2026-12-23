@@ -8,21 +8,24 @@
 
 import { describe, expectTypeOf, it } from 'vitest';
 
-import type { BaseCallback, JourneyStep } from '@forgerock/journey-client/types';
+import type {
+  BaseCallback,
+  JourneyStep as ClientJourneyStep,
+} from '@forgerock/journey-client/types';
 
 import type {
-  CallbackMetadataView,
+  CallbackMetadata,
   CallbackProps,
   CallbackView,
   JourneyControls,
-  JourneyStepView,
+  JourneyStep,
   StageForm,
   StageMetadata,
   StageProps,
 } from './prop-contracts';
 import type { Maybe } from '$public/interfaces';
 import type {
-  CallbackMetadata,
+  CallbackMetadata as JourneyCallbackMetadata,
   JourneyStoreValue,
   SelfSubmitFunction,
   StageFormObject,
@@ -33,7 +36,7 @@ import type { StyleObject } from '$public/style.store';
 
 interface RegistryCallbackProps {
   readonly callback: BaseCallback;
-  readonly callbackMetadata: Maybe<CallbackMetadata>;
+  readonly callbackMetadata: Maybe<JourneyCallbackMetadata>;
   readonly selfSubmitFunction: SelfSubmitFunction;
   readonly stepMetadata: Maybe<StepMetadata>;
   readonly style: StyleObject;
@@ -49,8 +52,8 @@ describe('stage prop contracts', () => {
   });
 
   it('describes the step and metadata supplied by the runtime', () => {
-    expectTypeOf<JourneyStepView>().toEqualTypeOf<JourneyStep>();
-    expectTypeOf<StageProps['step']>().toEqualTypeOf<JourneyStep>();
+    expectTypeOf<JourneyStep>().toEqualTypeOf<ClientJourneyStep>();
+    expectTypeOf<StageProps['step']>().toEqualTypeOf<ClientJourneyStep>();
     expectTypeOf<StageMetadata>().toEqualTypeOf<NonNullable<JourneyStoreValue['metadata']>>();
     expectTypeOf<StageProps['metadata']>().toEqualTypeOf<JourneyStoreValue['metadata']>();
   });
@@ -60,7 +63,7 @@ describe('stage prop contracts', () => {
   });
 
   it('describes the complete metadata supplied to callbacks', () => {
-    expectTypeOf<CallbackMetadataView>().toEqualTypeOf<CallbackMetadata>();
+    expectTypeOf<CallbackMetadata>().toEqualTypeOf<JourneyCallbackMetadata>();
   });
 });
 

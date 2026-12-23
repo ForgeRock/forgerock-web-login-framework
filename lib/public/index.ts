@@ -18,7 +18,7 @@
 // ─── Prop contracts ──────────────────────────────────────────────────────────
 
 export type {
-  CallbackMetadataView,
+  CallbackMetadata,
   CallbackProps,
   CallbackView,
   ComponentStyle,
@@ -26,7 +26,7 @@ export type {
   FormStatus,
   JourneyControls,
   JourneyStartOptions,
-  JourneyStepView,
+  JourneyStep,
   StageForm,
   StageMetadata,
   StageProps,

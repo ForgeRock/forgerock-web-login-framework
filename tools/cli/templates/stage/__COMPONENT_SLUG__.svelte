@@ -23,7 +23,7 @@ A stage controls the layout and submission behaviour of an authentication step.
 
   import type {
     JourneyControls,
-    JourneyStepView,
+    JourneyStep,
     StageForm,
     StageMetadata,
     StageProps,
@@ -35,7 +35,7 @@ A stage controls the layout and submission behaviour of an authentication step.
   export let form: StageForm;
   export let journey: JourneyControls;
   export let metadata: StageMetadata | null;
-  export let step: JourneyStepView;
+  export let step: JourneyStep;
 
   let alertNeedsFocus = false;
   let formMessageKey = '';

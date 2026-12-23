@@ -26,7 +26,7 @@ import type { StyleObject } from './style.store';
 /**
  * Public prop shapes exported by the shared artifact. Stage contracts describe
  * the values supplied by the journey host. `CallbackMapper` consumes
- * `CallbackView` and `CallbackMetadataView` directly.
+ * `CallbackView` and `CallbackMetadata` directly.
  */
 
 /** How the widget host embeds the widget: full app, inline, or modal dialog. */
@@ -48,7 +48,7 @@ export type StageForm = StageFormObject;
 export type JourneyControls = StageJourneyObject;
 
 /** Current journey step supplied to a stage. */
-export type JourneyStepView = JourneyStep;
+export type { JourneyStep };
 
 /** Options for `JourneyControls.push`. */
 export type JourneyStartOptions = StartParam;
@@ -63,7 +63,7 @@ export interface StageProps {
   readonly form: StageForm;
   readonly journey: JourneyControls;
   readonly metadata: StageMetadata | null;
-  readonly step: JourneyStepView;
+  readonly step: JourneyStep;
 }
 
 type CallbackPayload = Readonly<Omit<Callback, 'type'>>;
@@ -77,12 +77,12 @@ export type CallbackView = {
 }[CallbackType];
 
 /** Per-callback metadata supplied to the real renderer. */
-export type CallbackMetadataView = CallbackMetadata;
+export type { CallbackMetadata };
 
 /** Props the registry supplies to a custom callback override. */
 export interface CallbackProps<TCallback> {
   readonly callback: TCallback;
-  readonly callbackMetadata: CallbackMetadataView | null | undefined;
+  readonly callbackMetadata: CallbackMetadata | null | undefined;
   readonly selfSubmitFunction: SelfSubmitFunction;
   readonly stepMetadata: StepMetadata | null | undefined;
   readonly style: StyleObject;

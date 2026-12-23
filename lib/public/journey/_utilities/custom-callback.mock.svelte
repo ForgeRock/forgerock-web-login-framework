@@ -8,10 +8,10 @@
 <script lang="ts">
   import type { NameCallback } from '@forgerock/journey-client/types';
 
-  import type { CallbackMetadataView } from '../../prop-contracts';
+  import type { CallbackMetadata } from '../../prop-contracts';
 
   export let callback: NameCallback;
-  export let callbackMetadata: CallbackMetadataView | null = null;
+  export let callbackMetadata: CallbackMetadata | null = null;
 </script>
 
 <label for="custom-name-input">Custom {callback.getPrompt()}</label>

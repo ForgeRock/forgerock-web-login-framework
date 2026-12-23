@@ -121,7 +121,7 @@ import type { CustomWrapperProps } from 'login-framework';
 | `formEl`         | `HTMLFormElement \| null`      | Reference bound to the form DOM element      |
 | `journey`        | `JourneyControls`              | Journey navigation and current loading state |
 | `metadata`       | `StageMetadata \| null`        | Step and callback metadata                   |
-| `step`           | `JourneyStepView`              | Current journey step                         |
+| `step`           | `JourneyStep`                  | Current journey step                         |
 
 Submit through `form.submit()`. Treat `journey.loading` as authoritative for
 in-flight submissions. When iterating callbacks, render one `CallbackMapper`
@@ -133,13 +133,13 @@ per callback with direct `callback`, `callbackMetadata`, `stepMetadata`, and
 Declare only the props your callback uses. The registry forwards recognized
 props declared with `export let`.
 
-| Prop                 | Description                                            |
-| -------------------- | ------------------------------------------------------ |
-| `callback`           | Callback instance supplied by Journey Client           |
-| `callbackMetadata`   | `CallbackMetadataView` for this callback, when present |
-| `style`              | Current framework styling configuration                |
-| `selfSubmitFunction` | Guarded self-submission callback, when present         |
-| `stepMetadata`       | Metadata for the current step                          |
+| Prop                 | Description                                        |
+| -------------------- | -------------------------------------------------- |
+| `callback`           | Callback instance supplied by Journey Client       |
+| `callbackMetadata`   | `CallbackMetadata` for this callback, when present |
+| `style`              | Current framework styling configuration            |
+| `selfSubmitFunction` | Guarded self-submission callback, when present     |
+| `stepMetadata`       | Metadata for the current step                      |
 
 Use callback-specific types from `@forgerock/journey-client/types`. Read and
 write callback values through the callback's public methods rather than
@@ -159,10 +159,10 @@ Production modules must not import those files to bypass the author boundary.
 import { Alert, Button, CallbackMapper, captureLinks, Form, interpolate, T } from 'login-framework';
 
 import type {
-  CallbackMetadataView,
+  CallbackMetadata,
   CustomWrapperProps,
   JourneyControls,
-  JourneyStepView,
+  JourneyStep,
   StageForm,
   StageMetadata,
   StageProps,

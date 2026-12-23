@@ -27,10 +27,10 @@
   import { interpolate, Stacked, textToKey } from 'login-framework';
 
   import type { NameCallback } from '@forgerock/journey-client/types';
-  import type { CallbackMetadataView } from 'login-framework';
+  import type { CallbackMetadata } from 'login-framework';
 
   export let callback: NameCallback;
-  export let callbackMetadata: CallbackMetadataView | null | undefined;
+  export let callbackMetadata: CallbackMetadata | null | undefined;
 
   // ─── Local reactive state ──────────────────────────────────────────────────
   let callbackType: string; // AM callback type string, e.g. "NameCallback"

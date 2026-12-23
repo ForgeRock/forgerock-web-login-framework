@@ -10,7 +10,7 @@
   import { initialize as initializeStyles } from '$public/style.store';
   import CustomLogin from './custom-login.svelte';
 
-  import type { JourneyControls, JourneyStepView, StageForm } from 'login-framework';
+  import type { JourneyControls, JourneyStep, StageForm } from 'login-framework';
 
   // ─── Props from Storybook args ────────────────────────────────────────────
   /** form — submission helpers; varies per story (Base, WithError, Loading). */
@@ -20,7 +20,7 @@
   export let journey: JourneyControls;
 
   /** step — the JourneyStep instance built from the mock AM response. */
-  export let step: JourneyStepView;
+  export let step: JourneyStep;
 
   /**
    * Initialize the links store with a placeholder Terms & Conditions URL.

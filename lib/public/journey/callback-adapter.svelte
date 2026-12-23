@@ -24,13 +24,13 @@
 
   import type { Maybe } from '$public/interfaces';
   import type { SelfSubmitFunction, StepMetadata } from '$public/journey/journey.interfaces';
-  import type { CallbackMetadataView, CallbackView } from '$public/prop-contracts';
+  import type { CallbackMetadata, CallbackView } from '$public/prop-contracts';
   import type { StyleObject } from '$public/style.store';
 
   /** A projected AM payload or callback instance supplied by the journey host. */
   export let callback: CallbackView | BaseCallback;
   /** Per-callback rendering metadata from the framework. */
-  export let callbackMetadata: CallbackMetadataView | undefined = undefined;
+  export let callbackMetadata: CallbackMetadata | undefined = undefined;
   /** Step metadata used for renderer behavior and guarded self-submission. */
   export let stepMetadata: Maybe<StepMetadata> = null;
   /** Runs the displayed step through the guarded submission lifecycle. */
