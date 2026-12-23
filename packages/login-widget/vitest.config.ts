@@ -55,7 +55,6 @@ export default defineConfig({
       $public: resolve('../../lib/public'),
       'login-framework': resolve('../../lib/public/index.ts'),
       $custom: resolve('../../custom/components'),
-      '$custom/*': resolve('../../custom/components/*'),
     },
   },
   plugins: [
