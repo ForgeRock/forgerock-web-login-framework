@@ -1,7 +1,7 @@
 import { McpServer, Tool, Toolkit } from '@effect/ai';
 import { Command } from '@effect/cli';
 import { NodeContext, NodeSink, NodeStream } from '@effect/platform-node';
-import { Cause, Effect, Layer, Logger, Option, Schema } from 'effect';
+import { Cause, Console, Effect, Layer, Logger, Option, Schema } from 'effect';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,6 +63,19 @@ function formatError(cause: Cause.Cause<unknown>): string {
 }
 
 const toolLayer = Layer.mergeAll(GithubReleaseLayer, NodeContext.layer);
+
+/** Human-readable MCP program output goes to stderr; stdout is reserved for JSON-RPC. */
+export const withMcpConsole = <A, E, R>(effect: Effect.Effect<A, E, R>): Effect.Effect<A, E, R> =>
+  Console.consoleWith((currentConsole) =>
+    Console.withConsole(effect, {
+      ...currentConsole,
+      log: currentConsole.error,
+      unsafe: {
+        ...currentConsole.unsafe,
+        log: currentConsole.unsafe.error,
+      },
+    }),
+  );
 
 const catchToolErrors = <A>(
   effect: Effect.Effect<A, unknown, FileSystem.FileSystem | Path.Path | Release>,

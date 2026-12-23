@@ -1,16 +1,24 @@
 import { NodeContext } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 import { Effect, Either, Option } from 'effect';
+import { execFile, spawn } from 'node:child_process';
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect } from 'vitest';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { afterEach, beforeAll, beforeEach, describe, expect } from 'vitest';
 
 import { scaffoldComponent } from '../src/commands/generate.js';
 import { initProject } from '../src/commands/init.js';
 import { handlerLayer, mcpToolkit } from '../src/mcp.js';
 
 import type { FileSystem } from '@effect/platform';
+
+const cliRootDirectory = fileURLToPath(new URL('..', import.meta.url));
+const cliExecutablePath = fileURLToPath(new URL('../dist/src/main.js', import.meta.url));
+const executeFile = promisify(execFile);
 
 const runEither = <A, E>(eff: Effect.Effect<A, E, FileSystem.FileSystem>) =>
   Effect.runPromise(
@@ -229,4 +237,71 @@ describe('MCP generation tool handlers', () => {
       expect(source).toContain('StageProps');
     }),
   );
+});
+
+describe('MCP stdio transport', () => {
+  beforeAll(async () => {
+    await executeFile('pnpm', ['run', 'build'], { cwd: cliRootDirectory });
+  });
+
+  it('keeps stdout as valid JSON-RPC during a tool call', { timeout: 10000 }, async () => {
+    await writeFile(
+      join(tmpDir, '.generator-version'),
+      `${JSON.stringify({ version: '1.0.0', generatedAt: new Date().toISOString() })}\n`,
+    );
+    const child = spawn(process.execPath, [cliExecutablePath, 'mcp'], {
+      cwd: cliRootDirectory,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString();
+    });
+    const send = (message: Record<string, unknown>) => {
+      child.stdin.write(`${JSON.stringify(message)}\n`);
+    };
+
+    try {
+      send({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-03-26',
+          capabilities: {},
+          clientInfo: { name: 'mcp-test', version: '1.0.0' },
+        },
+      });
+      await delay(750);
+      send({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} });
+      send({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: {
+          name: 'generate_callback',
+          arguments: { name: 'McpStdioCallback', directory: tmpDir },
+        },
+      });
+      await delay(1500);
+    } finally {
+      child.kill('SIGTERM');
+      await delay(100);
+    }
+
+    const responses = stdout
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line));
+    expect(responses.every((response) => response.jsonrpc === '2.0')).toBe(true);
+    const responseIds = responses
+      .filter((response) => response.id !== undefined)
+      .map((response) => response.id);
+    expect(responseIds).toEqual([1, 2]);
+    expect(stderr).toContain('Generating callback component: McpStdioCallback');
+  });
 });
