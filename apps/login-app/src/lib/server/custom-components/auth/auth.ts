@@ -14,11 +14,9 @@ import { authorizeRequest } from './auth.effects';
 import type { Effect as EffectResult } from 'effect/Effect';
 
 import type { ComponentAuthError } from './auth.errors';
+import type { AuthUser } from './auth.interfaces';
 
-/** The token subject authenticated and authorized by AM. */
-export interface AuthUser {
-  readonly uid: string;
-}
+export type { AuthUser } from './auth.interfaces';
 
 /** The Component API authentication service. */
 export interface AuthService {
