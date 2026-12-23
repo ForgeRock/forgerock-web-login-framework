@@ -5,6 +5,7 @@ import { isExcluded, isSandboxPath } from '../src/config/exclusions.js';
 describe('isExcluded', () => {
   it('excludes known files', () => {
     expect(isExcluded('.env')).toBe(true);
+    expect(isExcluded('apps/login-app/.env')).toBe(true);
     expect(isExcluded('.gitignore')).toBe(true);
     expect(isExcluded('pnpm-lock.yaml')).toBe(true);
     expect(isExcluded('CLAUDE.md')).toBe(true);

@@ -26,6 +26,7 @@ const EXCLUDED_PREFIXES = [
 
 const EXCLUDED_FILES = [
   '.env',
+  'apps/login-app/.env',
   '.gitignore',
   '.mcp.json',
   'pnpm-lock.yaml',
