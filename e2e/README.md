@@ -82,17 +82,27 @@ e2e/
 
 ### Recognize tenant tests
 
-These are opt-in while the tenant is pre-release. They use fake camera permission
-to validate SDK failure serialization and one-shot self-submission; they cannot
-prove successful biometric authentication or enrollment.
+These opt-in tests authenticate with a test tenant and verify that AM returns a
+`PingOneRecognizeCallback` with empty terminal input values. They stop at that
+node; they do not execute the SDK's biometric flow. Fake camera streams cannot
+validate the shipped SDK's anti-injection behavior.
 
-From an allowed preview origin (currently `https://localhost:3000`), run:
+Provide a test tenant with `RECOGNIZE_WELLKNOWN`, `RECOGNIZE_USERNAME`, and
+`RECOGNIZE_PASSWORD`. Use only a test account; never use production credentials.
+The tenant's OAuth client and CORS configuration must allow the preview origin and
+its `/callback` route.
 
 ```shell
-RECOGNIZE_E2E=true PLAYWRIGHT_TEST_BASE_URL=https://localhost:3000 \
+RECOGNIZE_E2E=true \
+RECOGNIZE_WELLKNOWN=https://tenant.example.com/am/oauth2/alpha/.well-known/openid-configuration \
+RECOGNIZE_USERNAME=your-test-user \
+RECOGNIZE_PASSWORD=your-test-password \
   pnpm --filter @forgerock/login-widget-e2e exec playwright test \
   tests/widget/modal/widget-modal.ping-one-recognize.test.ts --project=chromium
 ```
+
+The pre-release journey's reCAPTCHA takes time to initialize. Its
+`X-Requested-With` tenant bypass is documented in the test.
 
 ## CI Configuration
 
@@ -122,7 +132,10 @@ Tests connect to a ForgeRock AM instance. The Playwright config provides default
 | `FR_REALM_PATH`            | AM realm path                                             |
 | `FR_AM_WELLKNOWN_URL`      | AM OIDC discovery URL used to validate app configuration  |
 | `PLAYWRIGHT_TEST_BASE_URL` | Override the app URL (default: `http://localhost:3000`)   |
-| `RECOGNIZE_E2E`            | Opt in to Recognize tenant failure-path tests with `true` |
+| `RECOGNIZE_E2E`            | Opt in to Recognize tenant node-receipt tests with `true` |
+| `RECOGNIZE_WELLKNOWN`      | Recognize test tenant OIDC discovery URL                  |
+| `RECOGNIZE_USERNAME`       | Test-only Recognize username                              |
+| `RECOGNIZE_PASSWORD`       | Test-only Recognize password                              |
 
 `FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** repository secrets. `oauth-token.ts` uses them to obtain real user OAuth tokens with authorization code + PKCE, rather than authorizing API calls with AM session cookies. Component API tests also require `FR_OAUTH_CONFIDENTIAL_CLIENT` and `FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET` for server-side introspection. The public client ID, scope, and callback URI used by the preview server and token helper are shared in `e2e/playwright.config.ts`.
 

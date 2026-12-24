@@ -18,16 +18,8 @@
 
   export let callback: PingOneRecognizeCallback;
   export let selfSubmitFunction: Maybe<SelfSubmitFunction> = null;
-
-  let submitted = false;
-
-  const selfSubmit: Maybe<SelfSubmitFunction> = () => {
-    if (submitted) return;
-    submitted = true;
-    selfSubmitFunction?.();
-  };
 </script>
 
 <Centered>
-  <PingOneRecognize {callback} selfSubmitFunction={selfSubmit} />
+  <PingOneRecognize {callback} {selfSubmitFunction} />
 </Centered>

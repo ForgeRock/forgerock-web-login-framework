@@ -11,106 +11,114 @@ import { expect, test } from '@playwright/test';
 
 import { asyncEvents } from '../../utilities/async-events.js';
 
-// Opt in only when the tenant allows this preview origin. These tests use a
-// pre-release tenant and verify SDK failure serialization, not real biometrics.
+// Configure an explicitly opted-in, test-only tenant and account through the
+// environment. Never run these tests with production credentials.
 test.skip(
   process.env.RECOGNIZE_E2E !== 'true',
   'Set RECOGNIZE_E2E=true with an allowed local preview origin to run Recognize tenant tests.',
 );
 
-const recognizeTenantWellknown =
-  'https://openam-recognize-wip2.forgeblocks.com/am/oauth2/alpha/.well-known/openid-configuration';
-const recognizeUsername = 'sdkuser';
-const recognizePassword = 'Password1!';
+const recognizeWellknown = process.env.RECOGNIZE_WELLKNOWN;
+const recognizeUsername = process.env.RECOGNIZE_USERNAME;
+const recognizePassword = process.env.RECOGNIZE_PASSWORD;
 
 type RecognizeCallback = {
   input: Array<{ name: string; value: string }>;
   type: string;
 };
 
-const isRecognizeCallbackSubmission = (request: {
-  method: () => string;
-  postDataJSON: () => { callbacks?: RecognizeCallback[] } | null;
-  url: () => string;
-}) =>
-  request.method() === 'POST' &&
-  request.url().includes('/authenticate') &&
-  request.postDataJSON()?.callbacks?.[0]?.type === 'PingOneRecognizeCallback';
-
-test.use({
-  // The Recognize SDK runs in camera-only mode (its own UI steps are disabled).
-  // It gates its camera flow on `navigator.permissions.query({ name: 'camera' })`,
-  // which reports "prompt" under fake-UI headless Chromium even when getUserMedia
-  // succeeds — so the context permission must be granted explicitly (see below).
-  launchOptions: {
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
-  },
-});
+const isRecognizeCallbackResponse = (body: unknown): body is { callbacks: RecognizeCallback[] } => {
+  if (!body || typeof body !== 'object' || !('callbacks' in body)) return false;
+  const [callback] = Array.isArray(body.callbacks) ? body.callbacks : [];
+  return (
+    callback !== undefined &&
+    typeof callback === 'object' &&
+    'type' in callback &&
+    callback.type === 'PingOneRecognizeCallback' &&
+    'input' in callback &&
+    Array.isArray(callback.input) &&
+    callback.input.every(
+      (input: unknown) =>
+        input !== null &&
+        typeof input === 'object' &&
+        'name' in input &&
+        typeof input.name === 'string' &&
+        'value' in input &&
+        typeof input.value === 'string',
+    )
+  );
+};
 
 for (const journey of ['RecognizeAuthentication', 'RecognizeEnrollment'] as const) {
-  test(`Widget submits a PingOne Recognize SDK failure for ${journey}`, async ({ page }) => {
-    // This pre-release tenant branches around Recognize for the new SDK's
-    // X-Requested-With header. Keep this override test-local; replaying the same
-    // requests without that header exercises the intended Recognize SDK path.
-    await page.route('**/am/json/alpha/authenticate**', async (route) => {
+  test(`Widget receives the PingOne Recognize node for ${journey}`, async ({ page }) => {
+    // This pre-release tenant skips Recognize when X-Requested-With is absent.
+    // Remove the generic journey-client header only on tenant authentication
+    // requests so the live tests reach the Recognize path they are meant to test.
+    await page.route('**/am/json/*/authenticate**', async (route) => {
       const headers = { ...route.request().headers() };
       delete headers['x-requested-with'];
       await route.continue({ headers });
     });
 
-    // Register the terminal-callback listener before the component can mount so
-    // a fast SDK failure is never missed.
-    const recognizeRequestPromise = page.waitForRequest(isRecognizeCallbackSubmission);
+    // Capture AM's response before authentication starts. Stop at the Recognize
+    // node: the shipped SDK's anti-injection checks cannot use a fake camera.
+    const recognizeResponsePromise = page.waitForResponse(async (response) => {
+      if (
+        !response.ok() ||
+        response.request().method() !== 'POST' ||
+        !response.url().includes('/authenticate')
+      ) {
+        return false;
+      }
+      return isRecognizeCallbackResponse(await response.json());
+    });
 
     const { navigate } = asyncEvents(page);
     const query = new URLSearchParams({
       journey,
-      wellknown: recognizeTenantWellknown,
+      wellknown: recognizeWellknown!,
     });
 
     await navigate(`widget/modal?${query}`);
-    // The SDK polls navigator.permissions before starting its camera flow, so
-    // grant camera access only after navigation, before the modal mounts it.
-    await page.context().grantPermissions(['camera']);
     await page.getByRole('button', { name: 'Open Login Modal' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
 
-    // Authentication shows one field per step; enrollment shows both at once.
-    // The short settles mirror a human submission pace — the journey's reCAPTCHA
-    // evaluation rejects instantly-submitted credentials.
     const username = page.getByLabel('User Name').or(page.getByLabel('Username'));
     const password = page.getByLabel('Password');
     const next = page.getByRole('button', { name: 'Next' });
 
+    // Authentication shows one field per step; enrollment shows both at once.
+    // The pre-release journey's reCAPTCHA rejects immediate form submissions.
     await page.waitForTimeout(2_000);
-    await username.fill(recognizeUsername);
-    if (await password.isVisible().catch(() => false)) {
-      await password.fill(recognizePassword);
-    }
-    await next.click();
-    await page.waitForTimeout(2_000);
-
-    if (await password.isVisible().catch(() => false)) {
-      await password.fill(recognizePassword);
+    await username.fill(recognizeUsername!);
+    await expect(next).toBeEnabled();
+    if (journey === 'RecognizeEnrollment') {
+      await password.fill(recognizePassword!);
+      await next.click();
+    } else {
+      await next.click();
+      await expect(password).toBeVisible();
+      await page.waitForTimeout(2_000);
+      await password.fill(recognizePassword!);
+      await expect(next).toBeEnabled();
       await next.click();
     }
 
-    // The terminal listener registered before mounting remains reliable even
-    // when SDK failure unmounts the transient status shell immediately.
-    const recognizeRequest = await recognizeRequestPromise;
-    const callback = recognizeRequest.postDataJSON()?.callbacks?.[0];
-    expect(callback).toBeDefined();
+    const response = await recognizeResponsePromise;
+    const body: unknown = await response.json();
+    if (!isRecognizeCallbackResponse(body)) {
+      throw new Error('Expected AM to provide a PingOneRecognizeCallback.');
+    }
+    expect(body.callbacks).toHaveLength(1);
 
-    const inputs = Object.fromEntries(callback?.input.map((input) => [input.name, input.value]));
-    expect(inputs.IDToken1signedJwt).toBeFalsy();
-    expect(inputs.IDToken1recognizeId).toBeFalsy();
-    expect(inputs.IDToken1clientError).toBeTruthy();
-    expect(inputs.IDToken1clientErrorCode).toBeTruthy();
-
-    // The one-shot failure submission advances past the Recognize component.
-    const recognizeStatus = page
-      .getByRole('status')
-      .filter({ hasText: 'Preparing identity verification' });
-    await expect(recognizeStatus).not.toBeAttached({ timeout: 30_000 });
+    const inputs = Object.fromEntries(
+      body.callbacks[0].input.map((input) => [input.name, input.value]),
+    );
+    expect(inputs).toMatchObject({
+      IDToken1signedJwt: '',
+      IDToken1recognizeId: '',
+      IDToken1clientError: '',
+      IDToken1clientErrorCode: '',
+    });
   });
 }

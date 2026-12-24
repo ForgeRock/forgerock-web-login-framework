@@ -1,14 +1,19 @@
 import type {
+  RecognizeError,
   RecognizeSessionType,
   RecognizeWebComponentConfiguration,
+  RecognizeWebComponentEvent,
+  RecognizeWebComponentStepChangeEventDetail,
 } from '@forgerock/recognize/types';
+
+import type { LocaleStringKey } from '$public/locale.store';
 
 export type RecognizeOperation = 'AUTHENTICATE' | 'ENROLL';
 
-export type RecognizeStatusEvent =
-  | { type: 'recognition-start' }
-  | { type: 'step-change'; step: string }
-  | { type: 'video-frame-quality' };
+export type RecognizeStatusEvent = {
+  type: RecognizeWebComponentEvent['type'];
+  step?: RecognizeWebComponentStepChangeEventDetail['step'];
+};
 
 export function recognizeTypeForOperation(operation: RecognizeOperation): RecognizeSessionType {
   return operation === 'ENROLL' ? 'enroll' : 'auth';
@@ -58,20 +63,20 @@ export function recognizeSuccessValues(
   return { signedJwt: jwt, recognizeId };
 }
 
-export function recognizeFailureValues({ error }: { error: { code: number; message: string } }): {
+export function recognizeFailureValues({ error }: RecognizeError): {
   errorMessage: string;
   errorCode: string;
 } {
   return { errorMessage: error.message, errorCode: String(error.code) };
 }
 
-export function recognizeStatusForEvent(event: RecognizeStatusEvent): string | undefined {
-  if (event.type === 'recognition-start') return 'Verifying identity…';
+export function recognizeStatusForEvent(event: RecognizeStatusEvent): LocaleStringKey | undefined {
+  if (event.type === 'recognition-start') return 'recognitionVerifying';
   if (event.type === 'step-change' && event.step === 'camera-permission') {
-    return 'Allow camera access to continue.';
+    return 'recognitionCameraPermission';
   }
   if (event.type === 'step-change' && event.step === 'server-computation') {
-    return 'Securely verifying your identity…';
+    return 'recognitionServerComputation';
   }
   return undefined;
 }
@@ -115,7 +120,12 @@ const recognizeOptionKeys = [
   'wasmBinaryURL',
   'wasmDataURL',
   'wasmScriptURL',
-] as const;
+] as const satisfies readonly RecognizeOptionKey[];
+
+type RecognizeOptionKey = keyof Omit<
+  RecognizeWebComponentConfiguration,
+  'customer' | 'serviceURL' | 'transactionData'
+>;
 
 function decodeBase64Url(value: string): string {
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/');

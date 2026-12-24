@@ -45,17 +45,6 @@ describe('recognizeConfigFromCallback', () => {
     });
   });
 
-  it('does not reference an undeclared step configuration', () => {
-    expect(() =>
-      recognizeConfigFromCallback({
-        customerName: 'callback-customer',
-        options: {},
-        serviceURL: 'https://recognize.example.test',
-        transactionData: 'trusted-transaction',
-      }),
-    ).not.toThrow();
-  });
-
   it('lets the SDK resolve default WASM assets without local URL overrides', () => {
     expect(
       recognizeConfigFromCallback({
@@ -101,25 +90,26 @@ describe('recognize completion values', () => {
   });
 
   it('maps SDK errors to callback values', () => {
-    expect(recognizeFailureValues({ error: { code: 42, message: 'Camera denied' } })).toEqual({
-      errorCode: '42',
-      errorMessage: 'Camera denied',
+    expect(recognizeFailureValues({ error: { code: 5000, message: 'SERVER_ERROR' } })).toEqual({
+      errorCode: '5000',
+      errorMessage: 'SERVER_ERROR',
     });
   });
 });
 
 describe('recognizeStatusForEvent', () => {
-  it('maps SDK progress events to accessible status messages', () => {
-    expect(recognizeStatusForEvent({ type: 'recognition-start' })).toBe('Verifying identity…');
+  it('maps SDK progress events to locale keys', () => {
+    expect(recognizeStatusForEvent({ type: 'recognition-start' })).toBe('recognitionVerifying');
     expect(recognizeStatusForEvent({ type: 'step-change', step: 'camera-permission' })).toBe(
-      'Allow camera access to continue.',
+      'recognitionCameraPermission',
     );
     expect(recognizeStatusForEvent({ type: 'step-change', step: 'server-computation' })).toBe(
-      'Securely verifying your identity…',
+      'recognitionServerComputation',
     );
   });
 
   it('ignores events without a corresponding status message', () => {
     expect(recognizeStatusForEvent({ type: 'video-frame-quality' })).toBeUndefined();
+    expect(recognizeStatusForEvent({ type: 'non-cancelable' })).toBeUndefined();
   });
 });

@@ -8,7 +8,7 @@ import tailwindcss from 'tailwindcss';
 import { defineConfig } from 'vite';
 
 import { customRegistry } from '../../lib/internal/journey/_utilities/registry/vite-plugin';
-import { recognizeVitePlugin } from '../../tools/recognize-vite.utilities.mjs';
+import { recognizeVitePlugin } from '../../tools/recognize-vite.utilities';
 
 export default defineConfig({
   // Isolated tsconfig for esbuild — avoids dependency on .svelte-kit/tsconfig.json.

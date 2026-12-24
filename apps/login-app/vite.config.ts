@@ -4,7 +4,7 @@ import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
 import { customRegistry } from '../../lib/internal/journey/_utilities/registry/vite-plugin';
-import { recognizeVitePlugin } from '../../tools/recognize-vite.utilities.mjs';
+import { recognizeVitePlugin } from '../../tools/recognize-vite.utilities';
 import { facadePath, SVELTE_FACADES } from './src/lib/server/custom-components/import-map.config';
 
 import type { Plugin, UserConfig } from 'vite';

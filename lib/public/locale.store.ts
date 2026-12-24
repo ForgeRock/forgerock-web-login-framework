@@ -102,7 +102,10 @@ export const stringsSchema = z
     provideCustomQuestion: z.string(),
     qrCodeNotWorking: z.string(),
     qrCodeFailedToRender: z.string(),
-    qrCodeImportFailure: z.string(),
+    recognitionCameraPermission: z.string(),
+    recognitionPreparing: z.string(),
+    recognitionServerComputation: z.string(),
+    recognitionVerifying: z.string(),
     redirectingTo: z.string(),
     registerButton: z.string(),
     registerHeader: z.string(),
@@ -124,6 +127,7 @@ export const stringsSchema = z
     shouldContainALowercase: z.string(),
     shouldContainASymbol: z.string(),
     showPassword: z.string(),
+    qrCodeImportFailure: z.string(),
     signalsEvaluation: z.string(),
     skipButton: z.string(),
     sn: z.string(),
@@ -179,3 +183,5 @@ export function initialize(userLocale?: z.infer<typeof partialStringsSchema>) {
   }
   return stringsSchema;
 }
+
+export type LocaleStringKey = keyof z.infer<typeof stringsSchema>;

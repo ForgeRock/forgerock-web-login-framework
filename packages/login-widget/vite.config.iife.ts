@@ -7,7 +7,6 @@ import tailwindcss from 'tailwindcss';
 import { defineConfig } from 'vite';
 
 import { customRegistry } from '../../lib/internal/journey/_utilities/registry/vite-plugin';
-import { recognizeVitePlugin } from '../../tools/recognize-vite.utilities.mjs';
 
 /**
  * IIFE build config — produces a self-contained bundle for <script> tag usage.
@@ -55,7 +54,6 @@ export default defineConfig({
       }),
       configFile: false,
     }),
-    recognizeVitePlugin(),
   ],
   resolve: {
     alias: {
