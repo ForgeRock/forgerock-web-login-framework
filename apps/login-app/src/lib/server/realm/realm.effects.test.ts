@@ -13,7 +13,7 @@ vi.mock('$env/dynamic/private', () => ({
   env: {
     FR_AM_URL: 'https://am.example.com/am',
     FR_AM_COOKIE_NAME: 'iPlanetDirectoryPro',
-    FR_REALM_PATH: 'alpha',
+    FR_REALM_PATH: 'root',
   },
 }));
 

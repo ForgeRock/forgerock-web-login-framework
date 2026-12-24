@@ -69,7 +69,9 @@ export async function resolveRealm(
   if (conflict) return { kind: 'conflict', conflict };
 
   const requestedWellknown = new URL(
-    `${env.amUrl.replace(/\/+$/, '')}${resolveOAuthRealmPath()}/.well-known/openid-configuration`,
+    `${env.amUrl.replace(/\/+$/, '')}${resolveOAuthRealmPath(
+      requestedRealm,
+    )}/.well-known/openid-configuration`,
   ).toString();
   const useRequestedWellknown =
     requestedRealm !== normalizeRealm(env.configuredRealmPath) &&
