@@ -75,6 +75,56 @@ describe('journey.store (Journey Client configuration)', () => {
     );
   });
 
+  it.each(['javascript:alert(1)', 'file:///tmp/am', 'ftp://example.com/am'])(
+    'rejects a non-HTTP(S) baseUrl: %s',
+    async (baseUrl: string) => {
+      const { journeyClientConfigSchema } = await importSubject();
+
+      expect(journeyClientConfigSchema.safeParse({ serverConfig: { baseUrl } }).success).toBe(
+        false,
+      );
+    },
+  );
+
+  it('forwards baseUrl and realmPath to Journey Client', async () => {
+    const { getJourneyClient, setJourneyClientConfig } = await importSubject();
+    const config = {
+      serverConfig: {
+        baseUrl: 'https://example.com/am',
+        wellknown: 'https://example.com/.well-known/openid-configuration',
+      },
+      realmPath: 'alpha',
+    };
+    journeyMock.mockResolvedValue({});
+
+    setJourneyClientConfig(config);
+    await getJourneyClient();
+
+    expect(journeyMock).toHaveBeenCalledWith({
+      config,
+      requestMiddleware: undefined,
+    });
+  });
+
+  it('resets the cached promise when baseUrl or realmPath changes', async () => {
+    const { getJourneyClient, setJourneyClientConfig } = await importSubject();
+    journeyMock.mockResolvedValue({});
+
+    setJourneyClientConfig({ serverConfig: { baseUrl: 'https://one.example.com/am' } });
+    await getJourneyClient();
+
+    setJourneyClientConfig({ serverConfig: { baseUrl: 'https://two.example.com/am' } });
+    await getJourneyClient();
+
+    setJourneyClientConfig({
+      serverConfig: { baseUrl: 'https://two.example.com/am' },
+      realmPath: 'alpha',
+    });
+    await getJourneyClient();
+
+    expect(journeyMock).toHaveBeenCalledTimes(3);
+  });
+
   it('setJourneyClientConfig() is a no-op when called without a config and no prior config exists', async () => {
     const { setJourneyClientConfig } = await importSubject();
     expect(setJourneyClientConfig()).toBeUndefined();

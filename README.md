@@ -52,7 +52,7 @@ import Widget, { configure, journey } from '@forgerock/login-widget';
 
 // configure() is async — await it before calling journey().start() or any other API
 await configure({
-  // REQUIRED — the well-known URL, shared by the journey and OIDC clients
+  // This example uses well-known discovery for both clients
   serverConfig: {
     wellknown:
       'https://your-tenant.forgeblocks.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
@@ -69,6 +69,10 @@ new Widget({ target: document.getElementById('widget-root') });
 
 journey().start();
 ```
+
+Journeys can also use `serverConfig.baseUrl` with the top-level `realmPath` instead of well-known
+discovery. See [server configuration](packages/login-widget/README.md#server-configuration) for
+`baseUrl` precedence and OIDC requirements.
 
 For the full API reference — including modal/inline form factors, component lifecycle, user management, styling, and content configuration — see the **[Widget API Documentation](packages/login-widget/README.md)**.
 

@@ -33,6 +33,10 @@
 - [Complete Widget API](#complete-widget-api)
   - [Widget](#widget)
   - [Configuration](#configuration)
+    - [Server configuration](#server-configuration)
+    - [Logger](#logger)
+    - [OIDC Client Options](#oidc-client-options)
+    - [Storage](#storage)
   - [Journey](#journey)
   - [Component](#component)
   - [User](#user)
@@ -139,7 +143,7 @@ import Widget, { configure, journey } from '@forgerock/login-widget';
 
 // 1. Configure — async; awaiting it ensures both clients are ready before use
 await configure({
-  // REQUIRED — the well-known URL, shared by the journey and OIDC clients
+  // REQUIRED in this example because oidcClient is configured
   serverConfig: {
     wellknown:
       'https://your-tenant.forgeblocks.com/am/oauth2/alpha/.well-known/openid-configuration',
@@ -262,7 +266,7 @@ import { configure } from '@forgerock/login-widget';
 
 // configure() is async — await it before calling any other Widget API
 await configure({
-  // REQUIRED — the well-known URL, shared by the journey and OIDC clients
+  // This example uses well-known discovery for both clients
   serverConfig: {
     wellknown:
       'https://your-tenant.forgeblocks.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
@@ -292,10 +296,35 @@ await configure({
 For external custom components, pass only a static `customComponents.url`.
 
 > **Migration note (2.0.0):** The `forgerock` config object has been replaced by `oidcClient`.
-> Endpoint discovery is now driven by `serverConfig.wellknown`, shared by the journey and OIDC
-> clients — `baseUrl`, `realmPath`, `timeout`, and `support` are no longer used. `clientId` and
-> `redirectUri` are required when configuring `oidcClient`; `scope` defaults to `'openid'`. `tokenStore` has
-> moved to a top-level `storage` option.
+> Endpoint discovery uses `serverConfig.wellknown` by default. Explicit journey URLs are supported
+> through `serverConfig.baseUrl` and the top-level `realmPath`; `timeout` and `support` are no longer
+> used. `clientId` and `redirectUri` are required when configuring `oidcClient`; `scope` defaults to
+> `'openid'`. `tokenStore` has moved to a top-level `storage` option.
+
+#### Server configuration
+
+Provide either `serverConfig.wellknown` or `serverConfig.baseUrl`:
+
+| Property    | Location       | Description                                                                                                                                      |
+| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `wellknown` | `serverConfig` | OIDC discovery URL. Required when `baseUrl` is absent and whenever `oidcClient` is configured.                                                   |
+| `baseUrl`   | `serverConfig` | AM base URL used to construct journey endpoints without discovery. Takes precedence over `wellknown` for journey requests when both are present. |
+| `realmPath` | Top level      | Optional AM realm path used with `baseUrl`, such as `alpha` or `alpha/bravo`.                                                                    |
+
+```js
+await configure({
+  serverConfig: {
+    baseUrl: 'https://your-tenant.forgeblocks.com/am',
+  },
+  realmPath: 'alpha',
+});
+
+// Disable OAuth and user-info requests when wellknown is omitted.
+const journeyEvents = journey({ oauth: false, user: false });
+```
+
+Add `serverConfig.wellknown` alongside `baseUrl` when using `oidcClient`, OAuth/OIDC tokens, user
+info, or logout. OIDC discovery still uses `wellknown`; it cannot be derived from `baseUrl`.
 
 #### Logger
 
