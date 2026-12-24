@@ -13,6 +13,7 @@
   "dependencies": {
     "@forgerock/login-widget": "workspace:*",
     "@forgerock/oidc-client": "catalog:",
+    "@forgerock/recognize": "0.0.0-beta-20261217150506",
     "@forgerock/sdk-logger": "catalog:",
     "@forgerock/sdk-oidc": "catalog:",
     "@forgerock/sdk-utilities": "catalog:"

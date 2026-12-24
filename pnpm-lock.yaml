@@ -70,6 +70,9 @@ importers:
       '@forgerock/protect':
         specifier: ^2.3.1
         version: 2.3.1
+      '@forgerock/recognize':
+        specifier: 0.0.0-beta-20261217150506
+        version: 0.0.0-beta-20261217150506(vite@5.4.21(@types/node@26.6.11)(terser@5.51.4))
       '@forgerock/storage':
         specifier: ^2.3.1
         version: 2.3.1
@@ -202,6 +205,9 @@ importers:
       '@forgerock/oidc-client':
         specifier: 'catalog:'
         version: 2.3.1(react-redux@9.3.0(@types/react@19.2.14)(react@19.2.4)(redux@5.0.1))(react@19.2.4)
+      '@forgerock/recognize':
+        specifier: 0.0.0-beta-20261217150506
+        version: 0.0.0-beta-20261217150506(vite@5.4.21(@types/node@26.6.11)(terser@5.51.4))
       '@forgerock/sdk-logger':
         specifier: 'catalog:'
         version: 2.3.1
@@ -308,6 +314,9 @@ importers:
       '@forgerock/protect':
         specifier: ^2.3.1
         version: 2.3.1
+      '@forgerock/recognize':
+        specifier: 0.0.0-beta-20261217150506
+        version: 0.0.0-beta-20261217150506(vite@5.4.21(@types/node@26.6.3)(terser@5.51.4))
       '@forgerock/storage':
         specifier: ^2.3.1
         version: 2.3.1
@@ -473,6 +482,9 @@ packages:
   '@ampproject/remapping@2.3.0':
     resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
     engines: {node: '>=6.0.0'}
+
+  '@aracna/core@1.5.0':
+    resolution: {integrity: sha512-eU7xRvSl0I5XBp9VEOZUgrkDzd9Vew/umDj/pL3nrbmpaXEU662mIfC/2jtUbbW16mazXCCb2McCKtVQWNkqXg==}
 
   '@babel/code-frame@7.29.17':
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
@@ -1220,6 +1232,14 @@ packages:
 
   '@forgerock/protect@2.3.1':
     resolution: {integrity: sha512-UAOZ6/zLKs0sa8TXEMcEVXixYB10ztUeDriVwhWurDKveyF06krnvvvI2/ZvqwodT08XDoam13Tv5tez2e8zEg==}
+
+  '@forgerock/recognize@0.0.0-beta-20261217150506':
+    resolution: {integrity: sha512-vLcYLA07DHirLcLE6LDdrSVEpi4whQQnwSKLjAdUFpSG1rNMJO65cOw83wz0aOk0Bd5s7SjFk4Nq+5mjp388Ew==}
+    peerDependencies:
+      vite: ^7.3.6
+    peerDependenciesMeta:
+      vite:
+        optional: true
 
   '@forgerock/sdk-logger@2.3.1':
     resolution: {integrity: sha512-KOoPugEFQgWozccUkR8bKOvhDJviwavCe6hLNC8RJsbEF60NRZvxVZHEiwpkTHJY5C0sVsi9+85Avqlvfz2v8Q==}
@@ -3074,6 +3094,10 @@ packages:
     resolution: {integrity: sha512-U71cyTamuh1CRNCfpGY6to28lxvNwPG4Guz/EVjgf3Jmzv0vlDp1atT9eS5dDjMYHucpHbWns6Lwf3BKz6svdw==}
     engines: {node: '>= 0.6'}
 
+  cookie@1.1.1:
+    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
+    engines: {node: '>=18'}
+
   corser@2.0.1:
     resolution: {integrity: sha512-utCYNzRSQIZNPIcGZdQc92UVJYAhtGAteCFg0yRaFm8f0P+CPtyGyHXJcGXnffjCybUCEx3FQ2G7U3/o9eIkVQ==}
     engines: {node: '>= 0.4.0'}
@@ -4803,6 +4827,11 @@ packages:
   mz@2.7.0:
     resolution: {integrity: sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==}
 
+  nanoid@5.1.16:
+    resolution: {integrity: sha512-kVrnsrJqMR8+oLJnGEmSWw9BivK5mt7H3FZatVRjrc5wGqFYuBxX1yG7+A7Gi5AefkX6t/oCkizcQgpu0cY1dQ==}
+    engines: {node: ^18 || >=20}
+    hasBin: true
+
   nanoid@6.0.1:
     resolution: {integrity: sha512-3wVS3i51pE2pi1k5FFL/95BGfVS0kSsvDVuGXHOtxox/TywUmtgq+3qiTOTbs9J7KfHaXPiN171k/A6dBnaXFw==}
     engines: {node: ^22 || ^24 || >=26}
@@ -5440,6 +5469,9 @@ packages:
   reusify@1.1.0:
     resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
     engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
+
+  rfc4648@1.5.4:
+    resolution: {integrity: sha512-rRg/6Lb+IGfJqO05HZkN50UtY7K/JhxJag1kP23+zyMfrvoB0B7RWv06MbOzoc79RgCdNTiUaNsTT1AJZ7Z+cg==}
 
   rfdc@1.4.1:
     resolution: {integrity: sha512-q1b3N5QkRUWUl7iyylaaj3kOpIT0N2i9MqIEQXP73GVsN9cw3fdx8X63cEmWhJGi2PPCF23Ijp7ktmd39rawIA==}
@@ -6476,6 +6508,12 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
+  '@aracna/core@1.5.0':
+    dependencies:
+      cookie: 1.1.1
+      nanoid: 5.1.16
+      rfc4648: 1.5.4
+
   '@babel/code-frame@7.29.17':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.17
@@ -7248,6 +7286,18 @@ snapshots:
       - react-redux
 
   '@forgerock/protect@2.3.1': {}
+
+  '@forgerock/recognize@0.0.0-beta-20261217150506(vite@5.4.21(@types/node@26.6.11)(terser@5.51.4))':
+    dependencies:
+      '@aracna/core': 1.5.0
+    optionalDependencies:
+      vite: 5.4.21(@types/node@26.6.11)(terser@5.51.4)
+
+  '@forgerock/recognize@0.0.0-beta-20261217150506(vite@5.4.21(@types/node@26.6.3)(terser@5.51.4))':
+    dependencies:
+      '@aracna/core': 1.5.0
+    optionalDependencies:
+      vite: 5.4.21(@types/node@26.6.3)(terser@5.51.4)
 
   '@forgerock/sdk-logger@2.3.1':
     dependencies:
@@ -9362,6 +9412,8 @@ snapshots:
   convert-source-map@2.0.0: {}
 
   cookie@0.6.0: {}
+
+  cookie@1.1.1: {}
 
   corser@2.0.1: {}
 
@@ -11481,6 +11533,8 @@ snapshots:
       object-assign: 4.1.1
       thenify-all: 1.6.0
 
+  nanoid@5.1.16: {}
+
   nanoid@6.0.1: {}
 
   napi-postinstall@0.3.4: {}
@@ -12113,6 +12167,8 @@ snapshots:
       signal-exit: 4.1.0
 
   reusify@1.1.0: {}
+
+  rfc4648@1.5.4: {}
 
   rfdc@1.4.1: {}
 

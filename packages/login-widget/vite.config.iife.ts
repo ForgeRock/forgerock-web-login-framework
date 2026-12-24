@@ -57,6 +57,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      '@forgerock/recognize': resolve('./src/lib/recognize.iife.ts'),
       '$internal/_utilities/i18n.utilities': resolve('../../lib/public') + '/i18n.utilities',
       '$internal/locale.store': resolve('../../lib/public') + '/locale.store',
       '$internal/locales': resolve('../../lib/public') + '/locales',
