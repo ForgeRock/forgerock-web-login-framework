@@ -38,12 +38,12 @@
     runInitialEntry,
   } from './login-entry.effects';
 
+  import type { JourneyClientConfig } from '@forgerock/journey-client/types';
+
   import type { JourneyStore } from '$public/journey/journey.interfaces';
 
-  type JourneyInitialization = NonNullable<Parameters<typeof initializeJourney>[0]>;
-
   export let data: {
-    journeyConfig: JourneyInitialization;
+    journeyConfig: JourneyClientConfig;
     fallbackJourney?: string | null;
     redirectParams?: { goto?: string; gotoOnFail?: string; realm?: string };
     content: Record<string, string>;
