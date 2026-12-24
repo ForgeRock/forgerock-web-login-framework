@@ -1,27 +1,23 @@
 <!--
-  Story wrapper for the __COMPONENT_NAME__ callback. Mounts the component
-  with default metadata so it can render in isolation inside Storybook.
+  Story wrapper for the __COMPONENT_NAME__ callback.
 -->
 
 <script lang="ts">
-  import {
-    type BaseCallback,
-    type CallbackMetadata,
-    Centered,
-    type Maybe,
-    type SelfSubmitFunction,
-    type StepMetadata,
-    type StyleObject,
-  } from '$login-framework';
+  import Centered from '$components/primitives/box/centered.svelte';
   import __COMPONENT_NAME_PASCAL__ from './__COMPONENT_SLUG__.svelte';
 
-  export let callback: BaseCallback;
-  export let callbackMetadata: Maybe<CallbackMetadata> = undefined;
-  export let style: StyleObject = {};
-  export let selfSubmitFunction: Maybe<SelfSubmitFunction> = null;
-  export let stepMetadata: Maybe<StepMetadata> = null;
+  import type { BaseCallback } from '@forgerock/journey-client/types';
+  import type { CallbackProps } from 'login-framework';
 
-  const defaultCallbackMetadata: CallbackMetadata = {
+  type ComponentProps = CallbackProps<BaseCallback>;
+
+  export let callback: ComponentProps['callback'];
+  export let callbackMetadata: ComponentProps['callbackMetadata'] = null;
+  export let selfSubmitFunction: ComponentProps['selfSubmitFunction'] = () => {};
+  export let stepMetadata: ComponentProps['stepMetadata'] = null;
+  export let style: ComponentProps['style'] = {};
+
+  const defaultCallbackMetadata: NonNullable<ComponentProps['callbackMetadata']> = {
     derived: {
       canForceUserInputOptionality: false,
       isFirstInvalidInput: false,
@@ -33,7 +29,7 @@
     idx: 0,
   };
 
-  const defaultStepMetadata: StepMetadata = {
+  const defaultStepMetadata: NonNullable<ComponentProps['stepMetadata']> = {
     derived: {
       isStepSelfSubmittable: () => false,
       isUserInputOptional: false,

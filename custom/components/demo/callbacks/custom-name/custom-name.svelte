@@ -5,7 +5,7 @@
 
   DEMO COMPONENT
   ──────────────
-  Copy this file into experimental/custom/callbacks/<your-name>/ to create your
+  Copy this file into custom/components/callbacks/<your-name>/ to create your
   own callback override or extension, then rebuild with `pnpm build:widget`.
 
   HOW OVERRIDES WORK
@@ -17,28 +17,20 @@
     "NameCallback" → this component
 
   callback-mapper.svelte checks that registry first, so this component renders
-  instead of the core NameCallback input for every step that contains one.
+  instead of the built-in NameCallback renderer for every step that contains one.
 -->
 
 <script lang="ts">
   // ─── SDK types ─────────────────────────────────────────────────────────────
   // ─── Framework imports ──────────────────────────────────────────────────────
-  /**
-   * Import everything you need from '$login-framework' — the framework's centralized
-   * exports for custom components. No need to reach into internal aliases like
-   * $internal, $components, or $journey directly.
-   *
-   * Available exports (see experimental/custom/login-framework.ts for the full list):
-   */
-  import { interpolate, Stacked, textToKey } from '$login-framework';
+  /** Use the curated framework entry instead of internal aliases. */
+  import { interpolate, Stacked, textToKey } from 'login-framework';
 
   import type { NameCallback } from '@forgerock/journey-client/types';
+  import type { CallbackMetadata } from 'login-framework';
 
-  import type { CallbackMetadata, Maybe } from '$login-framework';
-
-  // ─── Prop contract ──────────────────────────────────────────────────────────
   export let callback: NameCallback;
-  export let callbackMetadata: Maybe<CallbackMetadata>;
+  export let callbackMetadata: CallbackMetadata | null | undefined;
 
   // ─── Local reactive state ──────────────────────────────────────────────────
   let callbackType: string; // AM callback type string, e.g. "NameCallback"

@@ -13,13 +13,6 @@ import {
   StageNameSchema,
 } from '../src/commands/generate.js';
 
-import type { FileSystem, Path } from '@effect/platform';
-
-// ── Helpers for integration tests ──────────────────────────────────────────
-
-const runEffect = <A, E>(eff: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>) =>
-  Effect.runPromise(Effect.provide(eff, NodeContext.layer) as Effect.Effect<A, E, never>);
-
 /** Creates the minimal on-disk structure that `scaffoldComponent` requires. */
 async function createMinimalProject(dir: string): Promise<void> {
   // .generator-version required by assertValidProject
@@ -29,8 +22,8 @@ async function createMinimalProject(dir: string): Promise<void> {
     'utf8',
   );
   // empty custom component dirs (scaffoldComponent scans these)
-  await mkdir(join(dir, 'experimental', 'custom', 'callbacks'), { recursive: true });
-  await mkdir(join(dir, 'experimental', 'custom', 'stages'), { recursive: true });
+  await mkdir(join(dir, 'custom', 'components', 'callbacks'), { recursive: true });
+  await mkdir(join(dir, 'custom', 'components', 'stages'), { recursive: true });
   // registry output dir (the framework's Vite plugin writes custom-registry.ts here)
   await mkdir(join(dir, 'lib', 'public', 'journey', '_utilities', 'registry'), {
     recursive: true,
@@ -57,85 +50,199 @@ describe('scaffoldComponent — template substitution', () => {
     await rm(tmpDir, { recursive: true, force: true });
   });
 
-  it('replaces __COMPONENT_NAME_PASCAL__ in callback template files', async () => {
-    await runEffect(scaffoldComponent('callback', 'MyCallback', tmpDir));
+  it.effect('replaces __COMPONENT_NAME_PASCAL__ in callback template files', () =>
+    Effect.gen(function* () {
+      yield* scaffoldComponent('callback', 'MyCallback', tmpDir);
 
-    const componentFile = join(
-      tmpDir,
-      'experimental',
-      'custom',
-      'callbacks',
-      'my-callback',
-      'my-callback.svelte',
-    );
-    const content = await readFile(componentFile, 'utf8');
-
-    expect(content).not.toContain('__COMPONENT_NAME_PASCAL__');
-    expect(content).toContain('MyCallback');
-    expect(content).toContain('@forgerock/journey-client/types');
-    expect(content).not.toContain('@forgerock/javascript-sdk');
-  });
-
-  it('replaces __COMPONENT_NAME_PASCAL__ with toPascalCase(name) for stage names with spaces', async () => {
-    await runEffect(scaffoldComponent('stage', 'My Login Stage', tmpDir));
-
-    const componentFile = join(
-      tmpDir,
-      'experimental',
-      'custom',
-      'stages',
-      'my-login-stage',
-      'my-login-stage.svelte',
-    );
-    const content = await readFile(componentFile, 'utf8');
-    const utilityContent = await readFile(
-      join(
+      const componentFile = join(
         tmpDir,
-        'experimental',
         'custom',
-        'stages',
-        'my-login-stage',
-        'my-login-stage.utilities.ts',
-      ),
-      'utf8',
-    );
+        'components',
+        'callbacks',
+        'my-callback',
+        'my-callback.svelte',
+      );
+      const content = yield* Effect.promise(() => readFile(componentFile, 'utf8'));
 
-    expect(content).not.toContain('__COMPONENT_NAME_PASCAL__');
-    expect(utilityContent).toContain('formatMyLoginStageLabel');
-    expect(content).toContain('Name: My Login Stage');
-    expect(content).not.toContain('@forgerock/javascript-sdk');
-  });
+      expect(content).not.toContain('__COMPONENT_NAME_PASCAL__');
+      expect(content).toContain('MyCallback');
+      expect(content).toContain('@forgerock/journey-client/types');
+      expect(content).not.toContain('@forgerock/javascript-sdk');
+    }).pipe(Effect.provide(NodeContext.layer)),
+  );
 
-  it('replaces __COMPONENT_NAME_PASCAL__ in utilities.ts and utilities.test.ts', async () => {
-    await runEffect(scaffoldComponent('callback', 'JWTLogin', tmpDir));
+  it.effect(
+    'replaces __COMPONENT_NAME_PASCAL__ with toPascalCase(name) for stage names with spaces',
+    () =>
+      Effect.gen(function* () {
+        yield* scaffoldComponent('stage', 'My Login Stage', tmpDir);
 
-    const utilsFile = join(
-      tmpDir,
-      'experimental',
-      'custom',
-      'callbacks',
-      'jwt-login',
-      'jwt-login.utilities.ts',
-    );
-    const testFile = join(
-      tmpDir,
-      'experimental',
-      'custom',
-      'callbacks',
-      'jwt-login',
-      'jwt-login.utilities.test.ts',
-    );
+        const componentFile = join(
+          tmpDir,
+          'custom',
+          'components',
+          'stages',
+          'my-login-stage',
+          'my-login-stage.svelte',
+        );
+        const content = yield* Effect.promise(() => readFile(componentFile, 'utf8'));
+        const utilityContent = yield* Effect.promise(() =>
+          readFile(
+            join(
+              tmpDir,
+              'custom',
+              'components',
+              'stages',
+              'my-login-stage',
+              'my-login-stage.utilities.ts',
+            ),
+            'utf8',
+          ),
+        );
 
-    const [utils, test] = await Promise.all([
-      readFile(utilsFile, 'utf8'),
-      readFile(testFile, 'utf8'),
-    ]);
+        expect(content).not.toContain('__COMPONENT_NAME_PASCAL__');
+        expect(utilityContent).toContain('formatMyLoginStageLabel');
+        expect(content).toContain('Name: My Login Stage');
+        expect(content).not.toContain('@forgerock/javascript-sdk');
+      }).pipe(Effect.provide(NodeContext.layer)),
+  );
 
-    expect(utils).not.toContain('__COMPONENT_NAME_PASCAL__');
-    expect(utils).toContain('formatJWTLoginLabel');
-    expect(test).not.toContain('__COMPONENT_NAME_PASCAL__');
-    expect(test).toContain('formatJWTLoginLabel');
-  });
+  it.effect('replaces __COMPONENT_NAME_PASCAL__ in utilities.ts and utilities.test.ts', () =>
+    Effect.gen(function* () {
+      yield* scaffoldComponent('callback', 'JWTLogin', tmpDir);
+
+      const utilsFile = join(
+        tmpDir,
+        'custom',
+        'components',
+        'callbacks',
+        'jwt-login',
+        'jwt-login.utilities.ts',
+      );
+      const testFile = join(
+        tmpDir,
+        'custom',
+        'components',
+        'callbacks',
+        'jwt-login',
+        'jwt-login.utilities.test.ts',
+      );
+
+      const [utils, test] = yield* Effect.promise(() =>
+        Promise.all([readFile(utilsFile, 'utf8'), readFile(testFile, 'utf8')]),
+      );
+
+      expect(utils).not.toContain('__COMPONENT_NAME_PASCAL__');
+      expect(utils).toContain('formatJWTLoginLabel');
+      expect(test).not.toContain('__COMPONENT_NAME_PASCAL__');
+      expect(test).toContain('formatJWTLoginLabel');
+    }).pipe(Effect.provide(NodeContext.layer)),
+  );
+  it.effect('generates callback source against the curated prop contract', () =>
+    Effect.gen(function* () {
+      yield* scaffoldComponent('callback', 'MyCallback', tmpDir);
+
+      const content = yield* Effect.promise(() =>
+        readFile(
+          join(tmpDir, 'custom', 'components', 'callbacks', 'my-callback', 'my-callback.svelte'),
+          'utf8',
+        ),
+      );
+
+      expect(content).toContain('CallbackProps');
+      expect(content).toContain("from 'login-framework'");
+      expect(content).toContain("from '@forgerock/journey-client/types'");
+      expect(content).toContain('Do not add required props');
+      expect(content).not.toContain('$login-framework');
+    }).pipe(Effect.provide(NodeContext.layer)),
+  );
+
+  it.effect('generates stage source against the curated prop contract', () =>
+    Effect.gen(function* () {
+      yield* scaffoldComponent('stage', 'My Login Stage', tmpDir);
+
+      const content = yield* Effect.promise(() =>
+        readFile(
+          join(tmpDir, 'custom', 'components', 'stages', 'my-login-stage', 'my-login-stage.svelte'),
+          'utf8',
+        ),
+      );
+
+      expect(content).toContain('StageProps');
+      expect(content).toContain('StageMetadata');
+      expect(content).toContain("from 'login-framework'");
+      expect(content).toContain('submit={async () => form.submit()}');
+      expect(content).toContain('Do not add required props');
+      expect(content).not.toContain('styleStore');
+      expect(content).not.toContain('$login-framework');
+      expect(content).not.toContain('StageFormObject');
+      expect(content).not.toContain('StageJourneyObject');
+    }).pipe(Effect.provide(NodeContext.layer)),
+  );
+
+  it.effect('keeps host-only helpers in generated story and mock files', () =>
+    Effect.gen(function* () {
+      yield* scaffoldComponent('callback', 'MyCallback', tmpDir);
+      yield* scaffoldComponent('stage', 'My Login Stage', tmpDir);
+
+      const componentDirs = [
+        join(tmpDir, 'custom', 'components', 'callbacks', 'my-callback'),
+        join(tmpDir, 'custom', 'components', 'stages', 'my-login-stage'),
+      ];
+
+      yield* Effect.promise(async () => {
+        for (const componentDir of componentDirs) {
+          const files = await import('node:fs/promises').then((fs) => fs.readdir(componentDir));
+          const supportFiles = files.filter(
+            (file) => file.endsWith('.mock.ts') || file.endsWith('.story.svelte'),
+          );
+
+          for (const file of supportFiles) {
+            const content = await readFile(join(componentDir, file), 'utf8');
+            expect(content, `${file} uses the retired author facade`).not.toContain(
+              '$login-framework',
+            );
+          }
+
+          const mock = await readFile(
+            join(
+              componentDir,
+              `${
+                componentDir.includes('my-login-stage') ? 'my-login-stage' : 'my-callback'
+              }.mock.ts`,
+            ),
+            'utf8',
+          );
+          expect(mock).toContain("from '$public/journey/_utilities/step.mock'");
+        }
+      });
+    }).pipe(Effect.provide(NodeContext.layer)),
+  );
+
+  it.effect('generates complete stage story args with runtime form status', () =>
+    Effect.gen(function* () {
+      yield* scaffoldComponent('stage', 'My Login Stage', tmpDir);
+
+      const stories = yield* Effect.promise(() =>
+        readFile(
+          join(
+            tmpDir,
+            'custom',
+            'components',
+            'stages',
+            'my-login-stage',
+            'my-login-stage.stories.js',
+          ),
+          'utf8',
+        ),
+      );
+
+      expect(stories).toContain("status: 'ok'");
+      expect(stories).toContain('configuredJourneys: configuredJourneysStore');
+      expect(stories).toContain('redirect: fn()');
+      expect(stories).not.toContain("status: ''");
+    }).pipe(Effect.provide(NodeContext.layer)),
+  );
 });
 
 describe('CallbackNameSchema', () => {

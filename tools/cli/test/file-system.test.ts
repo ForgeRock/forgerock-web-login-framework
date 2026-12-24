@@ -3,7 +3,7 @@ import { it } from '@effect/vitest';
 import { Effect, Exit } from 'effect';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect } from 'vitest';
 
 import { CUSTOM_COMPONENT_DIRS } from '../src/commands/init.js';
@@ -40,7 +40,52 @@ describe('expandTilde', () => {
   });
 });
 
-describe('copyWithExclusions — protected custom component paths', () => {
+const sourceFiles: Readonly<Record<string, string>> = {
+  'package.json': '{"name":"updated-framework"}',
+  'custom/components/README.md': '# framework authoring guide',
+  'custom/components/demo/example.svelte': '<!-- framework demo -->',
+  'custom/components/callbacks/framework-callback.svelte': '<!-- framework callback -->',
+  'custom/components/stages/framework-stage.svelte': '<!-- framework stage -->',
+  'custom/components/layout/header.svelte': '<!-- framework header -->',
+  'custom/components/layout/footer.svelte': '<!-- framework footer -->',
+  'custom/components/future-file.txt': 'framework future file',
+  'custom/theme/tokens.json': '{"owner":"framework"}',
+};
+
+const customerFiles: Readonly<Record<string, string>> = {
+  'custom/components/README.md': '# customer authoring notes',
+  'custom/components/demo/example.svelte': '<!-- customer demo -->',
+  'custom/components/callbacks/framework-callback.svelte': '<!-- customer callback -->',
+  'custom/components/stages/framework-stage.svelte': '<!-- customer stage -->',
+  'custom/components/layout/header.svelte': '<!-- customer header -->',
+  'custom/components/layout/footer.svelte': '<!-- customer footer -->',
+  'custom/components/unknown.txt': 'customer unknown file',
+  'custom/theme/tokens.json': '{"owner":"customer"}',
+};
+
+const writeFiles = (baseDir: string, files: Readonly<Record<string, string>>) =>
+  Effect.promise(() =>
+    Promise.all(
+      Object.entries(files).map(async ([relativePath, contents]) => {
+        const destination = join(baseDir, relativePath);
+        await mkdir(dirname(destination), { recursive: true });
+        await writeFile(destination, contents, 'utf8');
+      }),
+    ),
+  );
+
+const expectFiles = (baseDir: string, files: Readonly<Record<string, string>>) =>
+  Effect.forEach(
+    Object.entries(files),
+    ([relativePath, expectedContents]) =>
+      Effect.promise(async () => {
+        const contents = await readFile(join(baseDir, relativePath), 'utf8');
+        expect(contents).toBe(expectedContents);
+      }),
+    { discard: true },
+  );
+
+describe('copyWithExclusions — customer sandbox', () => {
   let sourceDir: string;
   let targetDir: string;
 
@@ -54,113 +99,34 @@ describe('copyWithExclusions — protected custom component paths', () => {
     await rm(targetDir, { recursive: true, force: true });
   });
 
-  const seedSource = () =>
+  it.effect('preserves the complete custom tree and copies framework-owned files', () =>
     Effect.gen(function* () {
-      // Protected custom component dirs and wrapper files that must NOT be
-      // copied over customer content
-      yield* Effect.promise(() =>
-        Promise.all([
-          mkdir(join(sourceDir, 'experimental', 'custom', 'callbacks'), { recursive: true }),
-          mkdir(join(sourceDir, 'experimental', 'custom', 'stages'), { recursive: true }),
-          mkdir(join(sourceDir, 'experimental', 'custom', 'header'), { recursive: true }),
-          mkdir(join(sourceDir, 'experimental', 'custom', 'footer'), { recursive: true }),
-        ]),
-      );
-      // Framework content that IS copied (files after their dirs exist)
-      yield* Effect.promise(() =>
-        Promise.all([
-          writeFile(join(sourceDir, 'package.json'), '{}', 'utf8'),
-          writeFile(join(sourceDir, 'README.md'), '# framework', 'utf8'),
-          writeFile(
-            join(sourceDir, 'experimental', 'custom', 'callbacks', 'framework-callback.svelte'),
-            '<!-- framework -->',
-            'utf8',
-          ),
-          writeFile(
-            join(sourceDir, 'experimental', 'custom', 'stages', 'framework-stage.svelte'),
-            '<!-- framework -->',
-            'utf8',
-          ),
-          writeFile(
-            join(sourceDir, 'experimental', 'custom', 'header', 'header.svelte'),
-            '<!-- framework header -->',
-            'utf8',
-          ),
-          writeFile(
-            join(sourceDir, 'experimental', 'custom', 'footer', 'footer.svelte'),
-            '<!-- framework footer -->',
-            'utf8',
-          ),
-        ]),
-      );
-    });
+      yield* writeFiles(sourceDir, sourceFiles);
+      yield* writeFiles(targetDir, customerFiles);
 
-  it.effect('does not copy framework component dirs or wrapper files over customer content', () =>
-    Effect.gen(function* () {
-      yield* seedSource();
-
-      // Customer content already in the target (what a customer project owns)
-      yield* Effect.promise(() =>
-        Promise.all([
-          mkdir(join(targetDir, 'experimental', 'custom', 'callbacks'), { recursive: true }),
-          mkdir(join(targetDir, 'experimental', 'custom', 'stages'), { recursive: true }),
-          mkdir(join(targetDir, 'experimental', 'custom', 'header'), { recursive: true }),
-        ]),
-      );
-      yield* Effect.promise(() =>
-        Promise.all([
-          writeFile(
-            join(targetDir, 'experimental', 'custom', 'callbacks', 'customer-callback.svelte'),
-            '<!-- customer -->',
-            'utf8',
-          ),
-          writeFile(
-            join(targetDir, 'experimental', 'custom', 'stages', 'customer-stage.svelte'),
-            '<!-- customer -->',
-            'utf8',
-          ),
-          writeFile(
-            join(targetDir, 'experimental', 'custom', 'header', 'header.svelte'),
-            '<!-- customer header -->',
-            'utf8',
-          ),
-        ]),
-      );
-
-      // it.effect's default runtime has no platform services; NodeContext
-      // supplies the real Node FileSystem/Path that copyWithExclusions needs.
       yield* copyWithExclusions(sourceDir, targetDir).pipe(Effect.provide(NodeContext.layer));
 
-      // Customer-edited wrapper file survives untouched
-      const customerHeader = yield* Effect.promise(() =>
-        readFile(join(targetDir, 'experimental', 'custom', 'header', 'header.svelte'), 'utf8'),
-      );
-      expect(customerHeader).toBe('<!-- customer header -->');
-
-      // None of the framework's protected-dir components landed: each read rejects
-      const frameworkFiles = [
-        join(targetDir, 'experimental', 'custom', 'callbacks', 'framework-callback.svelte'),
-        join(targetDir, 'experimental', 'custom', 'stages', 'framework-stage.svelte'),
-      ];
-      for (const file of frameworkFiles) {
-        const exit = yield* Effect.exit(Effect.promise(() => readFile(file, 'utf8')));
-        expect(Exit.isFailure(exit)).toBe(true);
-      }
-
-      // The wrapper file the target lacks is NOT created by the bulk copy.
-      // Backfilling absent wrappers is copyWrapperFiles' job, not the copy guard's.
-      const footerExit = yield* Effect.exit(
-        Effect.promise(() =>
-          readFile(join(targetDir, 'experimental', 'custom', 'footer', 'footer.svelte'), 'utf8'),
-        ),
-      );
-      expect(Exit.isFailure(footerExit)).toBe(true);
-
-      // Unprotected framework content still copied
+      yield* expectFiles(targetDir, customerFiles);
       const packageJson = yield* Effect.promise(() =>
         readFile(join(targetDir, 'package.json'), 'utf8'),
       );
-      expect(packageJson).toBe('{}');
+      expect(packageJson).toBe('{"name":"updated-framework"}');
+      const futureFile = yield* Effect.exit(
+        Effect.promise(() => readFile(join(targetDir, 'custom/components/future-file.txt'))),
+      );
+      expect(Exit.isFailure(futureFile)).toBe(true);
+    }),
+  );
+
+  it.effect('copies the initial custom tree only when explicitly enabled', () =>
+    Effect.gen(function* () {
+      yield* writeFiles(sourceDir, sourceFiles);
+
+      yield* copyWithExclusions(sourceDir, targetDir, { includeSandbox: true }).pipe(
+        Effect.provide(NodeContext.layer),
+      );
+
+      yield* expectFiles(targetDir, sourceFiles);
     }),
   );
 });
@@ -208,10 +174,10 @@ describe('copyWrapperFiles — fill-if-absent wrapper backfill from the CLI wrap
       yield* copyWrapperFiles(targetDir, templatesDir).pipe(Effect.provide(NodeContext.layer));
 
       const header = yield* Effect.promise(() =>
-        readFile(join(targetDir, 'experimental', 'custom', 'header', 'header.svelte'), 'utf8'),
+        readFile(join(targetDir, 'custom', 'components', 'layout', 'header.svelte'), 'utf8'),
       );
       const footer = yield* Effect.promise(() =>
-        readFile(join(targetDir, 'experimental', 'custom', 'footer', 'footer.svelte'), 'utf8'),
+        readFile(join(targetDir, 'custom', 'components', 'layout', 'footer.svelte'), 'utf8'),
       );
       expect(header).toBe('<!-- framework header -->');
       expect(footer).toBe('<!-- framework footer -->');
@@ -223,11 +189,11 @@ describe('copyWrapperFiles — fill-if-absent wrapper backfill from the CLI wrap
       yield* seedWrapperTemplates();
 
       yield* Effect.promise(() =>
-        mkdir(join(targetDir, 'experimental', 'custom', 'header'), { recursive: true }),
+        mkdir(join(targetDir, 'custom', 'components', 'layout'), { recursive: true }),
       );
       yield* Effect.promise(() =>
         writeFile(
-          join(targetDir, 'experimental', 'custom', 'header', 'header.svelte'),
+          join(targetDir, 'custom', 'components', 'layout', 'header.svelte'),
           '<!-- customer header -->',
           'utf8',
         ),
@@ -236,10 +202,10 @@ describe('copyWrapperFiles — fill-if-absent wrapper backfill from the CLI wrap
       yield* copyWrapperFiles(targetDir, templatesDir).pipe(Effect.provide(NodeContext.layer));
 
       const header = yield* Effect.promise(() =>
-        readFile(join(targetDir, 'experimental', 'custom', 'header', 'header.svelte'), 'utf8'),
+        readFile(join(targetDir, 'custom', 'components', 'layout', 'header.svelte'), 'utf8'),
       );
       const footer = yield* Effect.promise(() =>
-        readFile(join(targetDir, 'experimental', 'custom', 'footer', 'footer.svelte'), 'utf8'),
+        readFile(join(targetDir, 'custom', 'components', 'layout', 'footer.svelte'), 'utf8'),
       );
       expect(header).toBe('<!-- customer header -->');
       expect(footer).toBe('<!-- framework footer -->');
@@ -256,7 +222,7 @@ describe('copyWrapperFiles — fill-if-absent wrapper backfill from the CLI wrap
 
       const headerExit = yield* Effect.exit(
         Effect.promise(() =>
-          readFile(join(targetDir, 'experimental', 'custom', 'header', 'header.svelte'), 'utf8'),
+          readFile(join(targetDir, 'custom', 'components', 'layout', 'header.svelte'), 'utf8'),
         ),
       );
       expect(Exit.isFailure(headerExit)).toBe(true);
@@ -264,16 +230,12 @@ describe('copyWrapperFiles — fill-if-absent wrapper backfill from the CLI wrap
   );
 });
 
-describe('init scaffold + update guard coverage', () => {
-  it('scaffolds callbacks/stages only; the wrapper files are the protected file set', () => {
-    // CUSTOM_COMPONENT_DIRS (init scaffold) and the copy guard in
-    // services/file-system must agree: callbacks/stages are dir-protected,
-    // and the framework-shipped wrapper files are file-protected so `update`
-    // can never overwrite customer edits to them.
+describe('init scaffold coverage', () => {
+  it('scaffolds callbacks/stages and pins the wrapper file paths', () => {
     expect([...CUSTOM_COMPONENT_DIRS]).toEqual(['callbacks', 'stages']);
     expect([...CUSTOM_WRAPPER_FILES]).toEqual([
-      'experimental/custom/header/header.svelte',
-      'experimental/custom/footer/footer.svelte',
+      'custom/components/layout/header.svelte',
+      'custom/components/layout/footer.svelte',
     ]);
   });
 
@@ -283,8 +245,8 @@ describe('init scaffold + update guard coverage', () => {
     // path: tools/cli cannot depend on internal/.
     expect([...WRAPPER_TEMPLATE_ELEMENTS]).toEqual(['header', 'footer']);
     expect([...CUSTOM_WRAPPER_FILES]).toEqual([
-      'experimental/custom/header/header.svelte',
-      'experimental/custom/footer/footer.svelte',
+      'custom/components/layout/header.svelte',
+      'custom/components/layout/footer.svelte',
     ]);
   });
 });

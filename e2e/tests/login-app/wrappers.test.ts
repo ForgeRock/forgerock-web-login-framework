@@ -12,8 +12,8 @@ import { expect, test } from '@playwright/test';
 import { password, username } from '../utilities/demo-user.js';
 
 /**
- * SDKS-5236: the login-app renders two fixed wrapper components
- * (core/components/wrappers/header.svelte + footer.svelte) around the
+ * SDKS-5236: the login-app renders two fixed, user-editable wrapper files
+ * (custom/components/layout/header.svelte + footer.svelte) around the
  * journey container in (app)/+page.svelte. The wrappers mount client-side only:
  * the first journey step latches `wrappersVisible`, and they then stay mounted
  * through step nulling, journey switches, and the completion redirect state.

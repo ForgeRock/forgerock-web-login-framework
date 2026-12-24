@@ -7,7 +7,7 @@
  *
  **/
 
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { writable } from 'svelte/store';
 
 import { configuredJourneysStore } from '$journey/config.store';
@@ -59,12 +59,12 @@ export default {
  *
  * form.submit   — spy function; Storybook Actions panel logs calls to it.
  * form.message  — empty string means no error banner is shown.
- * form.status   — `ok` when no validation error is present.
+ * form.status: `ok` when no validation error is present; use `error` with a message.
  * form.icon     — true enables the status icon in the form header.
  *
  * journey.loading — false; the submit button is enabled.
  * journey.stack   — writable store required by captureLinks().
- * journey.push / journey.pop — spy functions for navigation link testing.
+ * journey.push / journey.pop / journey.redirect — navigation and completion spies.
  *
  * step — the JourneyStep built from the mock; drives the callback loop in the template.
  */
@@ -80,6 +80,7 @@ const baseArgs = {
     loading: false,
     pop: fn(),
     push: fn(),
+    redirect: fn(),
     restart: fn(),
     stack: writable([]),
   },
@@ -93,6 +94,13 @@ const baseArgs = {
  */
 export const Base = {
   args: baseArgs,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole('textbox', { name: 'Username' })).toBeVisible();
+    expect(canvas.getByLabelText('Password')).toBeVisible();
+    expect(canvas.getByText('Welcome back — please sign in to continue.')).toBeVisible();
+    expect(canvas.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+  },
 };
 
 // ─── WithError story ─────────────────────────────────────────────────────────
@@ -126,9 +134,9 @@ export const WithError = {
 /**
  * Loading — simulates the in-flight state while a step submission is pending.
  *
- * Sets journey.loading=true, which disables the submit button and shows a
- * spinner via the <Button busy={journey.loading}> prop. Use this story to:
- *   - verify the button's busy/disabled state renders correctly
+ * Sets journey.loading=true, which prevents submission and shows a spinner
+ * via the <Button busy={journey.loading}> prop. Use this story to:
+ *   - verify the button's busy state renders correctly
  *   - confirm the spinner appears and the button text is still legible
  *   - test that the form cannot be double-submitted while loading
  */
@@ -139,5 +147,14 @@ export const Loading = {
       ...baseArgs.journey,
       loading: true,
     },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const submitButton = canvas.getByRole('button', { name: /Sign in/ });
+    expect(submitButton).toBeVisible();
+    expect(canvas.getByRole('status')).toBeVisible();
+
+    await userEvent.click(submitButton);
+    expect(baseArgs.form.submit).not.toHaveBeenCalled();
   },
 };

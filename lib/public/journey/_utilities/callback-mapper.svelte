@@ -72,24 +72,11 @@
     ValidatedCreateUsernameCallback,
   } from '@forgerock/journey-client/types';
   import type { WebAuthnStepType } from '@forgerock/journey-client/webauthn';
-  import type { z } from 'zod';
 
   import type { CustomRegistryEntry } from './registry/custom-registry';
-  import type { Maybe } from '$public/interfaces';
-  import type {
-    CallbackMetadata,
-    SelfSubmitFunction,
-    StepMetadata,
-  } from '$public/journey/journey.interfaces';
-  import type { styleSchema } from '$public/style.store';
+  import type { CallbackProps } from '$public/prop-contracts';
 
-  type Props = {
-    callback: BaseCallback;
-    callbackMetadata: Maybe<CallbackMetadata>;
-    selfSubmitFunction: SelfSubmitFunction;
-    stepMetadata: Maybe<StepMetadata>;
-    style: z.infer<typeof styleSchema>;
-  };
+  type Props = CallbackProps<BaseCallback>;
   export let props:
     | Props
     | (Props & { recoveryCodes: Array<string> })

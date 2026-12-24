@@ -147,6 +147,8 @@ jobs:
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check:lint
+      - name: Check circular dependencies
+        run: pnpm run check:dependencies
       - run: pnpm run test
       - run: pnpm --filter @forgerock/login-framework-cli run test
       - run: pnpm --filter @forgerock/login-app run test

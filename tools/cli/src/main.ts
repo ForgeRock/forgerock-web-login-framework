@@ -10,7 +10,7 @@ import { generateCommand } from './commands/generate.js';
 import { initCommand } from './commands/init.js';
 import { releasesCommand } from './commands/releases.js';
 import { updateCommand } from './commands/update.js';
-import { mcpCommand, ServerLayer } from './mcp.js';
+import { mcpCommand, ServerLayer, withMcpConsole } from './mcp.js';
 import { GithubReleaseLayer } from './services/release.js';
 
 function readCliVersion(): string {
@@ -55,7 +55,7 @@ const isMcpLaunch =
   process.argv[2] === 'mcp' && !process.argv.includes('--help') && !process.argv.includes('-h');
 
 const program = isMcpLaunch
-  ? Layer.launch(ServerLayer)
+  ? withMcpConsole(Layer.launch(ServerLayer))
   : cli(process.argv).pipe(
       Effect.catchTag('DirectoryConflictError', (err) =>
         Console.error(

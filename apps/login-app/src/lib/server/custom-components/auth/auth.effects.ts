@@ -27,7 +27,7 @@ import {
   isExpectedRealm,
 } from './auth.utilities';
 
-import type { AuthUser } from './auth';
+import type { AuthUser } from './auth.interfaces';
 import type { IntrospectionConfig, NormalizedIntrospectionResult } from './auth.schemas';
 
 /**

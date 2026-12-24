@@ -42,9 +42,9 @@ public/
 
 The `CallbackMapper` export from `index.ts` hydrates `CallbackView`
 payloads with journey-client and delegates to the raw mapper under `journey/`.
-Built-in stages and the current custom-stage barrel use that raw mapper
-directly; runtime rendering does not pass through the adapter. Both paths share
-the same callback renderers. Preview fixtures mock journey step data only.
+Built-in stages import the raw mapper directly. Custom stages import the curated
+adapter through exact bare `login-framework`. Both paths share the same callback
+renderers. Preview fixtures mock journey step data only.
 
 The generated custom registry is host code because populated entries import
 customer components outside the artifact.
@@ -57,12 +57,16 @@ as custom-stage templates. Stage-local utilities and effects live under
 
 ## Path aliases
 
-| Alias     | Resolves To   |
-| --------- | ------------- |
-| `$public` | `lib/public/` |
+| Specifier         | Resolves To           |
+| ----------------- | --------------------- |
+| `login-framework` | `lib/public/index.ts` |
+| `$public`         | `lib/public/`         |
+| `$custom`         | `custom/components/`  |
 
-Consumers also re-point selected `$internal/*` and `$components/*` subpaths into
-`lib/public/` (see each consumer's `tsconfig.json` or Vite config).
+Customer source uses exact bare `login-framework`; deep framework specifiers are
+not part of the author contract. Consumers also re-point selected `$internal/*`
+and `$components/*` subpaths into `lib/public/` (see each consumer's
+`tsconfig.json` or Vite config).
 
 ## Direction rule
 

@@ -9,15 +9,25 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Isolate the core mapping logic from any demo overrides in the custom registry.
+interface RegistryMock {
+  customStageRegistry: Record<string, unknown>;
+}
+
+const registryMock = vi.hoisted<RegistryMock>(() => ({ customStageRegistry: {} }));
+
+// Isolate core mapping from tracked demos while allowing consumer cases to register fixtures.
 vi.mock('$public/journey/_utilities/registry/custom-registry', () => ({
-  customStageRegistry: {},
+  get customStageRegistry() {
+    return registryMock.customStageRegistry;
+  },
   customCallbackRegistry: {},
 }));
 vi.mock('$public/journey/_utilities/registry/load-custom-bundle.effects', () => ({
   loadCustomBundle: vi.fn(),
 }));
 
+import { customLoginStep } from '$custom/demo/stages/custom-login/custom-login.mock';
+import CustomLogin from '$custom/demo/stages/custom-login/custom-login.svelte';
 import { customBundleUrlStore } from '$public/custom-bundle-url.store';
 import { loadCustomBundle } from '$public/journey/_utilities/registry/load-custom-bundle.effects';
 import { createJourneyStep, step1, step3 } from '$public/journey/_utilities/step.mock';
@@ -35,6 +45,7 @@ const fakeRuntimeComponent = (name: string) =>
 
 describe('Test mapping of step to stage', () => {
   beforeEach(() => {
+    registryMock.customStageRegistry = {};
     customBundleUrlStore.set(null);
     vi.mocked(loadCustomBundle).mockReset();
     vi.mocked(loadCustomBundle).mockResolvedValue(null);
@@ -61,6 +72,23 @@ describe('Test mapping of step to stage', () => {
     expect(result).toStrictEqual(Login);
   });
 
+  it('uses a registered custom component for a named stage', async () => {
+    registryMock.customStageRegistry = {
+      BrandedLogin: { component: CustomLogin, acceptedProps: [] },
+    };
+    const customStep = createJourneyStep({ ...customLoginStep, stage: 'BrandedLogin' });
+
+    expect(await mapStepToStage(customStep)).toBe(CustomLogin);
+  });
+
+  it('allows a custom stage to override a built-in stage', async () => {
+    registryMock.customStageRegistry = {
+      DefaultLogin: { component: CustomLogin, acceptedProps: [] },
+    };
+
+    expect(await mapStepToStage(step3)).toBe(CustomLogin);
+  });
+
   it('loads runtime stages from the bundle URL store', async () => {
     const runtimeComponent = fakeRuntimeComponent('RuntimeStage');
     customBundleUrlStore.set('https://host/custom/bundle.js');
@@ -76,6 +104,9 @@ describe('Test mapping of step to stage', () => {
 
   it('prefers a runtime bundle stage over a compile-time registry stage with the same name', async () => {
     const runtimeComponent = fakeRuntimeComponent('RuntimeDefaultLogin');
+    registryMock.customStageRegistry = {
+      DefaultLogin: { component: CustomLogin, acceptedProps: [] },
+    };
     vi.mocked(loadCustomBundle).mockResolvedValue({
       stages: { DefaultLogin: { component: runtimeComponent, acceptedProps: [] } },
     });
