@@ -6,6 +6,10 @@ packages:
   - 'tools/*'
 
 catalog:
+  '@forgerock/oidc-client': ^2.3.1
+  '@forgerock/sdk-logger': ^2.3.1
+  '@forgerock/sdk-oidc': ^2.3.1
+  '@forgerock/sdk-utilities': ^2.3.1
   svelte: ^5.57.3
 
 overrides:

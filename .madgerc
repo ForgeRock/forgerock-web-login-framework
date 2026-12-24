@@ -1,0 +1,12 @@
+{
+  "fileExtensions": ["js", "cjs", "mjs", "ts", "svelte"],
+  "tsConfig": "custom/tsconfig.json",
+  "tsConfigs": [
+    "apps/login-app/tsconfig.json",
+    "packages/login-widget/tsconfig.json",
+    "lib/internal/tsconfig.json"
+  ],
+  "excludeRegExp": [
+    "(^|/)(node_modules|dist|\\.svelte-kit|storybook-static|build|svelte-package|test-results|playwright-report|blob-report|coverage|tmp)/"
+  ]
+}

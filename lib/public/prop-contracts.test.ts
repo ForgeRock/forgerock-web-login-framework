@@ -8,23 +8,39 @@
 
 import { describe, expectTypeOf, it } from 'vitest';
 
-import type { JourneyStep } from '@forgerock/journey-client/types';
+import type {
+  BaseCallback,
+  JourneyStep as ClientJourneyStep,
+} from '@forgerock/journey-client/types';
 
 import type {
-  CallbackMetadataView,
+  CallbackMetadata,
+  CallbackProps,
   CallbackView,
   JourneyControls,
-  JourneyStepView,
+  JourneyStep,
   StageForm,
   StageMetadata,
   StageProps,
 } from './prop-contracts';
+import type { Maybe } from '$public/interfaces';
 import type {
-  CallbackMetadata,
+  CallbackMetadata as JourneyCallbackMetadata,
   JourneyStoreValue,
+  SelfSubmitFunction,
   StageFormObject,
   StageJourneyObject,
+  StepMetadata,
 } from '$public/journey/journey.interfaces';
+import type { StyleObject } from '$public/style.store';
+
+interface RegistryCallbackProps {
+  readonly callback: BaseCallback;
+  readonly callbackMetadata: Maybe<JourneyCallbackMetadata>;
+  readonly selfSubmitFunction: SelfSubmitFunction;
+  readonly stepMetadata: Maybe<StepMetadata>;
+  readonly style: StyleObject;
+}
 
 describe('stage prop contracts', () => {
   it('describes the form and navigation objects supplied by the runtime', () => {
@@ -36,8 +52,8 @@ describe('stage prop contracts', () => {
   });
 
   it('describes the step and metadata supplied by the runtime', () => {
-    expectTypeOf<JourneyStepView>().toEqualTypeOf<JourneyStep>();
-    expectTypeOf<StageProps['step']>().toEqualTypeOf<JourneyStep>();
+    expectTypeOf<JourneyStep>().toEqualTypeOf<ClientJourneyStep>();
+    expectTypeOf<StageProps['step']>().toEqualTypeOf<ClientJourneyStep>();
     expectTypeOf<StageMetadata>().toEqualTypeOf<NonNullable<JourneyStoreValue['metadata']>>();
     expectTypeOf<StageProps['metadata']>().toEqualTypeOf<JourneyStoreValue['metadata']>();
   });
@@ -47,7 +63,7 @@ describe('stage prop contracts', () => {
   });
 
   it('describes the complete metadata supplied to callbacks', () => {
-    expectTypeOf<CallbackMetadataView>().toEqualTypeOf<CallbackMetadata>();
+    expectTypeOf<CallbackMetadata>().toEqualTypeOf<JourneyCallbackMetadata>();
   });
 });
 
@@ -79,5 +95,16 @@ describe('callback prop contracts', () => {
     acceptCallbackView({ type: 'NameCallback', payload: { input: [] } });
     // @ts-expect-error Each output entry requires both name and value.
     acceptCallbackView({ type: 'NameCallback', payload: { output: [{ name: 'prompt' }] } });
+  });
+
+  it('rejects arbitrary callback types', () => {
+    // @ts-expect-error Registry callbacks must be Journey Client instances.
+    type UnsupportedCallbackProps = CallbackProps<string>;
+
+    expectTypeOf<UnsupportedCallbackProps['callback']>().toEqualTypeOf<string>();
+  });
+
+  it('describes every prop forwarded by the callback registry', () => {
+    expectTypeOf<CallbackProps<BaseCallback>>().toEqualTypeOf<RegistryCallbackProps>();
   });
 });

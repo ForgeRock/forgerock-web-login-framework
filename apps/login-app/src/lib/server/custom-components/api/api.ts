@@ -206,7 +206,7 @@ export const publishComponent = (
       const log = yield* Log;
       const paths = [BUNDLE_ENTRY_PATH];
       const publisher = yield* Publish;
-      return yield* publisher.publish(body).pipe(
+      return yield* publisher.publish(body, new URL(request.url).origin).pipe(
         Effect.catchTag('PublishStorageError', (error) =>
           Effect.tapError(Effect.fail(new HttpError({ status: 500, message: error.message })), () =>
             Effect.sync(() =>

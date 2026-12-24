@@ -110,9 +110,7 @@ Tests connect to a ForgeRock AM instance. The Playwright config provides default
 | `FR_AM_WELLKNOWN_URL`      | AM OIDC discovery URL; required for OIDC and when `FR_AM_BASE_URL` is unset |
 | `PLAYWRIGHT_TEST_BASE_URL` | Override the app URL (default: `http://localhost:3000`)                     |
 
-`FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** (repository
-secrets): the Component API tests authenticate as an AM admin and never run in
-normal local development — do not add them to a local `.env`.
+`FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** repository secrets. `oauth-token.ts` uses them to obtain real user OAuth tokens with authorization code + PKCE, rather than authorizing API calls with AM session cookies. Component API tests also require `FR_OAUTH_CONFIDENTIAL_CLIENT` and `FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET` for server-side introspection. The public client ID, scope, and callback URI used by the preview server and token helper are shared in `e2e/playwright.config.ts`.
 
 The AM defaults are hardcoded in `e2e/playwright.config.ts`
 (`openam-sdks.forgeblocks.com`), so the suite runs locally with no environment

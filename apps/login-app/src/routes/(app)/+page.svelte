@@ -15,8 +15,8 @@
   import { replaceState } from '$app/navigation';
   import { page } from '$app/stores';
   import Box from '$components/primitives/box/centered.svelte';
-  import Footer from '$custom/footer/footer.svelte';
-  import Header from '$custom/header/header.svelte';
+  import Footer from '$custom/layout/footer.svelte';
+  import Header from '$custom/layout/header.svelte';
   import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
   import { resolvePageTheme } from '$internal/_utilities/theme.utilities';
   import { initialize as initializeContent } from '$internal/locale.store';

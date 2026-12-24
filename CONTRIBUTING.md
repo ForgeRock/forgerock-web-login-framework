@@ -41,7 +41,9 @@ This is a pnpm monorepo with the following workspaces:
 | `apps/login-app`        | `@forgerock/login-app`        | SvelteKit development & documentation app                                  |
 | `e2e`                   | `@forgerock/login-widget-e2e` | Playwright end-to-end test suite                                           |
 
-The `lib/internal/` directory is **not** a workspace. It contains shared TypeScript modules (stores, journey logic, OAuth, i18n) consumed by both the widget and the app via path aliases (`$internal`, `$journey`, `$components`, `$locales`). See [Internal README](lib/internal/README.md) for details.
+The `lib/internal/` and `lib/public/` directories are **not** workspaces. They contain the framework runtime and the curated public artifact consumed by both the widget and the app through aliases such as `$internal`, `$journey`, `$components`, and `$public`. Dependencies flow one way: internal may import public, but public never imports internal. See the [Internal README](lib/internal/README.md) and [Public README](lib/public/README.md) for details.
+
+Customer-owned components live under `custom/components/`. Production components import framework values and types from exact bare `login-framework`; demos live under `custom/components/demo/` and are not registered. See the [custom component authoring guide](custom/components/README.md).
 
 ## Development Workflow
 
@@ -74,11 +76,13 @@ The login-app requires environment variables for connecting to a ForgeRock AM in
 Optional, only when working with the Custom Components API (see
 [apps/login-app/README.md](apps/login-app/README.md) for details):
 
-| Variable                | Description                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------ |
-| `COMPONENT_API_ENABLED` | Set to `true` to serve the Custom Components API under `/api/components/*` (disabled by default) |
-| `COMPONENT_CONFIG_DIR`  | Directory the API reads/writes component records; defaults to `/config/config`                   |
-| `ORIGIN`                | App origin; required for cookie-carried admin mutations when the API is enabled                  |
+| Variable                              | Description                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `COMPONENT_API_ENABLED`               | Set to `true` to serve the Custom Components API under `/api/components/*` (disabled by default) |
+| `COMPONENT_CONFIG_DIR`                | Directory the API reads/writes component records; defaults to `/config/config`                   |
+| `FR_OAUTH_PUBLIC_CLIENT`              | Public OAuth client used for editor sign-in and Component API token validation                   |
+| `FR_OAUTH_CONFIDENTIAL_CLIENT`        | Confidential client ID used for server-side AM introspection                                     |
+| `FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET` | Confidential introspection client secret                                                         |
 
 `FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** (repository
 secrets) for the Component API e2e tests — never needed in a local `.env`.

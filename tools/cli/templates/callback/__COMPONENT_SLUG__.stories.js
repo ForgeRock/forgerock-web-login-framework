@@ -1,9 +1,4 @@
-/**
- * Storybook stories for the __COMPONENT_NAME__ callback.
- *
- * Update the `getCallback` helper if your mock contains more than one callback,
- * or add additional stories for variants (loading, error, prefilled, etc.).
- */
+import { callbackType } from '@forgerock/journey-client';
 
 import step from './__COMPONENT_SLUG__.mock';
 import Story from './__COMPONENT_SLUG__.story.svelte';
@@ -19,10 +14,8 @@ export default {
   title: 'Custom/Callback/__COMPONENT_NAME__',
 };
 
-const getCallback = () => step.callbacks[0];
-
 export const Base = {
   args: {
-    callback: getCallback(),
+    callback: step.getCallbackOfType(callbackType.NameCallback),
   },
 };

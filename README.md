@@ -86,6 +86,7 @@ forgerock-web-login-framework/
 ├── apps/login-app/          # SvelteKit demo & documentation app
 ├── lib/internal/                # Framework runtime (stores, journey logic) — not a workspace
 ├── lib/public/              # Public artifact (contracts, UI surface) — not a workspace
+├── custom/components/       # Customer-owned components, wrappers, and demos
 └── e2e/                     # Playwright end-to-end tests
 ```
 
@@ -94,7 +95,8 @@ forgerock-web-login-framework/
 | [`packages/login-widget`](packages/login-widget/) | The published npm package. Contains the widget source, Storybook stories, and Vitest unit tests.                         | [Widget README](packages/login-widget/README.md) |
 | [`apps/login-app`](apps/login-app/)               | A SvelteKit application used for development, documentation, E2E test hosting, and the admin-only Custom Components API. | [App README](apps/login-app/README.md)           |
 | [`lib/internal`](lib/internal/)                   | Framework runtime modules (stores, journey logic, OAuth) consumed via path aliases. Not a workspace — imported directly. | [Internal README](lib/internal/README.md)        |
-| [`lib/public`](lib/public/)                       | Public artifact for custom components: contract module, real callback rendering, and the direction-clean UI surface.     | [Public README](lib/public/README.md)            |
+| [`lib/public`](lib/public/)                       | Framework-owned public artifact: contract module, real callback rendering, and the direction-clean UI surface.           | [Public README](lib/public/README.md)            |
+| [`custom/components`](custom/components/)         | Customer-owned stage and callback components, fixed layout wrappers, and unscanned demos. Imports use `login-framework`. | [Authoring guide](custom/components/README.md)   |
 | [`e2e`](e2e/)                                     | Playwright E2E test suite run across macOS and Ubuntu in CI with 4-shard parallelism.                                    | [E2E README](e2e/README.md)                      |
 
 ## Development

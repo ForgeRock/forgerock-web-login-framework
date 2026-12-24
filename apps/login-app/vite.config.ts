@@ -33,7 +33,8 @@ function externalizedSvelte(): Plugin {
       return {
         build: {
           rollupOptions: {
-            external: [/^svelte/],
+            external: (specifier) =>
+              /^svelte(?:\/|$)/.test(specifier) && specifier !== 'svelte/compiler',
             input: Object.fromEntries(
               SVELTE_FACADES.map(({ name, source }) => [name, resolve(SVELTE_PACKAGE_DIR, source)]),
             ),
@@ -120,9 +121,9 @@ export default defineConfig(
         $components: resolve('../../lib/internal/components'),
         $public: resolve('../../lib/public'),
         $package: resolve('../../packages/login-widget/dist'),
-        '$login-framework': resolve('../../experimental/custom/login-framework.ts'),
-        $custom: resolve('../../experimental/custom'),
-        '$custom/*': resolve('../../experimental/custom/*'),
+        'login-framework': resolve('../../lib/public/index.ts'),
+        $custom: resolve('../../custom/components'),
+        '$custom/*': resolve('../../custom/components/*'),
       },
     },
     server: {
@@ -133,12 +134,12 @@ export default defineConfig(
         // credentials: true
       },
       fs: {
-        // Allow serving files from the core, shared, widget, and experimental custom-component directories.
+        // Allow serving framework, widget, and customer component source files.
         allow: [
           '../../lib/internal',
           '../../lib/public',
           '../../packages/login-widget',
-          '../../experimental',
+          '../../custom',
         ],
       },
       hmr: {

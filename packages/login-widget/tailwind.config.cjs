@@ -3,7 +3,7 @@ module.exports = {
     './src/**/*.{html,js,svelte,ts}',
     '../../lib/internal/**/*.{html,js,svelte,ts}',
     '../../lib/public/**/*.{html,js,svelte,ts}',
-    '../../experimental/custom/**/*.{html,js,svelte,ts}',
+    '../../custom/components/**/*.{html,js,svelte,ts}',
   ],
   darkMode: 'class',
   presets: [require('../../themes/default/config.cjs')],

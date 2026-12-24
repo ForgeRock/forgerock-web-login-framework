@@ -2,9 +2,8 @@ import { FileSystem, Path } from '@effect/platform';
 import { Effect } from 'effect';
 import path from 'node:path';
 
-import { isExcluded } from '../config/exclusions.js';
+import { isExcluded, isSandboxPath } from '../config/exclusions.js';
 import { FileSystemError } from '../errors.js';
-import { normalizeSeparators } from '../utils.js';
 
 import type { PlatformError } from '@effect/platform/Error';
 
@@ -18,39 +17,35 @@ const wrapFsCall =
 
 /**
  * Returns true if the given directory looks like an initialized framework
- * project. Checks for `package.json` combined with either an `experimental/`
- * subdirectory or a `pnpm-workspace.yaml` file — both are reliable indicators
+ * project. Checks for `package.json` combined with a `custom/` or legacy
+ * `experimental/` subdirectory, or a `pnpm-workspace.yaml` file. These are reliable indicators
  * that the directory was created by `ping-lf init`.
  */
 export const isFrameworkDirectory = Effect.fnUntraced(function* (dir: string) {
   const fs = yield* FileSystem.FileSystem;
   const check = (p: string) => fs.exists(path.join(dir, p)).pipe(Effect.orElseSucceed(() => false));
   const hasPkgJson = yield* check('package.json');
+  const hasCustom = yield* check('custom');
   const hasExperimental = yield* check('experimental');
   const hasPnpmWorkspace = yield* check('pnpm-workspace.yaml');
-  return hasPkgJson && (hasExperimental || hasPnpmWorkspace);
+  return hasPkgJson && (hasCustom || hasExperimental || hasPnpmWorkspace);
 });
-
-const PROTECTED_DIRS = ['experimental/custom/callbacks/', 'experimental/custom/stages/'] as const;
 
 /**
  * Framework-shipped custom wrapper files. Each is a fixed, user-editable file
- * rendered by the login app (`+page.svelte` imports it directly). The bulk
- * copy skips them so `update` can never overwrite customer edits;
- * `copyWrapperFiles` backfills any the target is missing from the CLI's own
- * wrapper templates (see WRAPPER_TEMPLATE_ELEMENTS) so a project updated onto
- * a framework version whose app imports the wrappers still gets the defaults.
+ * rendered by the login app. Init places missing wrappers from the CLI's own
+ * templates. Update never writes them; the build-time seeder fills any absence.
  */
 export const CUSTOM_WRAPPER_FILES = [
-  'experimental/custom/header/header.svelte',
-  'experimental/custom/footer/footer.svelte',
+  'custom/components/layout/header.svelte',
+  'custom/components/layout/footer.svelte',
 ] as const;
 
 /**
  * The page elements that ship a wrapper file. `copyWrapperFiles` copies
  * `templates/wrapper/<element>.svelte` (the CLI's own shipped templates,
  * resolved like the callback/stage scaffold templates) into
- * `experimental/custom/<element>/<element>.svelte`.
+ * `custom/components/layout/<element>.svelte`.
  *
  * The CLI never reads the framework's `internal/` tree — build-time vs. runtime
  * boundary — so it owns copies of the wrapper templates instead of importing
@@ -68,12 +63,9 @@ export function expandTilde(p: string): string {
   return p;
 }
 
-function isProtected(relativePath: string): boolean {
-  const normalized = normalizeSeparators(relativePath);
-  return (
-    PROTECTED_DIRS.some((dir) => `${normalized}/`.startsWith(dir)) ||
-    (CUSTOM_WRAPPER_FILES as readonly string[]).includes(normalized)
-  );
+export interface CopyWithExclusionsOptions {
+  /** Init opts in to copy the initial sandbox. Updates keep the default deny behavior. */
+  readonly includeSandbox?: boolean;
 }
 
 const walk = (
@@ -81,6 +73,7 @@ const walk = (
   sourceDir: string,
   targetDir: string,
   dir: string,
+  options: CopyWithExclusionsOptions,
 ): Effect.Effect<void, FileSystemError> =>
   Effect.gen(function* () {
     const entries = yield* fs.readDirectory(dir).pipe(wrapFsCall('readDirectory', dir));
@@ -88,7 +81,10 @@ const walk = (
     yield* Effect.forEach(
       entries.filter((entry) => {
         const relativePath = path.relative(sourceDir, path.join(dir, entry));
-        return !isExcluded(relativePath) && !isProtected(relativePath);
+        return (
+          !isExcluded(relativePath) &&
+          (options.includeSandbox === true || !isSandboxPath(relativePath))
+        );
       }),
       (entry) =>
         Effect.gen(function* () {
@@ -103,7 +99,7 @@ const walk = (
                 .makeDirectory(targetPath, { recursive: true })
                 .pipe(
                   wrapFsCall('makeDirectory', targetPath),
-                  Effect.andThen(walk(fs, sourceDir, targetDir, fullPath)),
+                  Effect.andThen(walk(fs, sourceDir, targetDir, fullPath, options)),
                 ),
             onFalse: () => {
               const parentDir = path.dirname(targetPath);
@@ -122,20 +118,20 @@ const walk = (
     );
   });
 
-export const copyWithExclusions = (sourceDir: string, targetDir: string) =>
+export const copyWithExclusions = (
+  sourceDir: string,
+  targetDir: string,
+  options: CopyWithExclusionsOptions = {},
+) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    yield* walk(fs, sourceDir, targetDir, sourceDir);
+    yield* walk(fs, sourceDir, targetDir, sourceDir, options);
   });
 
 /**
- * Backfills the framework-shipped wrapper files into `targetDir`, skipping any
- * the target already has. Customer edits are never overwritten — a file is
- * copied only when absent. The copy reads from the CLI's own wrapper templates
- * (`templates/wrapper/`, passed as `templatesDir`), mirroring the
- * callback/stage scaffold templates. A missing template is a no-op, which
- * keeps older CLI versions (whose paired framework app does not import
- * wrappers) safe.
+ * Places missing wrapper files during init without overwriting existing files.
+ * Templates come from the CLI package. A missing template is a no-op so init
+ * also supports framework sources that predate wrappers.
  */
 export const copyWrapperFiles = (targetDir: string, templatesDir: string) =>
   Effect.gen(function* () {

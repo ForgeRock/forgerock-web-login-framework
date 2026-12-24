@@ -10,7 +10,6 @@
 import { Context, Data, Effect, Layer } from 'effect';
 
 import { type PublishRequest } from '../api/api.schemas';
-import { authOrigin } from '../auth/auth';
 import { Writer } from '../writer/writer';
 
 import type { WriterService } from '../writer/writer';
@@ -23,7 +22,10 @@ export class PublishStorageError extends Data.TaggedError('PublishStorageError')
 
 /** The component publication service: persists the bundle through the artifact writer. */
 export interface PublishService {
-  readonly publish: (body: PublishRequest) => Effect.Effect<void, PublishStorageError>;
+  readonly publish: (
+    body: PublishRequest,
+    appOrigin: string,
+  ) => Effect.Effect<void, PublishStorageError>;
 }
 
 /** Service tag for component bundle publication; layers provide implementations. */
@@ -48,28 +50,27 @@ export const PublishLive: Layer.Layer<PublishService, never, WriterService> = La
     const writer = yield* Writer;
 
     return {
-      publish: (body) =>
-        Effect.map(authOrigin, (origin) =>
-          origin ? new URL(`/${BUNDLE_ENTRY_PATH}`, origin).toString() : `/${BUNDLE_ENTRY_PATH}`,
-        ).pipe(
-          Effect.flatMap((bundleUrl) =>
-            writer.write([
-              { relPath: BUNDLE_ENTRY_PATH, content: body.code },
-              {
-                relPath: BUNDLE_MANIFEST_PATH,
-                content: JSON.stringify({ customBundleUrl: bundleUrl }),
-              },
-            ]),
-          ),
-          Effect.catchTag('ArtifactWriterError', (cause) =>
-            Effect.fail(
-              new PublishStorageError({
-                message: 'Unable to persist component bundle',
-                cause,
+      publish: (body, appOrigin) =>
+        writer
+          .write([
+            { relPath: BUNDLE_ENTRY_PATH, content: body.code },
+            {
+              relPath: BUNDLE_MANIFEST_PATH,
+              content: JSON.stringify({
+                customBundleUrl: new URL(`/${BUNDLE_ENTRY_PATH}`, appOrigin).toString(),
               }),
+            },
+          ])
+          .pipe(
+            Effect.catchTag('ArtifactWriterError', (cause) =>
+              Effect.fail(
+                new PublishStorageError({
+                  message: 'Unable to persist component bundle',
+                  cause,
+                }),
+              ),
             ),
           ),
-        ),
     };
   }),
 );
