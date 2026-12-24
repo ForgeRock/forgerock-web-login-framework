@@ -50,6 +50,16 @@ export const serverConfigSchema = z.union([
     .strict(),
 ]);
 
+type OidcServerConfig = z.infer<typeof serverConfigSchema> & { wellknown: string };
+
+export const oidcServerConfigSchema = serverConfigSchema.refine(
+  (serverConfig): serverConfig is OidcServerConfig => serverConfig.wellknown !== undefined,
+  {
+    error: 'serverConfig.wellknown is required when `oidcClient` is configured',
+    path: ['wellknown'],
+  },
+);
+
 export const loggerConfigSchema = z
   .object({
     level: z.union([

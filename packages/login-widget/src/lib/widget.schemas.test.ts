@@ -7,12 +7,13 @@
  *
  **/
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import {
   customComponentsConfigSchema,
   loggerConfigSchema,
   middlewareSchema,
+  oidcServerConfigSchema,
   serverConfigSchema,
   storageConfigSchema,
 } from './widget.schemas';
@@ -71,6 +72,34 @@ describe('widget.schemas — serverConfigSchema', () => {
         timeout: 3000,
       }),
     ).toThrow();
+  });
+});
+
+describe('widget.schemas - oidcServerConfigSchema', () => {
+  const wellknown = 'https://example.com/.well-known/openid-configuration';
+
+  it.each([{ wellknown }, { baseUrl: 'https://example.com/am', wellknown }])(
+    'narrows wellknown to a required string',
+    (config) => {
+      const parsed = oidcServerConfigSchema.parse(config);
+
+      expectTypeOf(parsed.wellknown).toEqualTypeOf<string>();
+      expect(parsed.wellknown).toBe(wellknown);
+    },
+  );
+
+  it('rejects baseUrl-only config at the wellknown path', () => {
+    const result = oidcServerConfigSchema.safeParse({ baseUrl: 'https://example.com/am' });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues).toContainEqual(
+        expect.objectContaining({
+          message: 'serverConfig.wellknown is required when `oidcClient` is configured',
+          path: ['wellknown'],
+        }),
+      );
+    }
   });
 });
 

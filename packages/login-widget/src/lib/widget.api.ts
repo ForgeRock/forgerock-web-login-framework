@@ -27,6 +27,7 @@ import {
   customComponentsConfigSchema,
   loggerConfigSchema,
   middlewareSchema,
+  oidcServerConfigSchema,
   serverConfigSchema,
   storageConfigSchema,
 } from './widget.schemas';
@@ -92,16 +93,16 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     const customComponents =
       options.customComponents && customComponentsConfigSchema.parse(options.customComponents);
     setCustomBundleUrl(customComponents?.url ?? null);
+    const oidcServerConfig = options.oidcClient
+      ? oidcServerConfigSchema.parse(options.serverConfig)
+      : undefined;
     const oidcClientConfig =
-      options.oidcClient && serverConfig.wellknown
+      options.oidcClient && oidcServerConfig
         ? {
             ...options.oidcClient,
-            serverConfig: { wellknown: serverConfig.wellknown },
+            serverConfig: { wellknown: oidcServerConfig.wellknown },
           }
         : undefined;
-    if (options.oidcClient && !oidcClientConfig) {
-      throw new Error('serverConfig.wellknown is required when `oidcClient` is configured');
-    }
 
     // initialize journey client
     journeyStore = initializeJourney(
