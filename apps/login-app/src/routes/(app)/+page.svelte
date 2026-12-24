@@ -43,8 +43,7 @@
   type JourneyInitialization = NonNullable<Parameters<typeof initializeJourney>[0]>;
 
   export let data: {
-    serverConfig: JourneyInitialization['serverConfig'];
-    realmPath: string;
+    journeyConfig: JourneyInitialization;
     fallbackJourney?: string | null;
     redirectParams?: { goto?: string; gotoOnFail?: string; realm?: string };
     content: Record<string, string>;
@@ -80,7 +79,7 @@
     captchaModeRaw === 'visible' || captchaModeRaw === 'invisible' ? captchaModeRaw : null;
 
   const journeyStore: JourneyStore = initializeJourney(
-    { serverConfig: data.serverConfig, realmPath: data.realmPath },
+    data.journeyConfig,
     captchaModeParam ? { captcha: { mode: captchaModeParam } } : null,
   );
 

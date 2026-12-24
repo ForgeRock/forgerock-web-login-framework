@@ -126,10 +126,12 @@ describe('resolveRealm', () => {
 
     await expect(resolveFresh('https://tenant.example.com/login/')).resolves.toEqual({
       kind: 'ok',
-      requestedRealm: 'root',
-      serverConfig: {
-        wellknown:
-          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      journeyConfig: {
+        serverConfig: {
+          wellknown:
+            'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+        },
+        realmPath: 'root',
       },
     });
   });
@@ -139,10 +141,12 @@ describe('resolveRealm', () => {
 
     await expect(resolveFresh('https://tenant.example.com/login/?realm=alpha')).resolves.toEqual({
       kind: 'ok',
-      requestedRealm: 'alpha',
-      serverConfig: {
-        wellknown:
-          'https://openam.example.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
+      journeyConfig: {
+        serverConfig: {
+          wellknown:
+            'https://openam.example.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
+        },
+        realmPath: 'alpha',
       },
     });
   });
@@ -160,8 +164,10 @@ describe('resolveRealm', () => {
       ),
     ).resolves.toEqual({
       kind: 'ok',
-      requestedRealm: 'alpha',
-      serverConfig: { baseUrl: 'https://login.example.com/am' },
+      journeyConfig: {
+        serverConfig: { baseUrl: 'https://login.example.com/am' },
+        realmPath: 'alpha',
+      },
     });
   });
 
@@ -175,11 +181,13 @@ describe('resolveRealm', () => {
       ),
     ).resolves.toEqual({
       kind: 'ok',
-      requestedRealm: 'alpha',
-      serverConfig: {
-        baseUrl: 'https://login.example.com/am',
-        wellknown:
-          'https://openam.example.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
+      journeyConfig: {
+        serverConfig: {
+          baseUrl: 'https://login.example.com/am',
+          wellknown:
+            'https://openam.example.com/am/oauth2/realms/root/realms/alpha/.well-known/openid-configuration',
+        },
+        realmPath: 'alpha',
       },
     });
   });
@@ -208,10 +216,12 @@ describe('resolveRealm', () => {
 
     await expect(resolveFresh('https://tenant.example.com/login/?realm=bravo')).resolves.toEqual({
       kind: 'ok',
-      requestedRealm: 'bravo',
-      serverConfig: {
-        wellknown:
-          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      journeyConfig: {
+        serverConfig: {
+          wellknown:
+            'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+        },
+        realmPath: 'bravo',
       },
     });
   });

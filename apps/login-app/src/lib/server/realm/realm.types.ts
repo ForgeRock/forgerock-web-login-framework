@@ -31,13 +31,12 @@ export type RealmEnvironment = {
 );
 
 /**
- * What resolveRealm answers: the realm a login runs in with its server
- * configuration, or the conflict the route must surface as a 404.
+ * What resolveRealm answers: the realm a login runs in with its complete
+ * Journey Client configuration, or the conflict the route must surface as a 404.
  */
 export type RealmResolution =
   | {
       readonly kind: 'ok';
-      readonly requestedRealm: string;
-      readonly serverConfig: JourneyClientConfig['serverConfig'];
+      readonly journeyConfig: JourneyClientConfig & { readonly realmPath: string };
     }
   | { readonly kind: 'conflict'; readonly conflict: CustomDomainConflict };

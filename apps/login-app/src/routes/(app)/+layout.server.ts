@@ -84,7 +84,7 @@ export const load: LayoutServerLoad = async ({ url }) => {
     themeCatalog,
     backgroundImageUrl,
   } = idmBaseUrl
-    ? await fetchIdmTheme(idmBaseUrl, realmResolution.requestedRealm, journeyName)
+    ? await fetchIdmTheme(idmBaseUrl, realmResolution.journeyConfig.realmPath, journeyName)
     : { theme: undefined, themeCatalog: {}, backgroundImageUrl: undefined };
 
   // The bundle URL resolves server-side through the manifest contract; null
@@ -116,8 +116,7 @@ export const load: LayoutServerLoad = async ({ url }) => {
     customBundleUrl,
     idmTheme,
     themeCatalog,
-    serverConfig: realmResolution.serverConfig,
-    realmPath: realmResolution.requestedRealm,
+    journeyConfig: realmResolution.journeyConfig,
     fallbackJourney: env.FR_AM_JOURNEY_LOGIN ?? null,
   };
 };

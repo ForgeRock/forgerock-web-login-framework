@@ -51,9 +51,9 @@ export async function fetchServedRealm(amUrl: string): Promise<string | null> {
 /**
  *   resolveRealm(requestedUrl '?realm=bravo', amUrl 'https://id.petrov.ca/am')
  *     → { kind: 'conflict', conflict }   (serverinfo answers '/alpha')
- *     → { kind: 'ok', requestedRealm: 'bravo', serverConfig }   (serverinfo answers '/')
+ *     → { kind: 'ok', journeyConfig }   (serverinfo answers '/')
  *
- * The conflict check runs before server config resolution. A rejected arrival
+ * The conflict check runs before journey config resolution. A rejected arrival
  * never computes one. Base mode skips discovery and supplies an OIDC
  * well-known URL only when explicitly configured, using the same realm-selection
  * rules as discovery-only mode.
@@ -69,9 +69,7 @@ export async function resolveRealm(
   if (conflict) return { kind: 'conflict', conflict };
 
   const requestedWellknown = new URL(
-    `${env.amUrl.replace(/\/+$/, '')}${resolveOAuthRealmPath(
-      requestedRealm,
-    )}/.well-known/openid-configuration`,
+    `${env.amUrl.replace(/\/+$/, '')}${resolveOAuthRealmPath()}/.well-known/openid-configuration`,
   ).toString();
   const useRequestedWellknown =
     requestedRealm !== normalizeRealm(env.configuredRealmPath) &&
@@ -80,14 +78,16 @@ export async function resolveRealm(
   if (env.configuredBaseUrl !== undefined) {
     return {
       kind: 'ok',
-      requestedRealm,
-      serverConfig: {
-        baseUrl: env.configuredBaseUrl,
-        ...(env.configuredWellknownUrl && {
-          wellknown: useRequestedWellknown
-            ? requestedWellknown
-            : new URL(env.configuredWellknownUrl, requestedUrl.origin).toString(),
-        }),
+      journeyConfig: {
+        serverConfig: {
+          baseUrl: env.configuredBaseUrl,
+          ...(env.configuredWellknownUrl && {
+            wellknown: useRequestedWellknown
+              ? requestedWellknown
+              : new URL(env.configuredWellknownUrl, requestedUrl.origin).toString(),
+          }),
+        },
+        realmPath: requestedRealm,
       },
     };
   }
@@ -97,7 +97,9 @@ export async function resolveRealm(
 
   return {
     kind: 'ok',
-    requestedRealm,
-    serverConfig: { wellknown },
+    journeyConfig: {
+      serverConfig: { wellknown },
+      realmPath: requestedRealm,
+    },
   };
 }

@@ -9,6 +9,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fetchIdmTheme } from '$server/idm-theme.effects';
 import { load } from './+layout.server';
 
 import type { RealmResolution } from '$server/realm/realm.types';
@@ -67,10 +68,12 @@ describe('(app)/+layout.server.ts', () => {
     mockEnv.FR_AM_WELLKNOWN_URL = '/am/oauth2/realms/root/.well-known/openid-configuration';
     resolveRealm.mockResolvedValue({
       kind: 'ok',
-      requestedRealm: 'root',
-      serverConfig: {
-        wellknown:
-          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      journeyConfig: {
+        serverConfig: {
+          wellknown:
+            'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+        },
+        realmPath: 'root',
       },
     });
   });
@@ -78,13 +81,16 @@ describe('(app)/+layout.server.ts', () => {
   it('returns the resolved arrival with the theme payload', async () => {
     const result = await loadFrom('https://tenant.example.com/login/');
 
-    expect(result.serverConfig).toEqual({
-      wellknown:
-        'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+    expect(result.journeyConfig).toEqual({
+      serverConfig: {
+        wellknown:
+          'https://tenant.example.com/am/oauth2/realms/root/.well-known/openid-configuration',
+      },
+      realmPath: 'root',
     });
-    expect(result.realmPath).toBe('root');
     expect(result.amUrl).toBe('https://openam.example.com/am');
     expect(result.fallbackJourney).toBeNull();
+    expect(fetchIdmTheme).toHaveBeenCalledWith('https://openam.example.com/am', 'root', null);
   });
 
   it('accepts baseUrl mode without a configured wellknown', async () => {
@@ -92,14 +98,18 @@ describe('(app)/+layout.server.ts', () => {
     mockEnv.FR_AM_WELLKNOWN_URL = undefined;
     resolveRealm.mockResolvedValue({
       kind: 'ok',
-      requestedRealm: 'alpha',
-      serverConfig: { baseUrl: 'https://login.example.com/am' },
+      journeyConfig: {
+        serverConfig: { baseUrl: 'https://login.example.com/am' },
+        realmPath: 'alpha',
+      },
     });
 
     const result = await loadFrom('https://tenant.example.com/login/?realm=alpha');
 
-    expect(result.serverConfig).toEqual({ baseUrl: 'https://login.example.com/am' });
-    expect(result.realmPath).toBe('alpha');
+    expect(result.journeyConfig).toEqual({
+      serverConfig: { baseUrl: 'https://login.example.com/am' },
+      realmPath: 'alpha',
+    });
   });
 
   it('surfaces a realm conflict as a 404 with the payload intact', async () => {

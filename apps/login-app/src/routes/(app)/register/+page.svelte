@@ -22,10 +22,7 @@
   /** @type {import('./$types').PageData} */
   export let data;
 
-  const journeyStore: JourneyStore = initializeJourney({
-    serverConfig: data.serverConfig,
-    realmPath: data.realmPath,
-  });
+  const journeyStore: JourneyStore = initializeJourney(data.journeyConfig);
 
   /**
    * Sets up locale store with appropriate content
