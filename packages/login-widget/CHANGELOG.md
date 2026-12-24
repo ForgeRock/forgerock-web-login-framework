@@ -1,5 +1,29 @@
 # [1.3.0](https://github.com/forgerock/forgerock-web-login-framework/compare/v1.2.1...v1.3.0) (2024-06-05)
 
+## 2.3.0
+
+### Minor Changes
+
+- [#634](https://github.com/ForgeRock/forgerock-web-login-framework/pull/634) [`649df6f`](https://github.com/ForgeRock/forgerock-web-login-framework/commit/649df6f8dfeb3b5d5c2c0aafdcfc2bffe35beaf4) Thanks [@SteinGabriel](https://github.com/SteinGabriel)! - Custom component source now lives under `custom/components/{callbacks,stages,layout}`, with demos under `custom/components/demo/`. The app, widget, Storybook, registry, CLI, and MCP use that layout, and exact bare `login-framework` resolves to the curated public artifact.
+
+  The CLI reaches `1.0.0` with the GA custom component contract. Framework and CLI updates preserve the complete customer sandbox under `custom/`.
+
+  BREAKING!: Existing CLI projects require manual migration: move callback and stage directories into `custom/components/`, consolidate header and footer wrappers under `custom/components/layout/`, and replace `$login-framework` imports with exact bare `login-framework`.
+
+- [#623](https://github.com/ForgeRock/forgerock-web-login-framework/pull/623) [`f0e8cfc`](https://github.com/ForgeRock/forgerock-web-login-framework/commit/f0e8cfc3f4ab0ac66d96290a5cdced38d22cb27b) Thanks [@vatsalparikh](https://github.com/vatsalparikh)! - New `customComponents` configure option: pass `url`, the absolute URL of an external custom component bundle. The consumer application decides where that URL comes from, including a login app manifest or its own hosted bundle. The widget does not fetch manifests. Manifest resolution stays outside the widget, including server-side resolution by the login app.
+
+  Bundles are ES modules loaded with `import(url)`, resolved by a host import map that pins ONE shared Svelte runtime for the app, the widget, and the custom component bundle. The npm ES module build externalizes `svelte` — hosts get it from their own dependency. Custom Components are not supported in the IIFE script-tag build: the bundle load fails there and the journey proceeds on core components.
+
+### Patch Changes
+
+- [#629](https://github.com/ForgeRock/forgerock-web-login-framework/pull/629) [`8025105`](https://github.com/ForgeRock/forgerock-web-login-framework/commit/80251053125a0b9c4a5c11cac953edbada26ea35) Thanks [@SteinGabriel](https://github.com/SteinGabriel)! - Align public stage prop contracts with the values supplied by the journey host.
+
+- [#629](https://github.com/ForgeRock/forgerock-web-login-framework/pull/629) [`8025105`](https://github.com/ForgeRock/forgerock-web-login-framework/commit/80251053125a0b9c4a5c11cac953edbada26ea35) Thanks [@SteinGabriel](https://github.com/SteinGabriel)! - Preview and runtime callback rendering now use the same real mapper from the public artifact. Callback hydration deep-clones payloads so renderer mutations cannot change caller-owned data. The adapter forwards style, callback metadata, and step metadata. Callback self-submission only advances self-submittable steps.
+
+- [#629](https://github.com/ForgeRock/forgerock-web-login-framework/pull/629) [`8025105`](https://github.com/ForgeRock/forgerock-web-login-framework/commit/80251053125a0b9c4a5c11cac953edbada26ea35) Thanks [@SteinGabriel](https://github.com/SteinGabriel)! - Publish resolvable type declarations: the strings schema type import points at the public locale store types shipped under dist/public/. Generated declaration namespaces now use internal/public; no runtime behavior changes.
+
+- [#613](https://github.com/ForgeRock/forgerock-web-login-framework/pull/613) [`e936345`](https://github.com/ForgeRock/forgerock-web-login-framework/commit/e9363457981f2ee070731778bbb46449b76f0560) Thanks [@vatsalparikh](https://github.com/vatsalparikh)! - Clear stale selection for choice, kba, confirmation, terms-conditions callbacks between consecutive steps
+
 ## 2.2.0
 
 ### Minor Changes
