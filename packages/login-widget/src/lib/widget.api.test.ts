@@ -392,7 +392,7 @@ describe('widgetApiFactory', () => {
     });
   });
 
-  describe('configure() — fallbackJourney', () => {
+  describe('configure() — journeyRestart.fallbackJourney', () => {
     // Resolve the same store instance as the test subject after vi.resetModules().
     async function importFallbackJourneyStore() {
       return (await import('$journey/journey.store')).fallbackJourneyStore;
@@ -404,7 +404,7 @@ describe('widgetApiFactory', () => {
 
       await api.configure({
         serverConfig: validServerConfig,
-        journeys: { fallbackJourney: 'Login' },
+        journeyRestart: { fallbackJourney: 'Login' },
       });
 
       const { get } = await import('svelte/store');
@@ -417,7 +417,7 @@ describe('widgetApiFactory', () => {
 
       await api.configure({
         serverConfig: validServerConfig,
-        journeys: { fallbackJourney: 'Login' },
+        journeyRestart: { fallbackJourney: 'Login' },
       });
       await api.configure({ serverConfig: validServerConfig });
 
@@ -435,18 +435,20 @@ describe('widgetApiFactory', () => {
       expect(get(fallbackJourneyStore)).toBeUndefined();
     });
 
-    it('keeps custom link mappings but excludes restart options', async () => {
+    it('keeps existing custom journey link mappings', async () => {
       const api = await importSubject();
       const journeys = {
-        fallbackJourney: 'Login',
-        autoRestart: false,
-        passwordless: {
+        login: {
           journey: 'Passwordless',
           match: ['?journey=Passwordless'],
         },
-      } as WidgetConfigOptions['journeys'];
+      } satisfies WidgetConfigOptions['journeys'];
 
-      await api.configure({ serverConfig: validServerConfig, journeys });
+      await api.configure({
+        serverConfig: validServerConfig,
+        journeyRestart: { fallbackJourney: 'Login', autoRestart: false },
+        journeys,
+      });
 
       const { configuredJourneysStore } = await import('$journey/config.store');
       const { get: getStore } = await import('svelte/store');
@@ -455,12 +457,11 @@ describe('widgetApiFactory', () => {
         'forgotUsername',
         'login',
         'register',
-        'passwordless',
       ]);
     });
   });
 
-  describe('configure() — autoRestart', () => {
+  describe('configure() — journeyRestart.autoRestart', () => {
     // Resolve the same store instance as the test subject after vi.resetModules().
     async function importAutoRestartStore() {
       return (await import('$journey/journey.store')).autoRestartStore;
@@ -472,7 +473,7 @@ describe('widgetApiFactory', () => {
 
       await api.configure({
         serverConfig: validServerConfig,
-        journeys: { autoRestart: false },
+        journeyRestart: { autoRestart: false },
       });
 
       const { get } = await import('svelte/store');
@@ -495,7 +496,7 @@ describe('widgetApiFactory', () => {
 
       await api.configure({
         serverConfig: validServerConfig,
-        journeys: { autoRestart: false },
+        journeyRestart: { autoRestart: false },
       });
       await api.configure({ serverConfig: validServerConfig });
 
@@ -510,17 +511,14 @@ describe('widgetApiFactory', () => {
 
       await api.configure({
         serverConfig: validServerConfig,
-        journeys: { fallbackJourney: 'OldTree', autoRestart: false },
+        journeyRestart: { fallbackJourney: 'OldTree', autoRestart: false },
       });
 
       await expect(
         api.configure({
           serverConfig: validServerConfig,
-          journeys: {
-            fallbackJourney: 'NewTree',
-            autoRestart: true,
-            login: { match: ['invalid'] },
-          },
+          journeyRestart: { fallbackJourney: 'NewTree', autoRestart: true },
+          journeys: { login: { match: ['invalid'] } },
         }),
       ).rejects.toThrow(/HREF string/);
 

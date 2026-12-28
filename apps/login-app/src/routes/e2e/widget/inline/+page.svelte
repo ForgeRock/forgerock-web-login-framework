@@ -54,6 +54,10 @@
           'https://openam-sdks.forgeblocks.com/am/oauth2/alpha/.well-known/openid-configuration',
       },
       captcha: captchaModeParam ? { mode: captchaModeParam } : undefined,
+      journeyRestart: {
+        fallbackJourney: $page.url.searchParams.get('fallbackJourney') ?? undefined,
+        autoRestart: $page.url.searchParams.get('autoRestart') !== 'false',
+      },
       oidcClient: {
         clientId: 'WebOAuthClient',
         redirectUri: `${window.location.origin}/callback`,

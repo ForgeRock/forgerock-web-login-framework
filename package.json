@@ -111,7 +111,7 @@
       "postcss-selector-parser": ">=7.1.8",
       "nanoid@3": ">=3.3.17",
       "undici": ">=8.14.1",
-      "ws": ">=8.23.0",
+      "ws": ">=8.23.4",
       "yaml": ">=2.8.3",
       "toml": ">=5.0.1",
       "@effect/platform": "0.97.1",
