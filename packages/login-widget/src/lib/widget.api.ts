@@ -119,9 +119,6 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
       middleware,
       logger,
     );
-    const fallbackJourney = options.journeys?.fallbackJourney;
-    fallbackJourneyStore.set(fallbackJourney);
-    autoRestartStore.set(options.journeys?.autoRestart ?? true);
     await getJourneyClient();
 
     // initialize oidc client, if present
@@ -141,6 +138,8 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     initializeJourneys(options.journeys);
     initializeLinks(options.links);
     initializeStyle(options.style);
+    fallbackJourneyStore.set(options.journeys?.fallbackJourney);
+    autoRestartStore.set(options.journeys?.autoRestart ?? true);
   }
   const journey = (options?: JourneyOptions) => {
     if (!journeyStore || !oauthStore || !userStore) {

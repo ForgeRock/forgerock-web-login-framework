@@ -83,8 +83,13 @@ export function initialize(customJourneys?: z.infer<typeof journeyConfigSchema> 
       ...customJourneys,
     };
 
+    // Preserve runtime custom mappings, excluding the scalar restart options.
+    const customJourneyKeys = Object.keys(mergedJourneyObjects).filter(
+      (key) => key !== 'fallbackJourney' && key !== 'autoRestart',
+    ) as Array<(typeof linkKeys)[number]>;
+
     configuredJourneysStore.set(
-      linkKeys.map((key) => ({
+      customJourneyKeys.map((key) => ({
         ...mergedJourneyObjects[key],
         key,
       })),
