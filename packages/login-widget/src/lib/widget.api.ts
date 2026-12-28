@@ -19,6 +19,7 @@ import { createOidcClientStore } from '$internal/oidc/oidc.store';
 import { initialize as initializeUser } from '$internal/user/user.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
 import {
+  autoRestartStore,
   fallbackJourneyStore,
   getJourneyClient,
   initialize as initializeJourney,
@@ -120,6 +121,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     );
     const fallbackJourney = options.journeys?.fallbackJourney;
     fallbackJourneyStore.set(fallbackJourney);
+    autoRestartStore.set(options.journeys?.autoRestart ?? true);
     await getJourneyClient();
 
     // initialize oidc client, if present
