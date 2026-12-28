@@ -323,6 +323,50 @@ describe('widgetApiFactory', () => {
   });
 
   describe('configure() — serverConfig is required', () => {
+    it('passes baseUrl and realmPath to journey-client', async () => {
+      const api = await importSubject();
+      const serverConfig = { baseUrl: 'https://example.com/am' };
+
+      await api.configure({ serverConfig, realmPath: 'alpha' });
+
+      expect(journeyMock).toHaveBeenCalledWith({
+        config: { serverConfig, realmPath: 'alpha' },
+        requestMiddleware: undefined,
+      });
+    });
+
+    it('rejects baseUrl-only config with oidcClient before constructing any client', async () => {
+      const api = await importSubject();
+
+      await expect(
+        api.configure({
+          serverConfig: { baseUrl: 'https://example.com/am' },
+          oidcClient: validOidcClient,
+        }),
+      ).rejects.toThrow('serverConfig.wellknown is required when `oidcClient` is configured');
+
+      expect(journeyMock).not.toHaveBeenCalled();
+      expect(oidcMock).not.toHaveBeenCalled();
+    });
+
+    it('uses only wellknown for OIDC when baseUrl and wellknown are both configured', async () => {
+      oidcMock.mockResolvedValueOnce(makeOidcClient());
+      const api = await importSubject();
+
+      await api.configure({
+        serverConfig: {
+          baseUrl: 'https://example.com/am',
+          wellknown: validServerConfig.wellknown,
+        },
+        oidcClient: validOidcClient,
+      });
+
+      expect(oidcMock).toHaveBeenCalledWith({
+        config: { ...validOidcClient, serverConfig: validServerConfig },
+        requestMiddleware: undefined,
+      });
+    });
+
     it('rejects when serverConfig.wellknown is missing', async () => {
       const api = await importSubject();
 

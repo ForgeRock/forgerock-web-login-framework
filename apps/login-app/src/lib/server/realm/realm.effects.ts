@@ -18,7 +18,7 @@ import {
   resolveRequestedRealm,
 } from './realm.utilities';
 
-import type { RealmResolution } from './realm.types';
+import type { RealmEnvironment, RealmResolution } from './realm.types';
 
 let servedRealmCache: { readonly url: string; readonly realm: string } | undefined;
 
@@ -51,18 +51,16 @@ export async function fetchServedRealm(amUrl: string): Promise<string | null> {
 /**
  *   resolveRealm(requestedUrl '?realm=bravo', amUrl 'https://id.petrov.ca/am')
  *     → { kind: 'conflict', conflict }   (serverinfo answers '/alpha')
- *     → { kind: 'ok', requestedRealm: 'bravo', wellknown }   (serverinfo answers '/')
+ *     → { kind: 'ok', journeyConfig }   (serverinfo answers '/')
  *
- * The conflict check runs before wellknown resolution — a rejected arrival
- * never computes one.
+ * The conflict check runs before journey config resolution. A rejected arrival
+ * never computes one. Base mode skips discovery and supplies an OIDC
+ * well-known URL only when explicitly configured, using the same realm-selection
+ * rules as discovery-only mode.
  */
 export async function resolveRealm(
   requestedUrl: URL,
-  env: {
-    readonly amUrl: string;
-    readonly configuredRealmPath: string | undefined;
-    readonly configuredWellknownUrl: string;
-  },
+  env: RealmEnvironment,
 ): Promise<RealmResolution> {
   const requestedRealm = resolveRequestedRealm(requestedUrl, env.configuredRealmPath);
   const servedRealm = await fetchServedRealm(env.amUrl);
@@ -75,22 +73,35 @@ export async function resolveRealm(
       requestedRealm,
     )}/.well-known/openid-configuration`,
   ).toString();
-  const configuredWellknown = new URL(env.configuredWellknownUrl, requestedUrl.origin).toString();
-
-  let wellknown = null;
-
-  if (
+  const useRequestedWellknown =
     requestedRealm !== normalizeRealm(env.configuredRealmPath) &&
-    isOriginInDefaultDomain(servedRealm)
-  ) {
-    wellknown = requestedWellknown;
-  } else {
-    wellknown = configuredWellknown;
+    isOriginInDefaultDomain(servedRealm);
+
+  if (env.configuredBaseUrl !== undefined) {
+    return {
+      kind: 'ok',
+      journeyConfig: {
+        serverConfig: {
+          baseUrl: env.configuredBaseUrl,
+          ...(env.configuredWellknownUrl && {
+            wellknown: useRequestedWellknown
+              ? requestedWellknown
+              : new URL(env.configuredWellknownUrl, requestedUrl.origin).toString(),
+          }),
+        },
+        realmPath: requestedRealm,
+      },
+    };
   }
+
+  const configuredWellknown = new URL(env.configuredWellknownUrl, requestedUrl.origin).toString();
+  const wellknown = useRequestedWellknown ? requestedWellknown : configuredWellknown;
 
   return {
     kind: 'ok',
-    requestedRealm,
-    wellknown,
+    journeyConfig: {
+      serverConfig: { wellknown },
+      realmPath: requestedRealm,
+    },
   };
 }

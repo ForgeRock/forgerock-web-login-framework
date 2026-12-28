@@ -101,19 +101,24 @@ pnpm ci:e2e -- --shard=1/4
 
 Tests connect to a ForgeRock AM instance. The Playwright config provides defaults, but CI uses secrets:
 
-| Variable                   | Description                                              |
-| -------------------------- | -------------------------------------------------------- |
-| `FR_AM_URL`                | ForgeRock AM base URL                                    |
-| `FR_AM_COOKIE_NAME`        | AM session cookie name                                   |
-| `FR_REALM_PATH`            | AM realm path                                            |
-| `FR_AM_WELLKNOWN_URL`      | AM OIDC discovery URL used to validate app configuration |
-| `PLAYWRIGHT_TEST_BASE_URL` | Override the app URL (default: `http://localhost:3000`)  |
+| Variable                   | Description                                                                 |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `FR_AM_URL`                | ForgeRock AM base URL                                                       |
+| `FR_AM_COOKIE_NAME`        | AM session cookie name                                                      |
+| `FR_REALM_PATH`            | AM realm path                                                               |
+| `FR_AM_BASE_URL`           | Optional explicit AM base URL for journey requests without discovery        |
+| `FR_AM_WELLKNOWN_URL`      | AM OIDC discovery URL; required for OIDC and when `FR_AM_BASE_URL` is unset |
+| `PLAYWRIGHT_TEST_BASE_URL` | Override the app URL (default: `http://localhost:3000`)                     |
 
 `FR_AM_ADMIN_USERNAME` / `FR_AM_ADMIN_PASSWORD` are **CI-only** repository secrets. `oauth-token.ts` uses them to obtain real user OAuth tokens with authorization code + PKCE, rather than authorizing API calls with AM session cookies. Component API tests also require `FR_OAUTH_CONFIDENTIAL_CLIENT` and `FR_OAUTH_CONFIDENTIAL_CLIENT_SECRET` for server-side introspection. The public client ID, scope, and callback URI used by the preview server and token helper are shared in `e2e/playwright.config.ts`.
 
 The AM defaults are hardcoded in `e2e/playwright.config.ts`
 (`openam-sdks.forgeblocks.com`), so the suite runs locally with no environment
 setup when those defaults are current.
+
+The `base-url` project starts a dedicated app server on port 3400 with
+`FR_AM_BASE_URL=http://localhost:3400/am` and no well-known URL. It verifies
+login without journey discovery and needs no extra environment setup.
 
 ## Debugging
 
@@ -130,4 +135,4 @@ pnpm exec playwright show-trace e2e/test-results/*/trace.zip
 
 ---
 
-&copy; Copyright 2022-2025 Ping Identity Corporation. All Rights Reserved.
+&copy; Copyright 2022-2026 Ping Identity Corporation. All Rights Reserved.

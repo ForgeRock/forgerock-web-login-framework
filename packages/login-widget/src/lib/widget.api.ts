@@ -27,6 +27,7 @@ import {
   customComponentsConfigSchema,
   loggerConfigSchema,
   middlewareSchema,
+  oidcServerConfigSchema,
   serverConfigSchema,
   storageConfigSchema,
 } from './widget.schemas';
@@ -82,7 +83,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
    * @function configure - Configures the widget and constructs its clients.
    * @param {WidgetConfigOptions} options - The configuration options for the widget
    * @returns {Promise<void>} Resolves once the Journey Client (and the OIDC client, if configured) is constructed
-   * @throws {Error} If `serverConfig.wellknown` is missing, if config is invalid (Zod), or if a client fails to construct
+   * @throws {Error} If required server configuration is missing, if config is invalid (Zod), or if a client fails to construct
    */
   async function configure(options: WidgetConfigOptions): Promise<void> {
     const serverConfig = serverConfigSchema.parse(options.serverConfig);
@@ -92,10 +93,23 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     const customComponents =
       options.customComponents && customComponentsConfigSchema.parse(options.customComponents);
     setCustomBundleUrl(customComponents?.url ?? null);
+    const oidcServerConfig = options.oidcClient
+      ? oidcServerConfigSchema.parse(options.serverConfig)
+      : undefined;
+    const oidcClientConfig =
+      options.oidcClient && oidcServerConfig
+        ? {
+            ...options.oidcClient,
+            serverConfig: { wellknown: oidcServerConfig.wellknown },
+          }
+        : undefined;
 
     // initialize journey client
     journeyStore = initializeJourney(
-      { serverConfig },
+      {
+        serverConfig,
+        ...(options.realmPath !== undefined && { realmPath: options.realmPath }),
+      },
       { ...(options.captcha && { captcha: captchaConfigSchema.parse(options.captcha) }) },
       middleware,
       logger,
@@ -103,16 +117,8 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     await getJourneyClient();
 
     // initialize oidc client, if present
-    if (options.oidcClient) {
-      oidcClientStore = createOidcClientStore(
-        {
-          ...options.oidcClient,
-          serverConfig,
-        },
-        middleware,
-        logger,
-        storage,
-      );
+    if (oidcClientConfig) {
+      oidcClientStore = createOidcClientStore(oidcClientConfig, middleware, logger, storage);
       const oidcClient = await oidcClientStore.getClient();
       if ('error' in oidcClient) {
         throw new Error(`Failed to construct the OIDC client: ${String(oidcClient.error)}`);

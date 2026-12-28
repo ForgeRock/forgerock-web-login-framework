@@ -10,6 +10,7 @@ const url = process.env.PLAYWRIGHT_TEST_BASE_URL || 'http://localhost:3000';
 const configErrorUrl = 'http://localhost:3100';
 const idmThemeUrl = 'http://localhost:3300';
 const defaultJourneyUrl = 'http://localhost:5829';
+const baseUrlModeUrl = 'http://localhost:3400';
 // FR_AM_URL set to the custom domain itself — separate server because the env
 // differs from the shared default-domain server, not for CORS.
 const customDomainConfiguredUrl = 'http://localhost:4200';
@@ -35,6 +36,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_OAUTH_PUBLIC_CLIENT: componentsPublicClientId,
           // Required: AM returns `invalid_scope` when no scope is requested and no default is configured.
@@ -63,6 +65,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
           FR_OAUTH_PUBLIC_CLIENT: componentsPublicClientId,
@@ -89,6 +92,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
           FR_OAUTH_PUBLIC_CLIENT: componentsPublicClientId,
@@ -112,10 +116,26 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
           FR_AM_WELLKNOWN_URL: `${AM_URL}/oauth2/${AM_REALM}/.well-known/openid-configuration`,
           FR_AM_JOURNEY_LOGIN: 'TEST_ThemeE2E',
+        },
+      },
+      // The same-origin /am proxy avoids adding another origin to the tenant CORS allowlist.
+      {
+        command: 'pnpm --filter @forgerock/login-app run preview --host=localhost --port=3400',
+        cwd: '..',
+        url: baseUrlModeUrl,
+        ignoreHTTPSErrors: true,
+        reuseExistingServer: true,
+        env: {
+          FR_AM_URL: AM_URL,
+          FR_AM_BASE_URL: `${baseUrlModeUrl}/am`,
+          FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
+          FR_REALM_PATH: AM_REALM,
+          FR_AM_WELLKNOWN_URL: '',
         },
       },
       // /am/* is proxied with the CD origin's Host so AM answers as the alias.
@@ -127,6 +147,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         reuseExistingServer: true,
         env: {
           FR_AM_URL: 'https://id.petrov.ca/am',
+          FR_AM_BASE_URL: '',
           FR_AM_COOKIE_NAME: AM_COOKIE_NAME,
           FR_REALM_PATH: AM_REALM,
           FR_AM_WELLKNOWN_URL: `https://id.petrov.ca/am/oauth2/${AM_REALM}/.well-known/openid-configuration`,
@@ -159,7 +180,8 @@ export default defineConfig({
     {
       name: 'chromium',
       grepInvert: /webauthn/,
-      testIgnore: /config-error|idm-theme|default-journey|component-api-disabled|custom-domain/,
+      testIgnore:
+        /config-error|idm-theme|default-journey|component-api-disabled|custom-domain|base-url/,
       use: {
         ...devices['Desktop Chrome'],
         // ...devices['Desktop Edge'],
@@ -171,6 +193,14 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: `${customDomainConfiguredUrl}/`,
+      },
+    },
+    {
+      name: 'base-url',
+      testMatch: /base-url/,
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `${baseUrlModeUrl}/`,
       },
     },
     {

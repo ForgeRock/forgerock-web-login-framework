@@ -12,14 +12,17 @@ import { fetchAm } from '$server/sessions';
 
 import type { RequestHandler } from './$types';
 
-function discoveryUrl(): string | null {
-  if (!env.FR_AM_WELLKNOWN_URL || !env.FR_AM_COOKIE_NAME || !env.FR_REALM_PATH) return null;
-  if (!env.FR_AM_URL) return null;
-  // A relative well-known URL is resolved against FR_AM_URL because the ready
-  // probe runs inside the pod and fetches AM server-side, not in the browser.
-  // A malformed URL is invalid configuration, which the probe reports as 503
-  // rather than an unhandled 500.
+function readinessUrl(): string | null {
+  if (!env.FR_AM_COOKIE_NAME || !env.FR_REALM_PATH || !env.FR_AM_URL) return null;
+  // The ready probe runs inside the pod and fetches AM server-side, not in the
+  // browser. Base mode checks the realm-resolution endpoint; otherwise a
+  // relative well-known URL resolves against FR_AM_URL. Invalid configuration
+  // reports 503 rather than an unhandled 500.
   try {
+    if (env.FR_AM_BASE_URL) {
+      return new URL(`${env.FR_AM_BASE_URL.replace(/\/+$/, '')}/json/serverinfo/*`).toString();
+    }
+    if (!env.FR_AM_WELLKNOWN_URL) return null;
     return new URL(env.FR_AM_WELLKNOWN_URL, env.FR_AM_URL).toString();
   } catch {
     return null;
@@ -27,7 +30,7 @@ function discoveryUrl(): string | null {
 }
 
 export const GET: RequestHandler = async () => {
-  const url = discoveryUrl();
+  const url = readinessUrl();
   if (!url) {
     return new Response(JSON.stringify({ status: 'not-ready' }), {
       status: 503,

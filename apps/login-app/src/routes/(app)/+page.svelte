@@ -38,10 +38,12 @@
     runInitialEntry,
   } from './login-entry.effects';
 
+  import type { JourneyClientConfig } from '@forgerock/journey-client/types';
+
   import type { JourneyStore } from '$public/journey/journey.interfaces';
 
   export let data: {
-    wellknown: string;
+    journeyConfig: JourneyClientConfig;
     fallbackJourney?: string | null;
     redirectParams?: { goto?: string; gotoOnFail?: string; realm?: string };
     content: Record<string, string>;
@@ -77,7 +79,7 @@
     captchaModeRaw === 'visible' || captchaModeRaw === 'invisible' ? captchaModeRaw : null;
 
   const journeyStore: JourneyStore = initializeJourney(
-    { serverConfig: { wellknown: data.wellknown } },
+    data.journeyConfig,
     captchaModeParam ? { captcha: { mode: captchaModeParam } } : null,
   );
 
