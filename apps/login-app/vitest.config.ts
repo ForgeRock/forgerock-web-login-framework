@@ -53,6 +53,7 @@ export default defineConfig({
       $components: resolve('../../lib/internal/components'),
       $journey: resolve('../../lib/internal/journey'),
       $public: resolve('../../lib/public'),
+      $custom: resolve('../../custom/components'),
       '$app-locales': resolve('./src/locales'),
       $lib: resolve('./src/lib'),
       $server: resolve('./src/lib/server'),

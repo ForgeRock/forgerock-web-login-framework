@@ -15,8 +15,6 @@
   import { replaceState } from '$app/navigation';
   import { page } from '$app/stores';
   import Box from '$components/primitives/box/centered.svelte';
-  import Footer from '$custom/layout/footer.svelte';
-  import Header from '$custom/layout/header.svelte';
   import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
   import { resolvePageTheme } from '$internal/_utilities/theme.utilities';
   import { initialize as initializeContent } from '$internal/locale.store';
@@ -32,6 +30,7 @@
   import { customBundleUrlStore } from '$public/custom-bundle-url.store';
   import { loadCustomBundle } from '$public/journey/_utilities/registry/load-custom-bundle.effects';
   import { styleStore } from '$public/style.store';
+  import { loadDefaultWrappers } from './load-wrappers.effects';
   import {
     attachLegacyHashListener,
     buildLoginEntryQuery,
@@ -55,6 +54,14 @@
   // wrappers then stay mounted through step nulling (start(), completion,
   // error), journey switches, and the redirect state.
   let wrappersVisible = false;
+  // The default wrapper files load through a client-only dynamic import (null
+  // under SSR), so their code is not in the server bundle. The fetch starts at
+  // component init and settles into a plain value well before the first step
+  // arrives, so the wrappers render in the same pass as their container.
+  let defaultWrappers: Awaited<ReturnType<typeof loadDefaultWrappers>> = null;
+  loadDefaultWrappers().then((wrappers) => {
+    defaultWrappers = wrappers;
+  });
   // `browser` excludes the SSR pass explicitly: the wrappers are user code, and
   // even their module-level side effects must never run on the server. The step
   // check alone already implies this (step is only set after the client-side
@@ -225,8 +232,8 @@
       {#await loadCustomBundle($customBundleUrlStore) then customBundle}
         {#if customBundle?.header}
           <svelte:component this={customBundle.header.component} {journeyName} />
-        {:else}
-          <Header {journeyName} />
+        {:else if defaultWrappers}
+          <svelte:component this={defaultWrappers.Header} {journeyName} />
         {/if}
       {/await}
     </div>
@@ -262,8 +269,8 @@
       {#await loadCustomBundle($customBundleUrlStore) then customBundle}
         {#if customBundle?.footer}
           <svelte:component this={customBundle.footer.component} {journeyName} />
-        {:else}
-          <Footer {journeyName} />
+        {:else if defaultWrappers}
+          <svelte:component this={defaultWrappers.Footer} {journeyName} />
         {/if}
       {/await}
     </div>
