@@ -1,6 +1,6 @@
 /**
  *
- * Copyright © 2025 Ping Identity Corporation. All right reserved.
+ * Copyright © 2025-2026 Ping Identity Corporation. All right reserved.
  *
  * This software may be modified and distributed under the terms
  * of the MIT license. See the LICENSE file for details.
@@ -128,4 +128,129 @@ test('Modal widget with consecutive callbacks of every fixed type resets state',
   await clickButton('Next', '/authenticate');
 
   await expect(page.getByRole('status')).toBeVisible();
+});
+
+const recoveryCodesStep = {
+  authId: 'recovery-codes-display-id',
+  callbacks: [
+    {
+      type: 'TextOutputCallback',
+      output: [
+        {
+          name: 'message',
+          value: String.raw`var newLocation = document.getElementById("wrapper");
+var oldHtml = newLocation.getElementsByTagName("fieldset")[0].innerHTML;
+newLocation.getElementsByTagName("fieldset")[0].innerHTML = "<div class=\"panel panel-default\">\n" +
+    "    <div class=\"panel-body text-center\">\n" +
+    "        <h3>Your Recovery Codes</h3>\n" +
+    "        <h4>You must make a copy of these recovery codes. They cannot be displayed again.</h4>\n" +
+    "    </div>\n" +
+    "<div class=\"text-center\">\n" +
+    "CyFrHnLq2x\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "x95uukzd3C\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "FHmdsD8khD\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "s77okhRxLX\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "XuTOVS00K6\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "CWmtqmR34b\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "N9v9L1ultI\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "ciA0MUvRRn\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "iVowPQpu7V\n" +
+    "</div>\n" +
+    "<div class=\"text-center\">\n" +
+    "RsRY6CkwF3\n" +
+    "</div>\n" +
+    "<div class=\"panel-body text-center\">\n" +
+    "        <p>Use one of these codes to authenticate if you lose your device, which has been named: <em>New Security Key</em></p>\n" +
+    "</div>\n" +
+    "</div>" + oldHtml;
+document.body.appendChild(newLocation);`,
+        },
+        { name: 'messageType', value: '4' },
+      ],
+    },
+  ],
+};
+
+test('Modal widget displays and submits Recovery Codes', async ({ page }) => {
+  const { navigate } = asyncEvents(page);
+  let authenticateRequestCount = 0;
+
+  await page.route('**/authenticate**', async (route) => {
+    authenticateRequestCount += 1;
+
+    if (authenticateRequestCount === 1) {
+      await route.fulfill({ json: recoveryCodesStep });
+      return;
+    }
+
+    await route.fulfill({
+      json: {
+        authId: 'recovery-codes-acknowledged-id',
+        callbacks: [
+          {
+            type: 'TextOutputCallback',
+            output: [
+              { name: 'message', value: 'Recovery codes acknowledged.' },
+              { name: 'messageType', value: '0' },
+            ],
+          },
+        ],
+      },
+    });
+  });
+
+  const initialRequestPromise = page.waitForRequest(
+    (request) => request.method() === 'POST' && request.url().includes('/authenticate'),
+  );
+
+  await navigate('widget/modal?journey=TEST_Login');
+  const initialResponsePromise = page.waitForResponse((response) =>
+    response.url().includes('/authenticate'),
+  );
+  await page.getByRole('button', { name: 'Open Login Modal' }).click();
+  const [initialRequest] = await Promise.all([initialRequestPromise, initialResponsePromise]);
+
+  const recoveryCodes = page.locator('ol li');
+  await expect(recoveryCodes).toHaveText([
+    'CyFrHnLq2x',
+    'x95uukzd3C',
+    'FHmdsD8khD',
+    's77okhRxLX',
+    'XuTOVS00K6',
+    'CWmtqmR34b',
+    'N9v9L1ultI',
+    'ciA0MUvRRn',
+    'iVowPQpu7V',
+    'RsRY6CkwF3',
+  ]);
+  await expect(page.getByText('New Security Key', { exact: true })).toBeVisible();
+
+  const secondRequestPromise = page.waitForRequest(
+    (request) =>
+      request.method() === 'POST' &&
+      request.url().includes('/authenticate') &&
+      request !== initialRequest,
+  );
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+  const secondRequest = await secondRequestPromise;
+  expect(secondRequest.postDataJSON().authId).toBe(recoveryCodesStep.authId);
+  await expect(page.getByText('Recovery codes acknowledged.', { exact: true })).toBeVisible();
+  expect(authenticateRequestCount).toBe(2);
 });
