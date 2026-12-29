@@ -43,8 +43,8 @@
   import Unknown from '$public/journey/callbacks/unknown/unknown.svelte';
   import Name from '$public/journey/callbacks/username/name.svelte';
   import ValidatedCreateUsername from '$public/journey/callbacks/username/validated-create-username.svelte';
-  import { customCallbackRegistry } from './registry/custom-registry';
   import { loadCustomBundle } from './registry/load-custom-bundle.effects';
+  import { loadCustomRegistry } from './registry/load-custom-registry.effects';
 
   import type {
     AttributeInputCallback,
@@ -73,7 +73,7 @@
   } from '@forgerock/journey-client/types';
   import type { WebAuthnStepType } from '@forgerock/journey-client/webauthn';
 
-  import type { CustomRegistryEntry } from './registry/custom-registry';
+  import type { CustomRegistryEntry } from './registry/registry.interfaces';
   import type { CallbackProps } from '$public/prop-contracts';
 
   type Props = CallbackProps<BaseCallback>;
@@ -82,10 +82,13 @@
     | (Props & { recoveryCodes: Array<string> })
     | (Props & { webAuthnValue: WebAuthnStepType });
 
-  // Keep the default component path synchronous for SSR.
-  const customBundlePromise = $customBundleUrlStore
-    ? loadCustomBundle($customBundleUrlStore)
-    : null;
+  // Custom components load on the client only. On the server there is nothing to await,
+  // so the default component path stays synchronous.
+  const customLookupPromise = import.meta.env.SSR
+    ? null
+    : Promise.all([loadCustomRegistry(), loadCustomBundle($customBundleUrlStore)]).then(
+        ([registry, bundle]) => ({ registry, bundle }),
+      );
 
   let cbType: string;
 
@@ -193,15 +196,15 @@
   }
 </script>
 
-{#await customBundlePromise then customBundle}
-  {#if customBundle?.callbacks?.[cbType]}
-    {@const _entry = customBundle.callbacks[cbType] as CustomRegistryEntry}
+{#await customLookupPromise then custom}
+  {#if custom?.bundle?.callbacks?.[cbType]}
+    {@const _entry = custom.bundle.callbacks[cbType] as CustomRegistryEntry}
     {@const _filteredProps = Object.fromEntries(
       Object.entries(props).filter(([k]) => _entry.acceptedProps.includes(k)),
     )}
     <svelte:component this={_entry.component} {..._filteredProps} />
-  {:else if customCallbackRegistry[cbType]}
-    {@const _entry = customCallbackRegistry[cbType] as CustomRegistryEntry}
+  {:else if custom?.registry.callbacks[cbType]}
+    {@const _entry = custom.registry.callbacks[cbType] as CustomRegistryEntry}
     {@const _filteredProps = Object.fromEntries(
       Object.entries(props).filter(([k]) => _entry.acceptedProps.includes(k)),
     )}

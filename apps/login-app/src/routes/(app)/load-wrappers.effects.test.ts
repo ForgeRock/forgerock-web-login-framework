@@ -31,6 +31,7 @@ describe('loadDefaultWrappers', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it('resolves null under SSR without evaluating either wrapper module', async () => {
@@ -52,5 +53,23 @@ describe('loadDefaultWrappers', () => {
     expect(wrappers?.Footer.name).toBe('Footer');
     expect(wrapperEvaluations.header).toHaveBeenCalledTimes(1);
     expect(wrapperEvaluations.footer).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs and resolves null when a wrapper chunk fails to load', async () => {
+    vi.stubEnv('SSR', false);
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    // Re-mock with a throwing factory and drop the module cache so the imports run again.
+    vi.doMock('$custom/layout/header.svelte', () => {
+      throw new Error('chunk failed to load');
+    });
+    vi.resetModules();
+    const { loadDefaultWrappers: loadFreshWrappers } = await import('./load-wrappers.effects');
+
+    await expect(loadFreshWrappers()).resolves.toBeNull();
+
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('Custom Component wrappers failed to load'),
+      expect.any(Error),
+    );
   });
 });
