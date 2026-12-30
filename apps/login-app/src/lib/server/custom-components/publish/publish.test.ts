@@ -108,6 +108,19 @@ describe('PublishLive', () => {
     }),
   );
 
+  it.scoped('stores bundle bytes without ever evaluating them on the server', () =>
+    Effect.gen(function* () {
+      const repoDir = yield* Effect.promise(makeTemporaryDirectory);
+      yield* publishEffect(publishRequest('globalThis.bundleEvaluated = true;')).pipe(
+        Effect.provide(publishLayer(repoDir)),
+      );
+
+      const bundle = yield* Effect.promise(() => readUtf8(join(repoDir, 'config', 'bundle.js')));
+      expect(bundle).toBe('globalThis.bundleEvaluated = true;');
+      expect(Reflect.has(globalThis, 'bundleEvaluated')).toBe(false);
+    }),
+  );
+
   it.scoped('reports storage failures with the storage error', () =>
     Effect.gen(function* () {
       const exit = yield* Effect.either(
