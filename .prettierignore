@@ -11,3 +11,6 @@ core/**/*.d.ts
 
 # Local POC directory — not committed
 component-studio/
+
+# Local LLM wiki vault — excluded via .git/info/exclude, not committed
+Login Framework Wiki/
