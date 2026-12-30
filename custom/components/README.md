@@ -196,3 +196,38 @@ registered component or wrapper hot-reloads normally.
 
 The next `pnpm dev`, `pnpm build:widget`, or Storybook start also regenerates
 the registry at build start.
+
+## Server-side rendering
+
+The login app renders pages on the server, and the server never executes
+custom component code. Stages, callbacks, and the header and footer wrappers
+load only in the browser, after the first journey step arrives.
+
+`pnpm build:app` checks the server build. If any module under
+`custom/components/{stages,callbacks,layout}/` ends up in it, the build fails
+with a message like this:
+
+```text
+[ssr-custom-component-gate] stage "custom/components/stages/login.svelte" is included in the server bundle. Importer chain: apps/login-app/src/routes/+page.svelte -> custom/components/stages/login.svelte. Custom components must load only when !import.meta.env.SSR. See custom/components/README.md#server-side-rendering.
+```
+
+The message names the component type, its file, and the chain of modules that
+reached it. Your component files do not need changes. The fix goes in the
+importing module: replace the static import with a dynamic import behind an
+SSR guard.
+
+```ts
+if (!import.meta.env.SSR) {
+  const { default: Stage } = await import('$custom/stages/login.svelte');
+}
+```
+
+Vite replaces `import.meta.env.SSR` at build time, so the guarded import and
+its chunk drop out of the server bundle. A static import, or a dynamic import
+without the guard, still fails the gate.
+
+What the check does not cover:
+
+- `custom/components/demo/` files, stories, mocks, and tests are ignored.
+- `pnpm dev` does not run the check. Run `pnpm build:app` to verify.
+- Only the login app server build is checked, not widget consumer SSR hosts.
