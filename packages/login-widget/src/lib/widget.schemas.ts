@@ -97,6 +97,13 @@ export const storageConfigSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+export const journeyRestartConfigSchema = z
+  .object({
+    fallbackJourney: z.string().trim().min(1).optional(),
+    autoRestart: z.boolean().optional(),
+  })
+  .strict();
+
 export const customComponentsConfigSchema = z
   .object({
     url: z.string().url({ message: 'customComponents.url must be a full URL' }),

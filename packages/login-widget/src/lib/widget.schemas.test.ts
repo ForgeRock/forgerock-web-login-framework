@@ -11,12 +11,33 @@ import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import {
   customComponentsConfigSchema,
+  journeyRestartConfigSchema,
   loggerConfigSchema,
   middlewareSchema,
   oidcServerConfigSchema,
   serverConfigSchema,
   storageConfigSchema,
 } from './widget.schemas';
+
+describe('widget.schemas — journeyRestartConfigSchema', () => {
+  it('parses fallbackJourney and autoRestart', () => {
+    expect(
+      journeyRestartConfigSchema.parse({ fallbackJourney: 'Login', autoRestart: false }),
+    ).toEqual({
+      fallbackJourney: 'Login',
+      autoRestart: false,
+    });
+  });
+
+  it('rejects invalid or unknown options', () => {
+    expect(() => journeyRestartConfigSchema.parse({ autoRestart: 'false' })).toThrow();
+    expect(() => journeyRestartConfigSchema.parse({ enabled: false })).toThrow();
+  });
+
+  it.each(['', '   '])('rejects an empty fallbackJourney: %j', (fallbackJourney) => {
+    expect(() => journeyRestartConfigSchema.parse({ fallbackJourney })).toThrow();
+  });
+});
 
 describe('widget.schemas — serverConfigSchema', () => {
   it('parses a valid wellknown URL', () => {

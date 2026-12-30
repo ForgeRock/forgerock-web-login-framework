@@ -113,7 +113,7 @@ const webServer = process.env.PLAYWRIGHT_TEST_BASE_URL
         cwd: '..',
         url: defaultJourneyUrl,
         ignoreHTTPSErrors: true,
-        reuseExistingServer: true,
+        reuseExistingServer: false,
         env: {
           FR_AM_URL: AM_URL,
           FR_AM_BASE_URL: '',

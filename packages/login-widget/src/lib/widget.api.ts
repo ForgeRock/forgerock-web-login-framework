@@ -18,13 +18,19 @@ import { initialize as initializeOauth } from '$internal/oauth/oauth.store';
 import { createOidcClientStore } from '$internal/oidc/oidc.store';
 import { initialize as initializeUser } from '$internal/user/user.store';
 import { initialize as initializeJourneys } from '$journey/config.store';
-import { getJourneyClient, initialize as initializeJourney } from '$journey/journey.store';
+import {
+  autoRestartStore,
+  fallbackJourneyStore,
+  getJourneyClient,
+  initialize as initializeJourney,
+} from '$journey/journey.store';
 import { setCustomBundleUrl } from '$public/custom-bundle-url.store';
 import { initialize as initializeLinks } from '$public/links.store';
 import { protectStore } from '$public/protect/protect.store';
 import { initialize as initializeStyle } from '$public/style.store';
 import {
   customComponentsConfigSchema,
+  journeyRestartConfigSchema,
   loggerConfigSchema,
   middlewareSchema,
   oidcServerConfigSchema,
@@ -87,6 +93,7 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
    */
   async function configure(options: WidgetConfigOptions): Promise<void> {
     const serverConfig = serverConfigSchema.parse(options.serverConfig);
+    const journeyRestart = journeyRestartConfigSchema.parse(options.journeyRestart ?? {});
     const logger = options.logger && loggerConfigSchema.parse(options.logger);
     const middleware = options.middleware && middlewareSchema.parse(options.middleware);
     const storage = options.storage && storageConfigSchema.parse(options.storage);
@@ -133,6 +140,8 @@ export function widgetApiFactory(componentApi: ReturnType<typeof _componentApi>)
     initializeJourneys(options.journeys);
     initializeLinks(options.links);
     initializeStyle(options.style);
+    fallbackJourneyStore.set(journeyRestart.fallbackJourney);
+    autoRestartStore.set(journeyRestart.autoRestart ?? true);
   }
   const journey = (options?: JourneyOptions) => {
     if (!journeyStore || !oauthStore || !userStore) {

@@ -37,6 +37,7 @@
     - [Logger](#logger)
     - [OIDC Client Options](#oidc-client-options)
     - [Storage](#storage)
+    - [Journey restart](#journey-restart)
   - [Journey](#journey)
   - [Component](#component)
   - [User](#user)
@@ -430,6 +431,20 @@ storage: {
   },
 },
 ```
+
+#### Journey restart
+
+The optional `journeyRestart` object controls automatic restarts after failures.
+
+```js
+journeyRestart: {
+  fallbackJourney: 'Login',
+  autoRestart: false,
+},
+```
+
+- `fallbackJourney` is the last-resort restart target when no live or stored journey exists. Stored named journeys take priority. If no target exists, AM selects the tenant default.
+- `autoRestart` defaults to `true`. Set it to `false` to publish start/resume failures through journey events without automatically restarting. Manual restarts and step-failure recovery are unaffected.
 
 ### Journey
 

@@ -44,3 +44,61 @@ test('Inline widget resumes a suspended journey from the URL', async ({ page }) 
   // The resume request fired against the suspended URL, exercising the resume() path.
   expect(resumeUrlSeen).toContain(`suspendedId=${suspendedId}`);
 });
+
+test('Inline widget uses journeyRestart.fallbackJourney after a failed resume', async ({
+  page,
+}) => {
+  const restartedRequest = page.waitForRequest(
+    (request) => new URL(request.url()).searchParams.get('authIndexValue') === 'TEST_ThemeE2E',
+  );
+
+  await page.route('*/**/authenticate?*', async (route, request) => {
+    if (request.url().includes('suspendedId=')) {
+      await route.fulfill({
+        status: 401,
+        json: { code: 401, reason: 'Unauthorized', message: 'Expired session' },
+      });
+      return;
+    }
+    await route.fulfill({
+      json: { tokenId: 'restart-token', successUrl: '/openam/console', realm: '/alpha' },
+    });
+  });
+
+  await Promise.all([
+    restartedRequest,
+    page.goto('widget/inline?fallbackJourney=TEST_ThemeE2E&suspendedId=expired'),
+  ]);
+
+  expect((await restartedRequest).url()).toContain('authIndexValue=TEST_ThemeE2E');
+});
+
+test('Inline widget does not auto-restart when journeyRestart.autoRestart is false', async ({
+  page,
+}) => {
+  const authenticateRequests = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.endsWith('/authenticate')) {
+      authenticateRequests.push(request.url());
+    }
+  });
+
+  const failureEvent = page.waitForEvent('console', {
+    predicate: (message) => message.text() === 'Login failure event fired',
+  });
+
+  await page.route('*/**/authenticate?*', async (route) => {
+    await route.fulfill({
+      status: 401,
+      json: { code: 401, reason: 'Unauthorized', message: 'Expired session' },
+    });
+  });
+
+  await Promise.all([
+    failureEvent,
+    page.goto('widget/inline?fallbackJourney=TEST_ThemeE2E&autoRestart=false&suspendedId=expired'),
+  ]);
+
+  expect(authenticateRequests).toHaveLength(1);
+  expect(authenticateRequests[0]).toContain('suspendedId=expired');
+});

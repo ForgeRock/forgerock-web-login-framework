@@ -9,6 +9,8 @@
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { WidgetConfigOptions } from './interfaces';
+
 const journeyTerminateMock = vi.fn().mockResolvedValue(undefined);
 const oidcMock = vi.fn();
 const journeyMock = vi.fn();
@@ -387,6 +389,142 @@ describe('widgetApiFactory', () => {
 
       expect(journeyMock).not.toHaveBeenCalled();
       expect(oidcMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('configure() — journeyRestart.fallbackJourney', () => {
+    // Resolve the same store instance as the test subject after vi.resetModules().
+    async function importFallbackJourneyStore() {
+      return (await import('$journey/journey.store')).fallbackJourneyStore;
+    }
+
+    it('stores the configured journey for the restart fallback', async () => {
+      const api = await importSubject();
+      const fallbackJourneyStore = await importFallbackJourneyStore();
+
+      await api.configure({
+        serverConfig: validServerConfig,
+        journeyRestart: { fallbackJourney: 'Login' },
+      });
+
+      const { get } = await import('svelte/store');
+      expect(get(fallbackJourneyStore)).toBe('Login');
+    });
+
+    it('clears a previously configured default on reconfigure without one', async () => {
+      const api = await importSubject();
+      const fallbackJourneyStore = await importFallbackJourneyStore();
+
+      await api.configure({
+        serverConfig: validServerConfig,
+        journeyRestart: { fallbackJourney: 'Login' },
+      });
+      await api.configure({ serverConfig: validServerConfig });
+
+      const { get } = await import('svelte/store');
+      expect(get(fallbackJourneyStore)).toBeUndefined();
+    });
+
+    it('leaves the store undefined when fallbackJourney is not configured', async () => {
+      const api = await importSubject();
+      const fallbackJourneyStore = await importFallbackJourneyStore();
+
+      await api.configure({ serverConfig: validServerConfig });
+
+      const { get } = await import('svelte/store');
+      expect(get(fallbackJourneyStore)).toBeUndefined();
+    });
+
+    it('keeps existing custom journey link mappings', async () => {
+      const api = await importSubject();
+      const journeys = {
+        login: {
+          journey: 'Passwordless',
+          match: ['?journey=Passwordless'],
+        },
+      } satisfies WidgetConfigOptions['journeys'];
+
+      await api.configure({
+        serverConfig: validServerConfig,
+        journeyRestart: { fallbackJourney: 'Login', autoRestart: false },
+        journeys,
+      });
+
+      const { configuredJourneysStore } = await import('$journey/config.store');
+      const { get: getStore } = await import('svelte/store');
+      expect(getStore(configuredJourneysStore).map((item) => item.key)).toEqual([
+        'forgotPassword',
+        'forgotUsername',
+        'login',
+        'register',
+      ]);
+    });
+  });
+
+  describe('configure() — journeyRestart.autoRestart', () => {
+    // Resolve the same store instance as the test subject after vi.resetModules().
+    async function importAutoRestartStore() {
+      return (await import('$journey/journey.store')).autoRestartStore;
+    }
+
+    it('stores the configured flag for the restart gate', async () => {
+      const api = await importSubject();
+      const autoRestartStore = await importAutoRestartStore();
+
+      await api.configure({
+        serverConfig: validServerConfig,
+        journeyRestart: { autoRestart: false },
+      });
+
+      const { get } = await import('svelte/store');
+      expect(get(autoRestartStore)).toBe(false);
+    });
+
+    it('defaults to true when autoRestart is not configured', async () => {
+      const api = await importSubject();
+      const autoRestartStore = await importAutoRestartStore();
+
+      await api.configure({ serverConfig: validServerConfig });
+
+      const { get } = await import('svelte/store');
+      expect(get(autoRestartStore)).toBe(true);
+    });
+
+    it('resets to the default on reconfigure without one', async () => {
+      const api = await importSubject();
+      const autoRestartStore = await importAutoRestartStore();
+
+      await api.configure({
+        serverConfig: validServerConfig,
+        journeyRestart: { autoRestart: false },
+      });
+      await api.configure({ serverConfig: validServerConfig });
+
+      const { get } = await import('svelte/store');
+      expect(get(autoRestartStore)).toBe(true);
+    });
+
+    it('keeps previous restart options when reconfiguration is rejected', async () => {
+      const api = await importSubject();
+      const fallbackJourneyStore = (await import('$journey/journey.store')).fallbackJourneyStore;
+      const autoRestartStore = await importAutoRestartStore();
+
+      await api.configure({
+        serverConfig: validServerConfig,
+        journeyRestart: { fallbackJourney: 'OldTree', autoRestart: false },
+      });
+
+      await expect(
+        api.configure({
+          serverConfig: validServerConfig,
+          journeyRestart: { fallbackJourney: 'NewTree', autoRestart: true },
+          journeys: { login: { match: ['invalid'] } },
+        }),
+      ).rejects.toThrow(/HREF string/);
+
+      const { get } = await import('svelte/store');
+      expect(get(fallbackJourneyStore)).toBe('OldTree');
+      expect(get(autoRestartStore)).toBe(false);
     });
   });
 

@@ -89,10 +89,8 @@ let journeyLogger: { level: LogLevel; custom?: CustomLogger } | undefined;
 
 export const fallbackJourneyStore = writable<string | undefined>(undefined);
 
-// Default true: existing hosts keep today's auto-restart behavior. When false,
-// flow-level failures (start/resume) surface as error state without the widget
-// restarting — the host observes journeyStore.error and decides what happens.
-// In-journey step failures (next()) always auto-restart to salvage the form.
+// Restart failed journeys automatically by default. When disabled, start and
+// resume failures are returned without restarting; step submission failures still restart.
 export const autoRestartStore = writable<boolean>(true);
 
 /**
