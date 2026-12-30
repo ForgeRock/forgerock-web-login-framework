@@ -4,9 +4,12 @@ import {
   decodeRecognizeId,
   recognizeConfigFromCallback,
   recognizeFailureValues,
+  recognizeOutcomeForCompletion,
+  recognizeOutcomeForError,
   recognizeStatusForEvent,
   recognizeSuccessValues,
   recognizeTypeForOperation,
+  sdkError,
 } from './recognize.utilities';
 
 describe('recognizeTypeForOperation', () => {
@@ -112,4 +115,49 @@ describe('recognizeStatusForEvent', () => {
     expect(recognizeStatusForEvent({ type: 'video-frame-quality' })).toBeUndefined();
     expect(recognizeStatusForEvent({ type: 'non-cancelable' })).toBeUndefined();
   });
+});
+
+describe('sdkError', () => {
+  it('wraps an unknown cause in the SDK_ERROR envelope', () => {
+    expect(sdkError(new Error('Asset load failed'))).toEqual({
+      error: { cause: 'Error: Asset load failed', code: 1000, message: 'SDK_ERROR' },
+    });
+  });
+
+  it('uses an empty cause when none is provided', () => {
+    expect(sdkError()).toEqual({ error: { cause: '', code: 1000, message: 'SDK_ERROR' } });
+  });
+});
+
+describe('recognizeOutcomeForError', () => {
+  it('tags SDK errors as failed outcomes carrying callback values', () => {
+    expect(recognizeOutcomeForError({ error: { code: 5000, message: 'SERVER_ERROR' } })).toEqual({
+      _tag: 'failed',
+      errorCode: '5000',
+      errorMessage: 'SERVER_ERROR',
+    });
+  });
+});
+
+describe('recognizeOutcomeForCompletion', () => {
+  it('tags a valid completion token as a verified outcome', () => {
+    const jwt = 'header.eyJzdWIiOiJyZWNvZ25pemUtaWQifQ.signature';
+
+    expect(recognizeOutcomeForCompletion(jwt)).toEqual({
+      _tag: 'verified',
+      recognizeId: 'recognize-id',
+      signedJwt: jwt,
+    });
+  });
+
+  it.each([undefined, '', 'not-a-jwt'])(
+    'turns a malformed completion token (%j) into an SDK_ERROR failure',
+    (jwt: string | undefined) => {
+      expect(recognizeOutcomeForCompletion(jwt)).toEqual({
+        _tag: 'failed',
+        errorCode: '1000',
+        errorMessage: 'SDK_ERROR',
+      });
+    },
+  );
 });

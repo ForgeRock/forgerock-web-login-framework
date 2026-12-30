@@ -8,99 +8,112 @@
  */
 
 import {
-  recognizeFailureValues,
+  recognizeConfigFromCallback,
+  recognizeOutcomeForCompletion,
+  recognizeOutcomeForError,
   recognizeStatusForEvent,
-  recognizeSuccessValues,
   recognizeTypeForOperation,
+  sdkError,
 } from '$public/recognize/recognize.utilities';
 
 import type { PingOneRecognizeCallback } from '@forgerock/journey-client/types';
 import type {
-  RecognizeError,
-  RecognizeSessionType,
   RecognizeWebComponentClient,
+  RecognizeWebComponentConfiguration,
 } from '@forgerock/recognize/types';
 
 import type { Maybe } from '$public/interfaces';
 import type { SelfSubmitFunction } from '$public/journey/journey.interfaces';
 import type { LocaleStringKey } from '$public/locale.store';
+import type { RecognizeOutcome } from '$public/recognize/recognize.utilities';
 
-interface RecognizeSessionOptions {
+interface RecognizeSdk {
+  recognize: (configuration: RecognizeWebComponentConfiguration) => RecognizeWebComponentClient;
+}
+
+interface RecognizeSessionParams {
   callback: PingOneRecognizeCallback;
-  client: RecognizeWebComponentClient;
-  init: (type: RecognizeSessionType, username: string) => Promise<RecognizeError | void>;
+  /** Lazy SDK loader; injectable so the lifecycle is testable without the real bundle. */
+  load?: () => Promise<RecognizeSdk>;
   onStatus: (key: LocaleStringKey) => void;
-  sdkError: (cause: unknown) => RecognizeError;
   selfSubmitFunction: Maybe<SelfSubmitFunction>;
 }
 
-/** Connects SDK terminal events to AM callback values without depending on a DOM. */
-export function startRecognizeSession({
-  callback,
-  client,
-  init,
-  onStatus,
-  sdkError,
-  selfSubmitFunction,
-}: RecognizeSessionOptions): () => void {
-  let disposed = false;
-  let submitted = false;
+const loadRecognizeSdk = (): Promise<RecognizeSdk> => import('@forgerock/recognize');
 
-  const submit = () => {
-    if (submitted) return;
-    submitted = true;
+function writeOutcome(callback: PingOneRecognizeCallback, outcome: RecognizeOutcome): void {
+  if (outcome._tag === 'verified') {
+    callback.setSignedJwt(outcome.signedJwt);
+    callback.setRecognizeId(outcome.recognizeId);
+    return;
+  }
+  callback.setClientError(outcome.errorMessage);
+  callback.setClientErrorCode(outcome.errorCode);
+}
+
+/**
+ * Svelte action. Mounts the Recognize SDK into `node` and settles the AM callback
+ * exactly once; `destroy` cancels any in-flight work and releases the SDK.
+ */
+export function recognizeSession(
+  node: HTMLElement,
+  { callback, load = loadRecognizeSdk, onStatus, selfSubmitFunction }: RecognizeSessionParams,
+): { destroy: () => void } {
+  const lifetime = new AbortController();
+  let settled = false;
+
+  const isLive = () => !lifetime.signal.aborted && !settled;
+
+  const settle = (outcome: RecognizeOutcome) => {
+    if (!isLive()) return;
+    settled = true;
+    writeOutcome(callback, outcome);
     selfSubmitFunction?.();
   };
 
-  const fail = (error: RecognizeError) => {
-    if (disposed || submitted) return;
-    const values = recognizeFailureValues(error);
-    callback.setClientError(values.errorMessage);
-    callback.setClientErrorCode(values.errorCode);
-    submit();
+  const run = async () => {
+    const { recognize } = await load();
+    if (lifetime.signal.aborted) return;
+
+    const client = recognize(
+      recognizeConfigFromCallback({
+        customerName: callback.getCustomerName(),
+        options: callback.getOptions(),
+        serviceURL: callback.getServiceURL(),
+        transactionData: callback.getTransactionData(),
+      }),
+    );
+    const unsubscribe = client.subscribe({
+      next: (event) => {
+        const status = recognizeStatusForEvent(
+          event.type === 'step-change'
+            ? { type: event.type, step: event.detail.step }
+            : { type: event.type },
+        );
+        if (status && isLive()) onStatus(status);
+      },
+      error: (error) => settle(recognizeOutcomeForError(error)),
+      complete: ({ jwt }) => settle(recognizeOutcomeForCompletion(jwt)),
+    });
+    lifetime.signal.addEventListener(
+      'abort',
+      () => {
+        unsubscribe();
+        client.dispose();
+      },
+      { once: true },
+    );
+
+    const error = await client.init({
+      container: node,
+      mode: 'mount',
+      type: recognizeTypeForOperation(callback.getOperationType()),
+      username: callback.getUsername(),
+    });
+    if (error) settle(recognizeOutcomeForError(error));
   };
 
-  const unsubscribe = client.subscribe({
-    next: (event) => {
-      if (disposed || submitted) return;
-      const nextStatus = recognizeStatusForEvent(
-        event.type === 'step-change'
-          ? { type: event.type, step: event.detail.step }
-          : { type: event.type },
-      );
-      if (nextStatus) onStatus(nextStatus);
-    },
-    error: fail,
-    complete: ({ jwt }) => {
-      if (disposed || submitted) return;
-      const values = recognizeSuccessValues(jwt);
-      if (!('signedJwt' in values)) {
-        fail(sdkError(values.errorMessage));
-        return;
-      }
-      callback.setSignedJwt(values.signedJwt);
-      callback.setRecognizeId(values.recognizeId);
-      submit();
-    },
-  });
+  run().catch((cause) => settle(recognizeOutcomeForError(sdkError(cause))));
 
-  const initialize = async () => {
-    try {
-      const error = await init(
-        recognizeTypeForOperation(callback.getOperationType()),
-        callback.getUsername(),
-      );
-      if (error) fail(error);
-    } catch (cause) {
-      if (disposed || submitted) return;
-      fail(sdkError(cause));
-    }
-  };
-  void initialize();
-
-  return () => {
-    disposed = true;
-    unsubscribe();
-    client.dispose();
-  };
+  return { destroy: () => lifetime.abort() };
 }

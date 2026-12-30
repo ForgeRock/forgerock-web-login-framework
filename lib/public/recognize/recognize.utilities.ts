@@ -70,6 +70,25 @@ export function recognizeFailureValues({ error }: RecognizeError): {
   return { errorMessage: error.message, errorCode: String(error.code) };
 }
 
+export type RecognizeOutcome =
+  | { _tag: 'verified'; signedJwt: string; recognizeId: string }
+  | { _tag: 'failed'; errorCode: string; errorMessage: string };
+
+export function sdkError(cause?: unknown): RecognizeError {
+  return { error: { code: 1000, message: 'SDK_ERROR', cause: String(cause ?? '') } };
+}
+
+export function recognizeOutcomeForError(error: RecognizeError): RecognizeOutcome {
+  return { _tag: 'failed', ...recognizeFailureValues(error) };
+}
+
+export function recognizeOutcomeForCompletion(jwt: string | undefined): RecognizeOutcome {
+  const values = recognizeSuccessValues(jwt);
+  return 'signedJwt' in values
+    ? { _tag: 'verified', ...values }
+    : recognizeOutcomeForError(sdkError(values.errorMessage));
+}
+
 export function recognizeStatusForEvent(event: RecognizeStatusEvent): LocaleStringKey | undefined {
   if (event.type === 'recognition-start') return 'recognitionVerifying';
   if (event.type === 'step-change' && event.step === 'camera-permission') {
