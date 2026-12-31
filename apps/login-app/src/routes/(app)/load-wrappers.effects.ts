@@ -20,7 +20,7 @@ import type Header from '$custom/layout/header.svelte';
  *   client  →  { Header, Footer } components
  *   server  →  null
  */
-export async function loadDefaultWrappers(): Promise<{
+export async function loadLayoutWrappers(): Promise<{
   Header: typeof Header;
   Footer: typeof Footer;
 } | null> {

@@ -21,9 +21,9 @@ vi.mock('$custom/layout/footer.svelte', () => {
   return { default: function Footer() {} };
 });
 
-import { loadDefaultWrappers } from './load-wrappers.effects';
+import { loadLayoutWrappers } from './load-wrappers.effects';
 
-describe('loadDefaultWrappers', () => {
+describe('loadLayoutWrappers', () => {
   beforeEach(() => {
     wrapperEvaluations.header.mockClear();
     wrapperEvaluations.footer.mockClear();
@@ -37,7 +37,7 @@ describe('loadDefaultWrappers', () => {
   it('resolves null under SSR without evaluating either wrapper module', async () => {
     vi.stubEnv('SSR', true);
 
-    await expect(loadDefaultWrappers()).resolves.toBeNull();
+    await expect(loadLayoutWrappers()).resolves.toBeNull();
 
     expect(wrapperEvaluations.header).not.toHaveBeenCalled();
     expect(wrapperEvaluations.footer).not.toHaveBeenCalled();
@@ -46,7 +46,7 @@ describe('loadDefaultWrappers', () => {
   it('resolves the header and footer components on the client', async () => {
     vi.stubEnv('SSR', false);
 
-    const wrappers = await loadDefaultWrappers();
+    const wrappers = await loadLayoutWrappers();
 
     expect(wrappers).not.toBeNull();
     expect(wrappers?.Header.name).toBe('Header');
@@ -63,7 +63,7 @@ describe('loadDefaultWrappers', () => {
       throw new Error('chunk failed to load');
     });
     vi.resetModules();
-    const { loadDefaultWrappers: loadFreshWrappers } = await import('./load-wrappers.effects');
+    const { loadLayoutWrappers: loadFreshWrappers } = await import('./load-wrappers.effects');
 
     await expect(loadFreshWrappers()).resolves.toBeNull();
 
