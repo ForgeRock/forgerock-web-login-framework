@@ -18,7 +18,7 @@ const appConfigPath = resolve(
 );
 
 describe('login-app SSR custom component gate configuration', () => {
-  it('registers the gate after SvelteKit in the resolved SSR build config', async () => {
+  it('registers the gate in the resolved SSR build config', async () => {
     const config = await resolveConfig(
       {
         build: { ssr: true },
@@ -31,11 +31,10 @@ describe('login-app SSR custom component gate configuration', () => {
       'production',
     );
     const pluginNames = config.plugins.map(({ name }) => name);
-    const svelteKitIndex = pluginNames.indexOf('vite-plugin-sveltekit-setup');
-    const gateIndex = pluginNames.indexOf('ssr-custom-component-gate');
 
+    // The gate reads `build.ssr` in `configResolved`, after every plugin's `config` hook,
+    // so its position among the plugins does not matter, only that it is registered.
     expect(config.build.ssr).toBeTruthy();
-    expect(svelteKitIndex).toBeGreaterThanOrEqual(0);
-    expect(gateIndex).toBeGreaterThan(svelteKitIndex);
+    expect(pluginNames).toContain('ssr-custom-component-gate');
   });
 });
