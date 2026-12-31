@@ -28,11 +28,13 @@ const projectRoot = resolve(
 const BUILD_TIMEOUT_MS = 120_000;
 const ROUTE_MODULE_SUFFIX = 'src/routes/(app)/+page.svelte';
 const SCRIPT_TAG = '<script lang="ts">';
+// Loader entries are imported and called by the route, not rendered as a component.
+const LOADER_ENTRIES = ['entry-guarded.ts', 'entry-unguarded.ts'];
 
 function fixtureImportPlugin(entryFile: string, entryPath: string): Plugin {
-  const guardedImport = entryFile === 'entry-guarded.ts';
+  const loaderEntry = LOADER_ENTRIES.includes(entryFile);
   const importPath = JSON.stringify(entryPath);
-  const importStatement = guardedImport
+  const importStatement = loaderEntry
     ? `import { loadComponent } from ${importPath};\nvoid loadComponent();`
     : `import FixtureComponent from ${importPath};`;
 
@@ -50,7 +52,7 @@ function fixtureImportPlugin(entryFile: string, entryPath: string): Plugin {
       }
 
       const transformedCode = code.replace(SCRIPT_TAG, `${SCRIPT_TAG}\n${importStatement}`);
-      return guardedImport
+      return loaderEntry
         ? transformedCode
         : `${transformedCode}\n<svelte:component this={FixtureComponent} />`;
     },
@@ -158,6 +160,21 @@ describe('ssrCustomComponentGate', () => {
       );
     },
     BUILD_TIMEOUT_MS,
+  );
+
+  it(
+    'rejects an unguarded dynamic import in the SSR build',
+    { timeout: BUILD_TIMEOUT_MS },
+    async () => {
+      const failure = await buildFixtureFailure('entry-unguarded.ts');
+
+      expect(failure.message).toContain(
+        '[ssr-custom-component-gate] stage "custom/components/stages/violating-stage.svelte" is included in the server bundle.',
+      );
+      expect(failure.message).toContain(
+        'entry-unguarded.ts -> custom/components/stages/violating-stage.svelte',
+      );
+    },
   );
 
   it(
