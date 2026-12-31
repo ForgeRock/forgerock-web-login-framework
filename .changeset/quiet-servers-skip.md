@@ -2,4 +2,4 @@
 '@forgerock/login-widget': patch
 ---
 
-Custom stages, callbacks, header, and footer wrappers now load only in the browser. The login app server build fails with a message naming the component when a custom component module is included in it.
+The compile-time custom component registry and runtime custom bundles now load only in the browser. Server-side rendering never evaluates custom stage or callback code and renders the built-in components instead.
