@@ -26,6 +26,7 @@ const projectRoot = resolve(
 );
 
 const BUILD_TIMEOUT_MS = 120_000;
+const WIDGET_DIST_PATTERN = /packages\/login-widget\/dist/;
 const ROUTE_MODULE_SUFFIX = 'src/routes/(app)/+page.svelte';
 const SCRIPT_TAG = '<script lang="ts">';
 // Loader entries are imported and called by the route, not rendered as a component.
@@ -65,6 +66,9 @@ async function buildFixture(entryFile: string) {
     build: {
       ssr: true,
       write: false,
+      // The e2e routes import the widget's built dist, which unit-test CI does not build.
+      // Keeping it external leaves the gate's view of custom modules unchanged.
+      rollupOptions: { external: [WIDGET_DIST_PATTERN] },
     },
     configFile: loginAppConfigPath,
     envFile: false,
