@@ -674,6 +674,20 @@ describe('widgetApiFactory', () => {
   });
 
   describe('configure() without oidcClient', () => {
+    it('reuses the Journey Client for identical config and recreates it after wellknown changes', async () => {
+      const api = await importSubject();
+      const options = { serverConfig: validServerConfig };
+
+      await api.configure(options);
+      await api.configure(options);
+      expect(journeyMock).toHaveBeenCalledTimes(1);
+
+      await api.configure({
+        serverConfig: { wellknown: 'https://example.com/realm/.well-known/openid-configuration' },
+      });
+      expect(journeyMock).toHaveBeenCalledTimes(2);
+    });
+
     it('exposes a usable journeyStore — its initial value is observable via subscribe', async () => {
       const api = await importSubject();
       await api.configure({ serverConfig: validServerConfig });
