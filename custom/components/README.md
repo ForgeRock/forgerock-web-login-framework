@@ -208,7 +208,7 @@ load only in the browser, after the first journey step arrives.
 with a message like this:
 
 ```text
-[ssr-custom-component-gate] stage "custom/components/stages/login.svelte" is included in the server bundle. Importer chain: apps/login-app/src/routes/+page.svelte -> custom/components/stages/login.svelte. Custom components must load only when !import.meta.env.SSR. See custom/components/README.md#server-side-rendering.
+[ssr-custom-component-gate] stage "custom/components/stages/login.svelte" is included in the server bundle. Importer chain: apps/login-app/src/routes/(app)/+page.svelte -> custom/components/stages/login.svelte. Custom components must load only when !import.meta.env.SSR. See custom/components/README.md#server-side-rendering.
 ```
 
 The message names the component type, its file, and the chain of modules that
@@ -217,8 +217,13 @@ importing module: replace the static import with a dynamic import behind an
 SSR guard.
 
 ```ts
-if (!import.meta.env.SSR) {
-  const { default: Stage } = await import('$custom/stages/login.svelte');
+async function loadStage() {
+  if (!import.meta.env.SSR) {
+    const { default: Stage } = await import('$custom/stages/login.svelte');
+    return Stage;
+  }
+
+  return null;
 }
 ```
 
