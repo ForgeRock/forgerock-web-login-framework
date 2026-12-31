@@ -161,7 +161,7 @@ describe('ssrCustomComponentGate', () => {
   );
 
   it(
-    'allows a client-only dynamic import in SSR and nested client builds',
+    'allows a client-only dynamic import in the SSR build',
     { timeout: BUILD_TIMEOUT_MS },
     async () => {
       await expect(buildFixture('entry-guarded.ts')).resolves.toBeDefined();
