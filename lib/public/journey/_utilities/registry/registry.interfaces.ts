@@ -26,6 +26,15 @@ export interface CustomRegistryEntry {
 }
 
 /**
+ * The compile-time registry as loaded on the client: name-keyed stages and callbacks.
+ * Both are empty on the server and when the registry chunk fails to load.
+ */
+export interface CustomRegistry {
+  stages: Record<string, CustomRegistryEntry>;
+  callbacks: Record<string, CustomRegistryEntry>;
+}
+
+/**
  * The export shape a runtime Custom Component bundle must provide. All keys
  * are optional so a bundle may ship any subset. `stages`/`callbacks` are
  * name-keyed registries; `header`/`footer` are singular — the page renders

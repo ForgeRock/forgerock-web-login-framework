@@ -7,12 +7,7 @@
  *
  * **/
 
-import type { CustomRegistryEntry } from './registry.interfaces';
-
-export interface CustomRegistry {
-  stages: Record<string, CustomRegistryEntry>;
-  callbacks: Record<string, CustomRegistryEntry>;
-}
+import type { CustomRegistry } from './registry.interfaces';
 
 /**
  * Loads the generated compile-time registry on the client only.
