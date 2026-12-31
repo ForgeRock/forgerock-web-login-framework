@@ -16,11 +16,11 @@ interface RegistryMock {
 const registryMock = vi.hoisted<RegistryMock>(() => ({ customStageRegistry: {} }));
 
 // Isolate core mapping from tracked demos while allowing consumer cases to register fixtures.
-vi.mock('$public/journey/_utilities/registry/custom-registry', () => ({
-  get customStageRegistry() {
-    return registryMock.customStageRegistry;
-  },
-  customCallbackRegistry: {},
+vi.mock('$public/journey/_utilities/registry/load-custom-registry.effects', () => ({
+  loadCustomRegistry: async () => ({
+    stages: registryMock.customStageRegistry,
+    callbacks: {},
+  }),
 }));
 vi.mock('$public/journey/_utilities/registry/load-custom-bundle.effects', () => ({
   loadCustomBundle: vi.fn(),

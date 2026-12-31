@@ -8,14 +8,18 @@
 
 import { callbackType, createCallback } from '@forgerock/journey-client';
 import { render } from 'svelte/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const registryEvaluations = vi.hoisted(() => vi.fn());
 
 vi.mock('$public/journey/_utilities/registry/custom-registry', async () => {
+  registryEvaluations();
   const { default: component } = await import(
     '$public/journey/_utilities/custom-callback.mock.svelte'
   );
 
   return {
+    customStageRegistry: {},
     customCallbackRegistry: {
       NameCallback: { component, acceptedProps: ['callback', 'callbackMetadata'] },
     },
@@ -25,15 +29,23 @@ vi.mock('$public/journey/_utilities/registry/custom-registry', async () => {
 import { CallbackMapper as PreviewCallbackMapper } from '$public';
 import RuntimeCallbackMapper from '$public/journey/_utilities/callback-mapper.svelte';
 
-function expectCustomName(body: string): void {
-  expect(body).toContain('Custom');
+function expectDefaultName(body: string): void {
   expect(body).toContain('User Name');
-  expect(body).toContain('Custom callback hint');
   expect(body).toContain('value="jdoe@example.com"');
+  expect(body).not.toContain('Custom callback hint');
 }
 
-describe('custom callback registry consumers', () => {
-  it('renders the registered callback in both adapter and runtime lanes', () => {
+describe('custom callback registry consumers under SSR', () => {
+  beforeEach(() => {
+    registryEvaluations.mockClear();
+    vi.stubEnv('SSR', true);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('renders the built-in callback and never evaluates the registry in both adapter and runtime lanes', () => {
     const callback = createCallback({
       type: callbackType.NameCallback,
       input: [{ name: 'IDToken1', value: 'jdoe@example.com' }],
@@ -54,7 +66,8 @@ describe('custom callback registry consumers', () => {
       },
     });
 
-    expectCustomName(previewBody);
-    expectCustomName(runtimeBody);
+    expectDefaultName(previewBody);
+    expectDefaultName(runtimeBody);
+    expect(registryEvaluations).not.toHaveBeenCalled();
   });
 });

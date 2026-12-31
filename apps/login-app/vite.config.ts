@@ -3,6 +3,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
+import { ssrCustomComponentGate } from '../../lib/internal/journey/_utilities/registry/ssr-custom-component-gate';
 import { customRegistry } from '../../lib/internal/journey/_utilities/registry/vite-plugin';
 import { facadePath, SVELTE_FACADES } from './src/lib/server/custom-components/import-map.config';
 
@@ -71,6 +72,7 @@ export default defineConfig(
       // Only use SSL plugin in development mode, not production/preview
       ...(mode === 'development' ? [basicSsl()] : []),
       sveltekit(),
+      ssrCustomComponentGate({ projectRoot: resolve('../..') }),
       externalizedSvelte(),
     ],
     resolve: {

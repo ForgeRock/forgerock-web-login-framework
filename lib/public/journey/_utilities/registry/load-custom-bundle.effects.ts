@@ -14,12 +14,15 @@ import type { CustomComponentBundle, CustomRegistryEntry } from './registry.inte
 /**
  * Loads and validates the custom component bundle. Never throws: a failed import
  * or invalid export shape returns null, keeping consumers on core components.
+ * `import.meta.env.SSR` is replaced by a literal at build time, so the server
+ * build never imports the bundle: custom component code is never evaluated on the server.
  *
- *   url = 'https://host.example.com/custom/bundle.js'  →  returns the validated
+ *   client, url = 'https://host.example.com/custom/bundle.js'  →  returns the validated
  *   export shape, e.g. { stages: { DefaultLogin: { component: Login, ... } } }; null on failure
+ *   server  →  null
  */
 export async function loadCustomBundle(url: string | null): Promise<CustomComponentBundle | null> {
-  return url ? importBundle(url) : null;
+  return url && !import.meta.env.SSR ? importBundle(url) : null;
 }
 
 /**

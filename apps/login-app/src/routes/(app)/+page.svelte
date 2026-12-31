@@ -15,8 +15,6 @@
   import { replaceState } from '$app/navigation';
   import { page } from '$app/stores';
   import Box from '$components/primitives/box/centered.svelte';
-  import Footer from '$custom/layout/footer.svelte';
-  import Header from '$custom/layout/header.svelte';
   import { applyLogoVars, applyThemeVars } from '$internal/_effects/theme.effects';
   import { resolvePageTheme } from '$internal/_utilities/theme.utilities';
   import { initialize as initializeContent } from '$internal/locale.store';
@@ -32,6 +30,7 @@
   import { customBundleUrlStore } from '$public/custom-bundle-url.store';
   import { loadCustomBundle } from '$public/journey/_utilities/registry/load-custom-bundle.effects';
   import { styleStore } from '$public/style.store';
+  import { loadLayoutWrappers } from './load-wrappers.effects';
   import {
     attachLegacyHashListener,
     buildLoginEntryQuery,
@@ -55,6 +54,15 @@
   // wrappers then stay mounted through step nulling (start(), completion,
   // error), journey switches, and the redirect state.
   let wrappersVisible = false;
+  // The layout wrapper files load through a client-only dynamic import (null
+  // under SSR), so their code is not in the server bundle. The fetch starts on
+  // mount and settles into a plain value well before the first step arrives (the
+  // step needs an AM round trip), so the wrappers render in the same pass as their
+  // container. An `{#await}` in the template would add a gap between the two.
+  let layoutWrappers: Awaited<ReturnType<typeof loadLayoutWrappers>> = null;
+  onMount(async () => {
+    layoutWrappers = await loadLayoutWrappers();
+  });
   // `browser` excludes the SSR pass explicitly: the wrappers are user code, and
   // even their module-level side effects must never run on the server. The step
   // check alone already implies this (step is only set after the client-side
@@ -225,8 +233,8 @@
       {#await loadCustomBundle($customBundleUrlStore) then customBundle}
         {#if customBundle?.header}
           <svelte:component this={customBundle.header.component} {journeyName} />
-        {:else}
-          <Header {journeyName} />
+        {:else if layoutWrappers}
+          <svelte:component this={layoutWrappers.Header} {journeyName} />
         {/if}
       {/await}
     </div>
@@ -262,8 +270,8 @@
       {#await loadCustomBundle($customBundleUrlStore) then customBundle}
         {#if customBundle?.footer}
           <svelte:component this={customBundle.footer.component} {journeyName} />
-        {:else}
-          <Footer {journeyName} />
+        {:else if layoutWrappers}
+          <svelte:component this={layoutWrappers.Footer} {journeyName} />
         {/if}
       {/await}
     </div>

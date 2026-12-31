@@ -14,9 +14,23 @@ import { loadCustomBundle } from './load-custom-bundle.effects';
 describe('loadCustomBundle', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    Reflect.deleteProperty(globalThis, 'bundleEvaluated');
+  });
+
+  it('returns null under SSR without importing the bundle', async () => {
+    vi.stubEnv('SSR', true);
+    const source =
+      'globalThis.bundleEvaluated = true; export const header = { component: function Header() {}, acceptedProps: [] };';
+    const url = `data:text/javascript,${encodeURIComponent(source)}`;
+
+    await expect(loadCustomBundle(url)).resolves.toBeNull();
+
+    expect(Reflect.has(globalThis, 'bundleEvaluated')).toBe(false);
   });
 
   it('returns the validated bundle data', async () => {
+    vi.stubEnv('SSR', false);
     const source =
       'export const header = { component: function Header() {}, acceptedProps: ["journeyName"] };';
     const url = `data:text/javascript,${encodeURIComponent(source)}`;
@@ -32,6 +46,7 @@ describe('loadCustomBundle', () => {
   });
 
   it('an unloadable URL degrades to null and logs, instead of throwing', async () => {
+    vi.stubEnv('SSR', false);
     // https: URLs cannot be imported under Node — exercises the catch path.
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const bundle = await loadCustomBundle('https://host/custom/bundle.js');

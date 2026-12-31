@@ -14,8 +14,8 @@ import { WebAuthn } from '@forgerock/journey-client/webauthn';
 import { get } from 'svelte/store';
 
 import { customBundleUrlStore } from '$public/custom-bundle-url.store';
-import { customStageRegistry } from '$public/journey/_utilities/registry/custom-registry';
 import { loadCustomBundle } from '$public/journey/_utilities/registry/load-custom-bundle.effects';
+import { loadCustomRegistry } from '$public/journey/_utilities/registry/load-custom-registry.effects';
 import { isMixedLoginWebAuthnStep } from '$public/journey/stages/_utilities/webauthn.utilities';
 import EmailSuspend from '$public/journey/stages/email-suspend.svelte';
 import Generic from '$public/journey/stages/generic.svelte';
@@ -50,6 +50,7 @@ export async function mapStepToStage(
   }
 
   const runtimeStages = (await loadCustomBundle(get(customBundleUrlStore)))?.stages ?? {};
+  const { stages: customStageRegistry } = await loadCustomRegistry();
   const stageName = currentStep?.getStage?.()?.trim();
 
   if (stageName && runtimeStages[stageName]) {
