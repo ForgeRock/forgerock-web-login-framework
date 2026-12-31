@@ -55,12 +55,13 @@
   // error), journey switches, and the redirect state.
   let wrappersVisible = false;
   // The default wrapper files load through a client-only dynamic import (null
-  // under SSR), so their code is not in the server bundle. The fetch starts at
-  // component init and settles into a plain value well before the first step
-  // arrives, so the wrappers render in the same pass as their container.
+  // under SSR), so their code is not in the server bundle. The fetch starts on
+  // mount and settles into a plain value well before the first step arrives (the
+  // step needs an AM round trip), so the wrappers render in the same pass as their
+  // container. An `{#await}` in the template would add a gap between the two.
   let defaultWrappers: Awaited<ReturnType<typeof loadDefaultWrappers>> = null;
-  loadDefaultWrappers().then((wrappers) => {
-    defaultWrappers = wrappers;
+  onMount(async () => {
+    defaultWrappers = await loadDefaultWrappers();
   });
   // `browser` excludes the SSR pass explicitly: the wrappers are user code, and
   // even their module-level side effects must never run on the server. The step
