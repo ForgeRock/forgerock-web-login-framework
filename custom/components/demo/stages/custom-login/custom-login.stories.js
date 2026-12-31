@@ -96,8 +96,9 @@ export const Base = {
   args: baseArgs,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    expect(canvas.getByRole('textbox', { name: 'Username' })).toBeVisible();
-    expect(canvas.getByLabelText('Password')).toBeVisible();
+    // Callbacks render after the client-only custom registry lookup resolves.
+    expect(await canvas.findByRole('textbox', { name: 'Username' })).toBeVisible();
+    expect(await canvas.findByLabelText('Password')).toBeVisible();
     expect(canvas.getByText('Welcome back — please sign in to continue.')).toBeVisible();
     expect(canvas.getByRole('button', { name: 'Sign in' })).toBeEnabled();
   },
